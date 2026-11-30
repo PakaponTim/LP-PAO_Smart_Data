@@ -27,18 +27,50 @@ if ((basename($uri) === 'endpoint.php' || isset($_GET['r'])) && !empty($_GET['r'
 $isApiRequest = (strpos($uri, '/api/') === 0);
 security_apply_http_headers($isApiRequest);
 
-// CORS for Port 7000 + Open Data Public API (/api/public/* read-only, non-admin)
+// Strict Host Header Lock on Production (prevents unauthorized domain fronting / Host spoofing)
+$reqHost = (string)($_SERVER['HTTP_HOST'] ?? '');
+if (is_strict_auth_required() && $reqHost !== '' && !security_is_allowed_host($reqHost)) {
+    http_response_code(400);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['success' => false, 'error' => 'Bad Request: unauthorized Host header'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// Strict Domain-Locked CORS (NO wildcard '*' — prevents unauthorized websites from hijacking/hogging our API!)
+// External third-party domains MUST present a valid Admin-issued Agency X-API-Key.
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 $isPublicOpenApi = (strpos($uri, '/api/public/') === 0 && strpos($uri, '/api/public/admin/') !== 0);
 if ($isPublicOpenApi) {
-    header('Access-Control-Allow-Origin: *');
-    header('Access-Control-Allow-Methods: GET, OPTIONS');
-    header('Access-Control-Allow-Headers: Content-Type, X-API-Key, Authorization');
+    if ($origin !== '') {
+        if (security_is_allowed_origin($origin)) {
+            header("Access-Control-Allow-Origin: {$origin}");
+            header('Vary: Origin');
+            header('Access-Control-Allow-Methods: GET, OPTIONS');
+            header('Access-Control-Allow-Headers: Content-Type, X-API-Key, Authorization');
+        } else {
+            $hasValidAgencyKey = function_exists('public_authenticate_api_key') && (public_authenticate_api_key() !== null);
+            if ($hasValidAgencyKey) {
+                header("Access-Control-Allow-Origin: {$origin}");
+                header('Vary: Origin');
+                header('Access-Control-Allow-Methods: GET, OPTIONS');
+                header('Access-Control-Allow-Headers: Content-Type, X-API-Key, Authorization');
+            } elseif ($method !== 'OPTIONS') {
+                http_response_code(403);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode([
+                    'success' => false,
+                    'error'   => 'Forbidden: cross-origin domain not authorized. Please request an official Agency X-API-Key from LP-PAO.'
+                ], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+        }
+    }
 } elseif ($origin !== '') {
     if (security_is_allowed_origin($origin)) {
         header("Access-Control-Allow-Origin: {$origin}");
+        header('Vary: Origin');
         header('Access-Control-Allow-Credentials: true');
-        header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
+        header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
         header('Access-Control-Allow-Headers: Content-Type, Authorization, X-CSRF-Token, X-Bootstrap-Token, X-Ingest-Key, X-API-Key');
     }
 }

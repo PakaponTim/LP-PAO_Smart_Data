@@ -77,6 +77,11 @@ function is_strict_auth_required(): bool {
 }
 
 function security_client_ip(): string {
+    // Prefer Cloudflare real visitor IP when behind Cloudflare proxy so per-IP rate limiting is accurate
+    $cfIp = trim((string)($_SERVER['HTTP_CF_CONNECTING_IP'] ?? ''));
+    if ($cfIp !== '' && filter_var($cfIp, FILTER_VALIDATE_IP)) {
+        return $cfIp;
+    }
     $remote = trim((string)($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
     if (!security_is_loopback_ip($remote)) {
         return $remote;
@@ -95,6 +100,32 @@ function security_client_ip(): string {
     return $remote ?: 'unknown';
 }
 
+/**
+ * Verify that incoming HTTP Host header belongs to our authorized Production/Backup/Local domains.
+ * Prevents Host-header spoofing and unauthorized domain fronting on shared infrastructure.
+ */
+function security_is_allowed_host(string $hostHeader): bool {
+    if ($hostHeader === '' || PHP_SAPI === 'cli') return true;
+    $host = strtolower(trim(preg_replace('/:\d+$/', '', $hostHeader), '[] '));
+    if (in_array($host, ['localhost', '127.0.0.1', '::1'], true)) return true;
+
+    $dCfg = function_exists('get_domain_config') ? get_domain_config() : [];
+    $allowedHosts = [];
+    foreach ([$dCfg['primary_domain'] ?? '', $dCfg['backup_domain'] ?? '', $dCfg['local_dev_url'] ?? ''] as $u) {
+        $h = strtolower((string)parse_url((string)$u, PHP_URL_HOST));
+        if ($h !== '' && strpos($h, 'your-domain.com') === false) $allowedHosts[] = $h;
+    }
+    foreach (($dCfg['extra_allowed_origins'] ?? []) as $eu) {
+        $h = strtolower((string)parse_url((string)$eu, PHP_URL_HOST));
+        if ($h !== '') $allowedHosts[] = $h;
+    }
+    // If no public domain configured yet, fail-open so initial setup works
+    if (empty($allowedHosts)) return true;
+    // Allow Cloudflare quick tunnel dev subdomains when running locally
+    if (substr($host, -18) === '.trycloudflare.com' && !is_strict_auth_required()) return true;
+    return in_array($host, array_unique($allowedHosts), true);
+}
+
 function security_apply_http_headers(bool $isApi = false): void {
     if (headers_sent() || PHP_SAPI === 'cli') {
         return;
@@ -103,7 +134,7 @@ function security_apply_http_headers(bool $isApi = false): void {
     header('X-Frame-Options: SAMEORIGIN');
     header('X-XSS-Protection: 0');
     header('Referrer-Policy: same-origin');
-    header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=' . ($isApi ? '()' : '(self)'));
     header('X-Water-System2-Port: 7000');
     if (security_is_https_request()) {
         header('Strict-Transport-Security: max-age=31536000; includeSubDomains');

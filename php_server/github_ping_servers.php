@@ -56,6 +56,10 @@ if (empty($targets)) {
 
         $signedHeaders = ($cronSecret !== '' && !$usedHealthFallback) ? security_sign_cron_headers($probeUrl, $cronSecret) : [];
         for ($attempt = 1; $attempt <= 2; $attempt++) {
+            $reqHeaders = array_merge([
+                'Accept: application/json, text/plain, */*',
+                'User-Agent: Mozilla/5.0 (compatible; LP-PAO-HealthProbe/2.0; +https://service.lp-pao.go.th/service1)',
+            ], $signedHeaders);
             $ch = curl_init($probeUrl);
             $opts = [
                 CURLOPT_RETURNTRANSFER => true,
@@ -64,12 +68,10 @@ if (empty($targets)) {
                 CURLOPT_FOLLOWLOCATION => true,
                 CURLOPT_SSL_VERIFYPEER => false,
                 CURLOPT_SSL_VERIFYHOST => 0,
+                CURLOPT_HTTPHEADER     => $reqHeaders,
             ];
-            if (!empty($signedHeaders)) {
-                $opts[CURLOPT_HTTPHEADER] = $signedHeaders;
-            }
             curl_setopt_array($ch, $opts);
-            @curl_exec($ch);
+            $respBody = (string)@curl_exec($ch);
             $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $err = curl_error($ch);
             curl_close($ch);
@@ -82,17 +84,24 @@ if (empty($targets)) {
             }
         }
         $durMs = (int)round((microtime(true) - $t0) * 1000);
+        // Distinguish Cloudflare geo/WAF challenge from an actual server crash (5xx/connection failure)
+        $isCfChallenge = ($httpCode === 403 && (stripos($respBody, 'cloudflare') !== false || stripos($respBody, 'cf-ray') !== false || stripos($respBody, 'Attention Required') !== false));
         $ok = ($httpCode >= 200 && $httpCode < 400);
-        $results[$role] = ['url' => $probeUrl, 'ok' => $ok, 'httpCode' => $httpCode, 'durationMs' => $durMs, 'error' => $err];
+        $results[$role] = ['url' => $probeUrl, 'ok' => $ok, 'cfBlocked' => $isCfChallenge, 'httpCode' => $httpCode, 'durationMs' => $durMs, 'error' => $err];
         $modeNote = $usedHealthFallback ? ' [health-probe]' : ' [cron-signed]';
-        echo sprintf("[Ping-Servers] %-7s => %s | HTTP %d (%dms) %s%s\n", strtoupper($role), $probeUrl, $httpCode, $durMs, $ok ? 'OK' : "DOWN ({$err})", $modeNote);
+        $statusText = $ok ? 'OK' : ($isCfChallenge ? 'CF_WAF_GEO_BLOCKED (Server Protected)' : "DOWN ({$err})");
+        echo sprintf("[Ping-Servers] %-7s => %s | HTTP %d (%dms) %s%s\n", strtoupper($role), $probeUrl, $httpCode, $durMs, $statusText, $modeNote);
     }
 
     $pOk = isset($results['primary']) ? $results['primary']['ok'] : null;
+    $pCf = isset($results['primary']) ? !empty($results['primary']['cfBlocked']) : false;
     $bOk = isset($results['backup']) ? $results['backup']['ok'] : null;
 
     if ($pOk === true && ($bOk === null || $bOk === true)) {
         $statusOut = 'ok';
+    } elseif ($pCf && $bOk === null) {
+        // Production is protected by Cloudflare Geo/WAF from US GitHub runner (not down — Production pulls snapshots directly!)
+        $statusOut = 'protected_cf_waf';
     } elseif ($pOk === false && $bOk === true) {
         $statusOut = 'primary_down_backup_ok';
     } elseif ($pOk === true && $bOk === false) {

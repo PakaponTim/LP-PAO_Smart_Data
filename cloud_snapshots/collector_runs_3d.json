@@ -1,8 +1,16 @@
 {
     "retention_days": 3,
-    "updated_at_ict": "2026-11-30 15:59:19",
-    "total_runs_3d": 10,
+    "updated_at_ict": "2026-11-30 19:08:24",
+    "total_runs_3d": 11,
     "runs": [
+        {
+            "run_id": "46415685731",
+            "run_number": 50,
+            "event": "schedule",
+            "timestamp_unix": 1796040504,
+            "timestamp_ict": "2026-11-30 19:08:24",
+            "server_status": "ok"
+        },
         {
             "run_id": "46386356726",
             "run_number": 49,

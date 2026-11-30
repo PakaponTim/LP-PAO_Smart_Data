@@ -178,12 +178,15 @@ t_assert(
     "code={$resTraffy['code']}, items=" . count($jTraffy['items'] ?? [])
 );
 
-$resOpenApi = http_req($base . '/endpoint.php?r=' . urlencode('/api/public/openapi'));
-$jOpenApi = json_decode($resOpenApi['body'], true);
+$resOpenApiAnon = http_req($base . '/endpoint.php?r=' . urlencode('/api/public/openapi'));
+$jOpenApiAnon = json_decode($resOpenApiAnon['body'], true);
 t_assert(
-    $resOpenApi['code'] === 200 && ($jOpenApi['openapi'] ?? '') === '3.0.3' && !empty($jOpenApi['endpoints']) && !empty($jOpenApi['securityControls']),
-    'OpenAPI Discovery: GET /api/public/openapi returns OpenAPI 3.0.3 spec & security metadata',
-    "code={$resOpenApi['code']}"
+    $resOpenApiAnon['code'] === 401
+    && ($jOpenApiAnon['code'] ?? '') === 'API_LOGIN_REQUIRED'
+    && stripos($resOpenApiAnon['headers'], 'X-Frame-Options: DENY') !== false
+    && stripos($resOpenApiAnon['headers'], 'Cache-Control: no-store') !== false,
+    'Security OpenAPI Gate: GET /api/public/openapi without login/key rejected with HTTP 401 + hardened headers',
+    "code={$resOpenApiAnon['code']}"
 );
 
 // 5. Security Controls: Read-Only 405 & Missing/Invalid Agency Key 401

@@ -23,9 +23,10 @@ const form = document.getElementById('loginForm');
     });
 
     const urlParams = new URLSearchParams(location.search);
-    const ALLOWED_NEXT = new Set(['index.html', 'control.html', 'notification.html', 'operations.html', 'accounts.html', 'db_compare.html', 'mobile.html', 'server_setup.php']);
-    const reqNext = (urlParams.get('next') || 'index.html').replace(/^\.?\//, '');
-    const nextUrl = './' + (ALLOWED_NEXT.has(reqNext) ? reqNext : 'index.html');
+    const ALLOWED_NEXT = new Set(['public.html', 'index.html', 'control.html', 'notification.html', 'operations.html', 'accounts.html', 'db_compare.html', 'mobile.html', 'server_setup.php']);
+    const reqNext = (urlParams.get('next') || 'public.html').replace(/^\.?\//, '');
+    const nextUrl = './' + (ALLOWED_NEXT.has(reqNext) ? reqNext : 'public.html');
+    const isPublicNext = (reqNext === 'public.html');
     const reauthBadge = document.getElementById('adminReauthBadge');
     if (reauthBadge && urlParams.get('reauth') === '1') {
       reauthBadge.classList.remove('hidden');
@@ -45,7 +46,7 @@ const form = document.getElementById('loginForm');
             password: passwordInput.value,
             remember: rememberEl ? !!rememberEl.checked : true,
             strictCheck: true,
-            adminOnly: true
+            adminOnly: !isPublicNext
           })
         });
         const result = await response.json();
@@ -58,3 +59,32 @@ const form = document.getElementById('loginForm');
     fetch('./endpoint.php?r=/api/auth/bootstrap-status').then(r => r.json()).then(data => {
       if (data.required) { errorMessage.textContent = 'ยังไม่มีบัญชีผู้ดูแล กรุณาเปิดลิงก์ตั้งค่าที่แสดงในหน้าต่างเซิร์ฟเวอร์'; errorMessage.classList.remove('hidden'); }
     });
+
+    // Direct WebAuthn Passkey Login (Android Biometrics / iOS Face ID / Windows Hello)
+    const pkWrap = document.getElementById('passkeyLoginWrap');
+    const pkBtn = document.getElementById('btnPasskeyLogin');
+    const pkText = document.getElementById('btnPasskeyText');
+    if (pkWrap && pkBtn && window.LPPasskey && window.LPPasskey.isSupported()) {
+      pkWrap.classList.remove('hidden');
+      pkBtn.addEventListener('click', async () => {
+        errorMessage.classList.add('hidden');
+        pkBtn.disabled = true;
+        if (pkText) pkText.textContent = 'กำลังเรียกหน้าต่างสแกน...';
+        try {
+          const rememberEl = document.getElementById('remember');
+          const uname = (document.getElementById('username')?.value || '').trim();
+          await window.LPPasskey.login({
+            username: uname,
+            remember: rememberEl ? !!rememberEl.checked : true,
+            adminOnly: !isPublicNext,
+          });
+          location.replace(nextUrl);
+        } catch (err) {
+          errorMessage.textContent = err.message || 'สแกนใบหน้า / ลายนิ้วมือไม่สำเร็จ';
+          errorMessage.classList.remove('hidden');
+        } finally {
+          pkBtn.disabled = false;
+          if (pkText) pkText.textContent = 'เข้าสู่ระบบด้วยสแกนใบหน้า / ลายนิ้วมือ';
+        }
+      });
+    }

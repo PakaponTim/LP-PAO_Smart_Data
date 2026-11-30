@@ -213,6 +213,35 @@
         ${user.role === 'admin' ? '<a href="./accounts.html">👥 จัดการบัญชี</a>' : ''}
         <a href="./operations.html">📋 ติดตามงาน</a>
       `;
+      const ensurePasskeyLib = () => {
+        if (window.LPPasskey) return Promise.resolve(window.LPPasskey);
+        return new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = './js/passkey-client.js';
+          s.onload = () => window.LPPasskey ? resolve(window.LPPasskey) : reject(new Error('โหลดโมดูล Passkey ไม่สำเร็จ'));
+          s.onerror = () => reject(new Error('โหลดโมดูล Passkey ไม่สำเร็จ'));
+          document.head.appendChild(s);
+        });
+      };
+
+      const bindDevicePasskey = async () => {
+        try {
+          const pk = await ensurePasskeyLib();
+          const res = await pk.register({ csrfToken });
+          alert(res.alreadyRegistered
+            ? 'อุปกรณ์นี้ถูกผูก Face ID / ลายนิ้วมือ ไว้แล้ว'
+            : 'ผูกเครื่องนี้ (Face ID / ลายนิ้วมือ) สำเร็จ! ครั้งถัดไปสามารถกดสแกนเข้าสู่ระบบได้ทันที');
+        } catch (err) {
+          alert(err?.message || 'ไม่สามารถผูกอุปกรณ์ได้');
+        }
+      };
+
+      const popPasskey = document.createElement('button');
+      popPasskey.type = 'button';
+      popPasskey.textContent = '🔐 ผูก Face ID / ลายนิ้วมือ';
+      popPasskey.onclick = bindDevicePasskey;
+      popover.appendChild(popPasskey);
+
       const popLogout = document.createElement('button');
       popLogout.type = 'button';
       popLogout.className = 'ws-adm-logout';

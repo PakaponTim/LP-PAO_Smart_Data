@@ -7,6 +7,7 @@
 // =========================================================================
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/webauthn.php';
 
 function get_accounts_path(): string {
     $dir = LP_PAO_ROOT . DIRECTORY_SEPARATOR . 'runtime' . DIRECTORY_SEPARATOR . 'security';
@@ -81,9 +82,52 @@ function verify_php_user_credentials(string $username, string $password, bool $f
     return null;
 }
 
+function auth_role_label_th(string $role): string {
+    switch ($role) {
+        case 'admin':     return 'ผู้ดูแลระบบ';
+        case 'executive': return 'ผู้บริหาร';
+        case 'operator':  return 'เจ้าหน้าที่';
+        default:          return 'ผู้ดูข้อมูล';
+    }
+}
+
 function auth_is_admin_session(): bool {
     $sess = get_current_user_session();
     return !empty($sess['fromCookie']) && !empty($sess['user']) && (($sess['user']['role'] ?? '') === 'admin');
+}
+
+/**
+ * Inspect real Cookie-backed session for public.html Traffy Fondue closed-data access.
+ * Never auto-grants access from localhost dev fallback (`fromCookie === false`).
+ * Allowed roles: admin, executive (ผู้บริหาร), operator (เจ้าหน้าที่).
+ */
+function auth_get_public_traffy_session(): array {
+    $sess = get_current_user_session();
+    if (empty($sess['fromCookie']) || empty($sess['user']) || !is_array($sess['user'])) {
+        return [
+            'authenticated'    => false,
+            'canViewAllTraffy' => false,
+            'canUseFieldNotes' => false,
+            'user'             => null,
+            'csrfToken'        => null,
+            'expiresAt'        => null,
+        ];
+    }
+    $role = (string)($sess['user']['role'] ?? 'viewer');
+    $allowed = in_array($role, ['admin', 'executive', 'operator'], true);
+    return [
+        'authenticated'    => true,
+        'canViewAllTraffy' => $allowed,
+        'canUseFieldNotes' => true,
+        'user'             => [
+            'id'        => (string)($sess['user']['id'] ?? ''),
+            'username'  => (string)($sess['user']['username'] ?? ''),
+            'role'      => $role,
+            'roleLabel' => auth_role_label_th($role),
+        ],
+        'csrfToken'        => (string)($sess['csrfToken'] ?? ''),
+        'expiresAt'        => isset($sess['expires']) ? date('c', (int)$sess['expires']) : null,
+    ];
 }
 
 /**
@@ -169,8 +213,54 @@ function auth_require_admin_in_strict_mode(): void {
     }
 }
 
+function auth_issue_session_for_user(array $userObj, bool $remember = true): array {
+    $rememberDays = max(1, (int)env_val('AUTH_SESSION_DAYS', '30'));
+    $ttlSec = $remember ? ($rememberDays * 86400) : (8 * 3600);
+
+    $token = bin2hex(random_bytes(24));
+    $csrf = bin2hex(random_bytes(16));
+    $oldCookie = $_COOKIE[SESSION_COOKIE_NAME] ?? '';
+
+    update_json_file_atomic(get_sessions_path(), [], function (array $sessions) use ($token, $csrf, $userObj, $oldCookie, $ttlSec, $remember) {
+        $now = time();
+        foreach ($sessions as $k => $v) {
+            if (($v['expires'] ?? 0) <= $now) unset($sessions[$k]);
+        }
+        if ($oldCookie !== '') {
+            unset($sessions[hash('sha256', $oldCookie)]);
+        }
+        $sessions[hash('sha256', $token)] = [
+            'user'      => $userObj,
+            'csrfToken' => $csrf,
+            'ttl'       => $ttlSec,
+            'remember'  => $remember,
+            'expires'   => $now + $ttlSec
+        ];
+        return $sessions;
+    });
+
+    auth_send_session_cookie($token, $ttlSec);
+    return [
+        'user'       => $userObj,
+        'csrfToken'  => $csrf,
+        'ttlSeconds' => $ttlSec,
+        'expiresAt'  => date('c', time() + $ttlSec),
+        'remember'   => $remember,
+    ];
+}
+
 function handle_auth_routes(string $method, string $path, array $body): bool {
+    if (strpos($path, '/api/auth/passkey') === 0) {
+        if (webauthn_handle_routes($method, $path, $body)) return true;
+    }
+
     $strict = function_exists('is_strict_auth_required') ? is_strict_auth_required() : AUTH_ENFORCE;
+
+    if ($path === '/api/auth/public-session' && $method === 'GET') {
+        header('Cache-Control: private, no-store');
+        send_json(array_merge(['success' => true], auth_get_public_traffy_session()));
+        return true;
+    }
 
     if ($path === '/api/auth/me' && $method === 'GET') {
         $session = get_current_user_session();
@@ -268,39 +358,7 @@ function handle_auth_routes(string $method, string $path, array $body): bool {
         }
 
         $remember = !isset($body['remember']) || !empty($body['remember']);
-        $rememberDays = max(1, (int)env_val('AUTH_SESSION_DAYS', '30'));
-        $ttlSec = $remember ? ($rememberDays * 86400) : (8 * 3600);
-
-        $token = bin2hex(random_bytes(24));
-        $csrf = bin2hex(random_bytes(16));
-        $oldCookie = $_COOKIE[SESSION_COOKIE_NAME] ?? '';
-
-        update_json_file_atomic(get_sessions_path(), [], function (array $sessions) use ($token, $csrf, $userObj, $oldCookie, $ttlSec, $remember) {
-            $now = time();
-            foreach ($sessions as $k => $v) {
-                if (($v['expires'] ?? 0) <= $now) unset($sessions[$k]);
-            }
-            if ($oldCookie !== '') {
-                unset($sessions[hash('sha256', $oldCookie)]);
-            }
-            $sessions[hash('sha256', $token)] = [
-                'user'      => $userObj,
-                'csrfToken' => $csrf,
-                'ttl'       => $ttlSec,
-                'remember'  => $remember,
-                'expires'   => $now + $ttlSec
-            ];
-            return $sessions;
-        });
-
-        auth_send_session_cookie($token, $ttlSec);
-        send_json([
-            'user'       => $userObj,
-            'csrfToken'  => $csrf,
-            'ttlSeconds' => $ttlSec,
-            'expiresAt'  => date('c', time() + $ttlSec),
-            'remember'   => $remember,
-        ]);
+        send_json(auth_issue_session_for_user($userObj, $remember));
         return true;
     }
 
@@ -421,7 +479,7 @@ function handle_auth_routes(string $method, string $path, array $body): bool {
             'id' => 'U-' . bin2hex(random_bytes(6)),
             'username' => $username,
             'password_hash' => password_hash($password, PASSWORD_DEFAULT),
-            'role' => in_array($role, ['admin', 'operator', 'viewer'], true) ? $role : 'viewer',
+            'role' => in_array($role, ['admin', 'executive', 'operator', 'viewer'], true) ? $role : 'viewer',
             'active' => true
         ];
         $acc['users'][] = $newUser;

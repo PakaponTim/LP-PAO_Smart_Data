@@ -89,7 +89,7 @@
             <a href="./server_setup.php" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 font-semibold transition">⚙️ ตั้งค่า Database บน Server</a>
             <a href="./db_compare.html" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition">⚖️ เปรียบเทียบ DB เก่า-ใหม่</a>
             <a href="./mobile.html" class="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-500 font-semibold transition">📱 โหมดมือถือ / iPad</a>
-            <a href="./endpoint.php?r=/api/health" target="_blank" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 font-semibold transition">🩺 ตรวจ /api/health 24 ชม.</a>
+            <a href="./endpoint.php?r=/api/health" target="_blank" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 font-semibold transition" rel="noopener noreferrer">🩺 ตรวจ /api/health 24 ชม.</a>
           </div>
         </div>
         <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 space-y-2 text-xs">
@@ -280,11 +280,11 @@
             ระบบจะยิงทดสอบจริงกับเซิร์ฟเวอร์ที่เปิดอยู่และแสดงผลลัพธ์ด้านขวา</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="runAllSmokeTests()"
+          <button type="button" onclick="runAllSmokeTests()"
             class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow transition">
             ▶ เช็กความพร้อมระบบทั้งหมด (ไม่กระทบข้อมูล)
           </button>
-          <button onclick="runTestParallel()"
+          <button type="button" onclick="runTestParallel()"
             class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold shadow transition">
             ⚡ ทดสอบดึงจริง 5 API พร้อมกัน
           </button>
@@ -302,7 +302,7 @@
               <div class="text-xs text-slate-500">ตรวจสอบว่าเชื่อมต่อ MySQL ชื่อ <strong>lp_pao_smart_data</strong> สำเร็จ
                 และพร้อมใช้ <code>curl_multi</code></div>
             </div>
-            <button onclick="runTestHealth()"
+            <button type="button" onclick="runTestHealth()"
               class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold">🔍
               ทดสอบ Health</button>
           </div>
@@ -315,7 +315,7 @@
               <div class="text-xs text-sky-800">เช็ก <code>.htaccess</code>, พื้นที่ดิสก์, อายุข้อมูลล่าสุด, Worker
                 Alive และคิว Retry</div>
             </div>
-            <button onclick="runTestHealth247()"
+            <button type="button" onclick="runTestHealth247()"
               class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">🛡️ เช็ก
               /api/health</button>
           </div>
@@ -327,7 +327,7 @@
                   class="text-xs text-emerald-700">/api/worker/status</code>)</div>
               <div class="text-xs text-slate-500">เช็กเวลารอบถัดไป และยืนยันว่าระหว่างรอใช้ Bandwidth = 0 Byte</div>
             </div>
-            <button onclick="runTestWorker()"
+            <button type="button" onclick="runTestWorker()"
               class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold">⏰
               เช็ก Smart Sleep</button>
           </div>
@@ -341,11 +341,11 @@
                 ชม.)</div>
             </div>
             <div class="flex gap-2">
-              <button onclick="runTestSystemLogsV2()"
+              <button type="button" onclick="runTestSystemLogsV2()"
                 class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">📋 เช็ก
                 Log v2</button>
               <a href="./endpoint.php?r=/api/system-logs/export" target="_blank"
-                class="px-3 py-2 rounded-xl bg-white border border-indigo-300 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold">📥
+                class="px-3 py-2 rounded-xl bg-white border border-indigo-300 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold" rel="noopener noreferrer">📥
                 Export CSV</a>
             </div>
           </div>
@@ -359,10 +359,10 @@
                 Session ของระบบ</div>
             </div>
             <div class="flex gap-2">
-              <button onclick="runTestTraffySession(false)"
+              <button type="button" onclick="runTestTraffySession(false)"
                 class="px-3 py-2 rounded-xl bg-white border border-teal-300 hover:bg-teal-100 text-teal-900 text-xs font-semibold">🔐
                 เช็กสถานะ</button>
-              <button onclick="runTestTraffySession(true)"
+              <button type="button" onclick="runTestTraffySession(true)"
                 class="px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">🧪 ทดสอบต่อ
                 Traffy จริง</button>
             </div>
@@ -376,7 +376,7 @@
               <div class="text-xs text-slate-500">ยิงดึงน้ำฝน + ระดับน้ำ + อ่างเก็บน้ำ + PM 2.5 + Traffy พร้อมกัน (~3
                 วินาที, แยก Timeout Traffy)</div>
             </div>
-            <button onclick="runTestParallel()"
+            <button type="button" onclick="runTestParallel()"
               class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">⚡ ทดสอบ
               curl_multi</button>
           </div>
@@ -390,13 +390,13 @@
                 Test Email / ยิง Log</div>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button onclick="runTestCheckNotify()"
+              <button type="button" onclick="runTestCheckNotify()"
                 class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold">🔔
                 ตรวจเกณฑ์ทันที</button>
-              <button onclick="runTestEmail()"
+              <button type="button" onclick="runTestEmail()"
                 class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">📧 ส่ง Test
                 Email</button>
-              <button onclick="runTestSocketLog()"
+              <button type="button" onclick="runTestSocketLog()"
                 class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">📡 ยิง
                 Log</button>
             </div>
@@ -412,11 +412,11 @@
               </div>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button onclick="runTestBackupStatus()"
+              <button type="button" onclick="runTestBackupStatus()"
                 class="px-3 py-2 rounded-xl bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-semibold">💾
                 เช็ก Backup/Spool</button>
               <a href="./emergency_cloud.html" target="_blank"
-                class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">☁️ เปิด
+                class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold" rel="noopener noreferrer">☁️ เปิด
                 Cloud Viewer</a>
             </div>
           </div>
@@ -426,7 +426,7 @@
         <div class="lg:col-span-5 bg-slate-900 text-emerald-300 rounded-2xl p-4 flex flex-col">
           <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-3">
             <span class="text-xs font-bold text-white">🖥️ ผลการทดสอบ (Live Output)</span>
-            <button onclick="clearTestOutput()" class="text-[11px] text-slate-400 hover:text-white">ล้างหน้าจอ</button>
+            <button type="button" onclick="clearTestOutput()" class="text-[11px] text-slate-400 hover:text-white">ล้างหน้าจอ</button>
           </div>
           <pre id="testOutput"
             class="code-box text-xs leading-relaxed overflow-y-auto flex-1 max-h-[540px] whitespace-pre-wrap">พร้อมทดสอบ... กดปุ่มด้านซ้ายเพื่อเริ่มตรวจสอบระบบได้เลยครับ</pre>
@@ -625,7 +625,7 @@
             <h3 class="text-lg font-bold text-slate-900">ขั้นตอน Push โค้ดขึ้น GitHub อย่างละเอียดและปลอดภัย 100%</h3>
           </div>
           <a href="https://github.com/settings/tokens/new" target="_blank"
-            class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">🔑
+            class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold" rel="noopener noreferrer">🔑
             เปิดหน้าสร้าง GitHub Token →</a>
         </div>
 
@@ -668,7 +668,7 @@
               (แนะนำ): ใช้ PowerShell + Token (1 ครั้งจบ)</span>
             <ol class="text-xs sm:text-sm text-slate-600 space-y-1.5 list-decimal pl-5 leading-relaxed">
               <li>เปิด <a href="https://github.com/settings/tokens/new" target="_blank"
-                  class="text-sky-700 underline font-semibold">github.com/settings/tokens/new</a></li>
+                  class="text-sky-700 underline font-semibold" rel="noopener noreferrer">github.com/settings/tokens/new</a></li>
               <li>ติ๊กถูกช่อง <strong><code>repo</code></strong> และ <strong><code>workflow</code></strong> → กด
                 <strong>Generate token</strong> แล้วก๊อปปี้รหัส <code>ghp_...</code>
               </li>
@@ -1012,12 +1012,12 @@
           <ol class="text-xs sm:text-sm text-slate-600 space-y-2 list-decimal pl-5 leading-relaxed">
             <li>ตั้งปลุก Server 24 ชม.: เพิ่ม Secret <code>WATER_SERVER_CRON_URL</code> ใน GitHub ชี้มาที่ Subdomain
               <code>.../cron.php</code> และตั้ง Uptime Monitor ชี้ที่ <a href="./endpoint.php?r=/api/health"
-                target="_blank" class="text-sky-700 font-bold underline"><code>endpoint.php?r=/api/health</code></a>
+                target="_blank" class="text-sky-700 font-bold underline" rel="noopener noreferrer"><code>endpoint.php?r=/api/health</code></a>
               (หรือเปิด <a href="./worker.php?action=start" target="_blank"
-                class="text-emerald-700 font-bold underline"><code>worker.php?action=start</code></a>)
+                class="text-emerald-700 font-bold underline" rel="noopener noreferrer"><code>worker.php?action=start</code></a>)
             </li>
             <li>เปิดหน้า <a href="./notification.html" target="_blank"
-                class="text-purple-700 font-bold underline"><code>notification.html</code></a> ใส่ <strong>LINE Token +
+                class="text-purple-700 font-bold underline" rel="noopener noreferrer"><code>notification.html</code></a> ใส่ <strong>LINE Token +
                 Group ID</strong> และเพิ่มอีเมลผู้บริหารที่ต้องการรับแจ้งเตือน แล้วกดทดสอบส่งอีเมล</li>
             <li><strong>Traffy Automation:</strong> ระบบดึง Traffy Public API อัตโนมัติโดยไม่ต้องใช้ Chrome Extension
               (หรือใส่ <code>org_id</code>/<code>uuid</code> / LINE Token ใน UI และต่อยอด Traffy Exchange API

@@ -32,7 +32,7 @@
           <span id="systemStatusBadge" class="px-4 py-1.5 rounded-full text-sm font-semibold bg-white/20 text-white backdrop-blur-sm">
             ⏳ กำลังตรวจสอบ...
           </span>
-          <button onclick="checkNow()" class="btn-primary text-sm">
+          <button type="button" onclick="checkNow()" class="btn-primary text-sm">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             ตรวจสอบทันที
           </button>
@@ -102,16 +102,16 @@
           <p id="smtpStatusText" class="text-xs opacity-80 mb-3">ยังไม่ได้ตั้งค่า — กรุณากำหนด Email / App Password</p>
           <div class="space-y-2">
             <div>
-              <label class="block text-[10px] font-semibold opacity-60 uppercase mb-1">Gmail Account</label>
-              <input id="smtpUserInput" type="email" placeholder="your@gmail.com"
+              <label for="smtpUserInput" class="block text-[10px] font-semibold opacity-60 uppercase mb-1">Gmail Account</label>
+              <input id="smtpUserInput" type="email" aria-label="บัญชี Gmail สำหรับส่งอีเมล" placeholder="your@gmail.com"
                 class="w-full px-3 py-2 rounded-lg text-sm font-medium bg-white/10 text-white placeholder-white/40 border border-white/20 outline-none focus:bg-white/20 focus:border-white/50 transition-all">
             </div>
             <div>
-              <label class="block text-[10px] font-semibold opacity-60 uppercase mb-1">App Password (16 ตัวอักษร)</label>
-              <input id="smtpPassInput" type="password" placeholder="xxxx xxxx xxxx xxxx"
+              <label for="smtpPassInput" class="block text-[10px] font-semibold opacity-60 uppercase mb-1">App Password (16 ตัวอักษร)</label>
+              <input id="smtpPassInput" type="password" aria-label="รหัส App Password 16 ตัวอักษร" placeholder="xxxx xxxx xxxx xxxx"
                 class="w-full px-3 py-2 rounded-lg text-sm font-medium bg-white/10 text-white placeholder-white/40 border border-white/20 outline-none focus:bg-white/20 focus:border-white/50 transition-all">
             </div>
-            <button onclick="saveSMTP()" class="w-full mt-1 py-2.5 rounded-lg text-sm font-semibold bg-white/20 text-white hover:bg-white/30 transition-all border border-white/20">
+            <button type="button" onclick="saveSMTP()" class="w-full mt-1 py-2.5 rounded-lg text-sm font-semibold bg-white/20 text-white hover:bg-white/30 transition-all border border-white/20">
               💾 บันทึกการตั้งค่า
             </button>
           </div>
@@ -138,11 +138,11 @@
           </div>
           <p id="lineStatusText" class="text-xs text-slate-500 mb-3">ไม่บังคับ — กรอก Token และ Group/User ID เพื่อส่งเข้า LINE พร้อม E-mail</p>
           <div class="space-y-2">
-            <input id="lineTokenInput" type="password" placeholder="Channel Access Token (LINE Developers)"
+            <input id="lineTokenInput" type="password" aria-label="LINE Channel Access Token" placeholder="Channel Access Token (LINE Developers)"
               class="w-full px-3 py-2 rounded-lg text-xs bg-white border border-slate-300 outline-none focus:border-emerald-500">
-            <input id="lineTargetInput" type="text" placeholder="Group ID / User ID (เช่น C1234abcd...)"
+            <input id="lineTargetInput" type="text" aria-label="LINE Group ID หรือ User ID" placeholder="Group ID / User ID (เช่น C1234abcd...)"
               class="w-full px-3 py-2 rounded-lg text-xs bg-white border border-slate-300 outline-none focus:border-emerald-500">
-            <button onclick="saveLINE()" class="w-full py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-all">
+            <button type="button" onclick="saveLINE()" class="w-full py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-all">
               💾 บันทึก LINE Token
             </button>
           </div>
@@ -166,7 +166,7 @@
                 </div>
               </div>
               <label class="toggle-wrap">
-                <input type="checkbox" id="toggle-water" checked onchange="toggleAlertType('water', this.checked)">
+                <input type="checkbox" id="toggle-water" aria-label="เปิดหรือปิดการแจ้งเตือนระดับน้ำและน้ำฝน" checked onchange="toggleAlertType('water', this.checked)">
                 <div class="toggle-track"></div>
                 <div class="toggle-thumb"></div>
               </label>
@@ -180,7 +180,7 @@
                 </div>
               </div>
               <label class="toggle-wrap">
-                <input type="checkbox" id="toggle-drought" checked onchange="toggleAlertType('drought', this.checked)">
+                <input type="checkbox" id="toggle-drought" aria-label="เปิดหรือปิดการแจ้งเตือนภัยแล้งและอ่างเก็บน้ำ" checked onchange="toggleAlertType('drought', this.checked)">
                 <div class="toggle-track"></div>
                 <div class="toggle-thumb"></div>
               </label>
@@ -194,7 +194,7 @@
                 </div>
               </div>
               <label class="toggle-wrap">
-                <input type="checkbox" id="toggle-pm25" checked onchange="toggleAlertType('pm25', this.checked)">
+                <input type="checkbox" id="toggle-pm25" aria-label="เปิดหรือปิดการแจ้งเตือนฝุ่น PM 2.5" checked onchange="toggleAlertType('pm25', this.checked)">
                 <div class="toggle-track"></div>
                 <div class="toggle-thumb"></div>
               </label>
@@ -208,7 +208,7 @@
                 </div>
               </div>
               <label class="toggle-wrap">
-                <input type="checkbox" id="toggle-complaints" checked onchange="toggleAlertType('complaints', this.checked)">
+                <input type="checkbox" id="toggle-complaints" aria-label="เปิดหรือปิดการแจ้งเตือนเรื่องร้องเรียน" checked onchange="toggleAlertType('complaints', this.checked)">
                 <div class="toggle-track"></div>
                 <div class="toggle-thumb"></div>
               </label>
@@ -219,15 +219,15 @@
         <!-- Action Buttons -->
         <div class="section-card p-5 space-y-3">
           <h2 class="text-sm font-bold text-slate-700 mb-1">🎯 ดำเนินการ</h2>
-          <button onclick="checkNow()" class="btn-primary w-full justify-center text-sm">
+          <button type="button" onclick="checkNow()" class="btn-primary w-full justify-center text-sm">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             ตรวจสอบและแจ้งเตือนทันที
           </button>
-          <button onclick="sendTestEmail()" class="btn-success w-full justify-center text-sm">
+          <button type="button" onclick="sendTestEmail()" class="btn-success w-full justify-center text-sm">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
             ทดสอบส่ง E-mail
           </button>
-          <button onclick="loadAll()" class="btn-secondary w-full justify-center text-sm">
+          <button type="button" onclick="loadAll()" class="btn-secondary w-full justify-center text-sm">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
             รีเฟรชข้อมูล
           </button>
@@ -245,7 +245,7 @@
               <h2 class="text-sm font-bold text-slate-800">👥 ผู้รับการแจ้งเตือน</h2>
               <p class="text-xs text-slate-400 mt-0.5">จัดการรายชื่อและระดับการรับแจ้งเตือน</p>
             </div>
-            <button onclick="showAddModal()" class="btn-primary text-xs px-4 py-2.5">
+            <button type="button" onclick="showAddModal()" class="btn-primary text-xs px-4 py-2.5">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
               เพิ่มผู้รับ
             </button>
@@ -254,13 +254,13 @@
             <table class="data-table">
               <thead>
                 <tr>
-                  <th style="width:50px;">สถานะ</th>
+                  <th class="w-[50px]">สถานะ</th>
                   <th>ชื่อ-สกุล</th>
                   <th class="hidden md:table-cell">ตำแหน่ง</th>
                   <th>E-mail</th>
-                  <th class="text-center" style="width:110px;">ระดับ</th>
-                  <th class="text-center hidden lg:table-cell" style="width:80px;">ด้าน</th>
-                  <th class="text-center" style="width:100px;">จัดการ</th>
+                  <th class="text-center w-[110px]">ระดับ</th>
+                  <th class="text-center hidden lg:table-cell w-[80px]">ด้าน</th>
+                  <th class="text-center w-[100px]">จัดการ</th>
                 </tr>
               </thead>
               <tbody id="recipientsBody">
@@ -277,20 +277,20 @@
               <h2 class="text-sm font-bold text-slate-800">📋 ประวัติการแจ้งเตือน</h2>
               <p class="text-xs text-slate-400 mt-0.5">50 รายการล่าสุด</p>
             </div>
-            <button onclick="loadHistory()" class="btn-secondary text-xs px-3 py-2">
+            <button type="button" onclick="loadHistory()" class="btn-secondary text-xs px-3 py-2">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
               รีเฟรช
             </button>
           </div>
-          <div class="overflow-x-auto" style="max-height: 480px; overflow-y: auto;">
+          <div class="overflow-x-auto max-h-[480px] overflow-y-auto">
             <table class="data-table">
               <thead class="sticky top-0">
                 <tr>
                   <th>เวลา</th>
-                  <th class="text-center" style="width:90px;">ระดับ</th>
-                  <th style="width:80px;">ประเภท</th>
+                  <th class="text-center w-[90px]">ระดับ</th>
+                  <th class="w-[80px]">ประเภท</th>
                   <th>หัวข้อ</th>
-                  <th class="text-center" style="width:90px;">สถานะส่ง</th>
+                  <th class="text-center w-[90px]">สถานะส่ง</th>
                 </tr>
               </thead>
               <tbody id="historyBody">
@@ -305,7 +305,7 @@
   </div>
 
   <!-- ===== MODAL: Add / Edit Recipient ===== -->
-  <div id="recipientModal" class="modal-backdrop" style="display:none;">
+  <div id="recipientModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-header">
         <h3 id="modalTitle" class="text-base font-bold text-slate-800">เพิ่มผู้รับแจ้งเตือน</h3>
@@ -315,20 +315,20 @@
         <input type="hidden" id="editId">
         <div class="grid grid-cols-1 gap-4">
           <div>
-            <label class="form-label">ชื่อ-นามสกุล <span class="text-red-400">*</span></label>
+            <label for="inputName" class="form-label">ชื่อ-นามสกุล <span class="text-red-400">*</span></label>
             <input type="text" id="inputName" class="form-input" placeholder="เช่น นายสมชาย ใจดี">
           </div>
           <div>
-            <label class="form-label">ตำแหน่ง <span class="text-red-400">*</span></label>
+            <label for="inputPosition" class="form-label">ตำแหน่ง <span class="text-red-400">*</span></label>
             <input type="text" id="inputPosition" class="form-input" placeholder="เช่น นักวิชาการคอมพิวเตอร์ชำนาญการ">
           </div>
           <div>
-            <label class="form-label">E-mail <span class="text-red-400">*</span></label>
+            <label for="inputEmail" class="form-label">E-mail <span class="text-red-400">*</span></label>
             <input type="email" id="inputEmail" class="form-input" placeholder="example@gmail.com">
           </div>
           <div>
-            <label class="form-label">ระดับขั้นต่ำที่รับแจ้ง</label>
-            <select id="inputLevel" class="form-select">
+            <label for="inputLevel" class="form-label">ระดับขั้นต่ำที่รับแจ้ง</label>
+            <select id="inputLevel" aria-label="ระดับขั้นต่ำที่รับแจ้ง" class="form-select">
               <option value="info">ℹ️ INFO — รับทุกระดับ</option>
               <option value="warning" selected>⚠️ WARNING — เฝ้าระวังขึ้นไป</option>
               <option value="critical">🚨 CRITICAL — วิกฤตเท่านั้น</option>
@@ -358,8 +358,8 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button onclick="closeModal()" class="btn-secondary">ยกเลิก</button>
-        <button onclick="saveRecipient()" class="btn-primary">💾 บันทึก</button>
+        <button type="button" onclick="closeModal()" class="btn-secondary">ยกเลิก</button>
+        <button type="button" onclick="saveRecipient()" class="btn-primary">💾 บันทึก</button>
       </div>
     </div>
   </div>

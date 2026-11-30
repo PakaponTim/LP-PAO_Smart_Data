@@ -658,6 +658,7 @@
 
     window.setExecReportPeriod = function(p) {
       execReportPeriod = p;
+      const dBtn = document.getElementById('execReportPeriodDaily');
       const mBtn = document.getElementById('execReportPeriodMonthly');
       const wBtn = document.getElementById('execReportPeriodWeekly');
       const cBtn = document.getElementById('execReportPeriodCustom');
@@ -666,29 +667,35 @@
       const customBox = document.getElementById('execReportCustomDateBox');
       const label = document.getElementById('execReportDateLabel');
 
-      const activeBtnClass = 'flex-1 py-2 text-xs font-bold rounded-lg bg-blue-600 text-white shadow-sm transition-all cursor-pointer';
-      const inactiveBtnClass = 'flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer';
+      const activeBtnClass = 'py-2 px-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white shadow-sm transition-all cursor-pointer whitespace-nowrap';
+      const inactiveBtnClass = 'py-2 px-1.5 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer whitespace-nowrap';
 
+      if (dBtn) dBtn.className = p === 'daily' ? activeBtnClass : inactiveBtnClass;
       if (mBtn) mBtn.className = p === 'monthly' ? activeBtnClass : inactiveBtnClass;
       if (wBtn) wBtn.className = p === 'weekly' ? activeBtnClass : inactiveBtnClass;
       if (cBtn) cBtn.className = p === 'custom' ? activeBtnClass : inactiveBtnClass;
 
-      if (p === 'monthly') {
+      if (p === 'daily') {
+        if (dInput) dInput.classList.remove('hidden');
+        if (mInput) mInput.classList.add('hidden');
+        if (customBox) customBox.classList.add('hidden');
+        if (label) { label.innerText = 'วันที่ต้องการออกรายงาน (รายวัน)'; label.setAttribute('for', 'execReportDateInput'); }
+      } else if (p === 'monthly') {
         if (mInput) mInput.classList.remove('hidden');
         if (dInput) dInput.classList.add('hidden');
         if (customBox) customBox.classList.add('hidden');
-        if (label) label.innerText = 'เดือน/ปี ที่ต้องการออกรายงาน';
+        if (label) { label.innerText = 'เดือน/ปี ที่ต้องการออกรายงาน'; label.setAttribute('for', 'execReportMonthInput'); }
       } else if (p === 'weekly') {
         if (dInput) dInput.classList.remove('hidden');
         if (mInput) mInput.classList.add('hidden');
         if (customBox) customBox.classList.add('hidden');
-        if (label) label.innerText = 'วันที่อ้างอิงสัปดาห์ (ย้อนหลัง 7 วัน)';
+        if (label) { label.innerText = 'วันที่อ้างอิงสัปดาห์ (ย้อนหลัง 7 วัน)'; label.setAttribute('for', 'execReportDateInput'); }
       } else {
         // custom
         if (customBox) customBox.classList.remove('hidden');
         if (mInput) mInput.classList.add('hidden');
         if (dInput) dInput.classList.add('hidden');
-        if (label) label.innerText = 'กำหนดช่วงวันที่เริ่มต้น - สิ้นสุด';
+        if (label) { label.innerText = 'กำหนดช่วงวันที่เริ่มต้น - สิ้นสุด'; label.setAttribute('for', 'execReportStartDate'); }
       }
     };
 
@@ -713,7 +720,14 @@
 
       let url = `/api/reports/generate-summary?period=${execReportPeriod}&format=${format}&sections=${encodeURIComponent(JSON.stringify(sections))}`;
 
-      if (execReportPeriod === 'monthly') {
+      if (execReportPeriod === 'daily') {
+        const dVal = document.getElementById('execReportDateInput') ? document.getElementById('execReportDateInput').value : '';
+        if (!dVal) {
+          alert('กรุณาเลือกวันที่ที่ต้องการออกรายงาน');
+          return;
+        }
+        url += `&targetDate=${dVal}`;
+      } else if (execReportPeriod === 'monthly') {
         const mVal = document.getElementById('execReportMonthInput') ? document.getElementById('execReportMonthInput').value : '';
         if (mVal) url += `&targetDate=${mVal}-01`;
       } else if (execReportPeriod === 'weekly') {
@@ -735,10 +749,28 @@
         if (btnDocx) btnDocx.disabled = true;
         if (btnPdf) btnPdf.disabled = true;
 
-        const res = await fetch(url);
+        const res = await fetch(url, { credentials: 'same-origin' });
         if (!res.ok) {
-          const err = await res.json();
-          throw new Error(err.error || 'Server error generating report');
+          let errMsg = 'Server error generating report';
+          try {
+            const err = await res.json();
+            if (err && err.error) errMsg = err.error;
+          } catch (_) {}
+          throw new Error(errMsg);
+        }
+
+        const ctype = (res.headers.get('content-type') || '').toLowerCase();
+        if (ctype.includes('text/html') && format === 'pdf') {
+          const htmlText = await res.text();
+          const win = window.open('', '_blank');
+          if (win) {
+            win.document.open();
+            win.document.write(htmlText);
+            win.document.close();
+          }
+          if (loadingMsg) loadingMsg.innerText = '✅ เปิดหน้ารายงานพร้อมพิมพ์ PDF เรียบร้อย!';
+          setTimeout(() => { if (loadingBox) loadingBox.classList.add('hidden'); }, 2000);
+          return;
         }
 
         const disposition = res.headers.get('content-disposition') || '';

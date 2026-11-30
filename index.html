@@ -4,7 +4,7 @@
 <head>
   <script src="./auth-client.js"></script>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="ระบบบูรณาการข้อมูลองค์การบริหารส่วนจังหวัดลำปาง รวมข้อมูลระดับน้ำ ภัยแล้ง PM2.5 และข้อมูลร้องเรียน" />
   <meta name="author" content="องค์การบริหารส่วนจังหวัดลำปาง" />
   <title>บูรณาการข้อมูล องค์การบริหารส่วนจังหวัดลำปาง - Lampang PAO Data Dashboard</title>
@@ -61,6 +61,14 @@
     </div>
 
     <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1.5">
+      <button type="button" id="menu-launcher" onclick="openSystemLauncher()"
+        class="w-full flex items-center gap-3 px-3 py-2 text-sm font-bold rounded-md bg-gradient-to-r from-emerald-700 to-teal-600 hover:from-emerald-600 hover:to-teal-500 text-white shadow-sm transition-all duration-200 cursor-pointer">
+        <svg class="w-5 h-5 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+        </svg>
+        <span>เลือกระบบ (Hub)</span>
+      </button>
       <a href="#" id="menu-dashboard" onclick="switchPage('dashboard')"
         class="menu-link flex items-center gap-3 px-3 py-2 text-sm font-semibold rounded-md bg-pink-600 dark:bg-pink-700/80 text-white shadow-md shadow-pink-600/20 transition-all duration-200">
         <svg class="w-5 h-5 text-white transition-colors duration-200" fill="none" stroke="currentColor"
@@ -103,17 +111,6 @@
           </path>
         </svg>
         <span data-translate="menu-drought">ข้อมูลภัยแล้ง</span>
-      </a>
-      <a href="#" id="menu-fire" onclick="switchPage('fire')"
-        class="menu-link flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-emerald-800 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/50 hover:text-emerald-950 dark:hover:text-white transition-all duration-200 group">
-        <svg
-          class="w-5 h-5 text-emerald-600 dark:text-emerald-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors"
-          fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-            d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.966 7.966 0 01-2.343 5.657z">
-          </path>
-        </svg>
-        <span data-translate="menu-fire">ข้อมูลหมอกควันไฟป่า</span>
       </a>
       <a href="#" id="menu-pm25" onclick="switchPage('pm25')"
         class="menu-link flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md text-emerald-800 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/50 hover:text-emerald-950 dark:hover:text-white transition-all duration-200 group">
@@ -204,7 +201,7 @@
       class="h-16 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md border-b border-slate-200/50 dark:border-slate-700/50 flex items-center justify-between px-4 sm:px-6 z-10 sticky top-0">
       <div class="flex items-center gap-4">
         <!-- Hamburger menu button -->
-        <button id="mobile-menu-btn"
+        <button type="button" id="mobile-menu-btn" aria-label="เปิดเมนูหลัก"
           class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-all duration-200 focus:outline-none flex items-center justify-center shrink-0">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
@@ -214,6 +211,15 @@
       </div>
 
       <div class="flex items-center gap-3">
+        <!-- 🗂️ Open System Launcher Hub -->
+        <button type="button" onclick="openSystemLauncher()" title="กลับหน้าเลือกระบบทั้งหมด"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-sm transition active:scale-95 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+          <span class="hidden sm:inline">เลือกระบบ</span>
+        </button>
+
         <!-- 🟢 System Health Monitor Button -->
         <button id="health-monitor-btn" onclick="openHealthModal()" type="button" title="ตรวจสอบสุขภาพระบบ (Health Monitor)"
           class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 shadow-sm hover:scale-105 active:scale-95 cursor-pointer">
@@ -226,7 +232,7 @@
         </button>
 
         <!-- Dark Mode Toggle Button -->
-        <button id="theme-toggle" type="button"
+        <button id="theme-toggle" type="button" aria-label="สลับโหมดสีสว่างหรือมืด"
           class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 focus:outline-none focus:ring-4 focus:ring-slate-200 dark:focus:ring-slate-700 rounded-lg text-sm p-2.5 transition-colors">
           <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"
             xmlns="http://www.w3.org/2000/svg">
@@ -292,10 +298,10 @@
                     d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                 </svg>
               </div>
-              <input type="text" id="globalDateRange"
+              <input type="text" id="globalDateRange" aria-label="เลือกช่วงวันที่กรองข้อมูลทั้งหมด"
                 class="w-[260px] bg-transparent border-none text-sm font-semibold text-slate-700 dark:text-slate-200 focus:ring-0 cursor-pointer text-center outline-none placeholder-slate-400 dark:placeholder-slate-500"
                 placeholder="แสดงข้อมูลทั้งหมด (ไม่มีตัวกรอง)" readonly />
-              <button id="clearGlobalDate"
+              <button type="button" id="clearGlobalDate"
                 class="p-2 mr-1 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/20 transition-all hidden z-10"
                 title="ล้างตัวกรองวันที่">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -308,27 +314,27 @@
           <!-- Beautiful Sub-tabs Navigation -->
           <div
             class="flex flex-wrap gap-2 mb-6 bg-white dark:bg-slate-800/80 p-1.5 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 shadow-sm backdrop-blur-md">
-            <button onclick="switchSubTab('water')" id="btn-subtab-water"
+            <button type="button" onclick="switchSubTab('water')" id="btn-subtab-water"
               class="subtab-btn flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all duration-200 bg-blue-600 text-white shadow-lg shadow-blue-500/25">
               🌊 วิเคราะห์ระดับน้ำ (Water Level)
             </button>
-            <button onclick="switchSubTab('drought')" id="btn-subtab-drought"
+            <button type="button" onclick="switchSubTab('drought')" id="btn-subtab-drought"
               class="subtab-btn flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl transition-all duration-200 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60">
               🍂 วิเคราะห์ภัยแล้ง (Drought)
             </button>
-            <button onclick="switchSubTab('pm25')" id="btn-subtab-pm25"
+            <button type="button" onclick="switchSubTab('pm25')" id="btn-subtab-pm25"
               class="subtab-btn flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl transition-all duration-200 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60">
               🍃 วิเคราะห์ PM 2.5
             </button>
-            <button onclick="switchSubTab('complaints')" id="btn-subtab-complaints"
+            <button type="button" onclick="switchSubTab('complaints')" id="btn-subtab-complaints"
               class="subtab-btn flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl transition-all duration-200 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60">
               📢 วิเคราะห์เรื่องร้องเรียน (Complaints)
             </button>
-            <button onclick="switchSubTab('risk')" id="btn-subtab-risk"
+            <button type="button" onclick="switchSubTab('risk')" id="btn-subtab-risk"
               class="subtab-btn flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl transition-all duration-200 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60">
               🛡️ ดัชนีความเสี่ยงรวม (Risk Index)
             </button>
-            <button onclick="switchSubTab('gis')" id="btn-subtab-gis"
+            <button type="button" onclick="switchSubTab('gis')" id="btn-subtab-gis"
               class="subtab-btn flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl transition-all duration-200 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60">
               🗺️ แผนที่ GIS (GIS Map)
             </button>
@@ -458,7 +464,7 @@
                   <h4 class="font-bold text-slate-700 dark:text-slate-200 break-words whitespace-normal leading-relaxed flex-1 min-w-[200px]">1) ระดับน้ำปัจจุบันแยกตามรายสถานี (เมตร)
                   </h4>
                   <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 shrink-0">
-                    <button onclick="openKpiModal('water_level')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition-all border border-blue-200/40 dark:border-blue-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
+                    <button type="button" onclick="openKpiModal('water_level')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition-all border border-blue-200/40 dark:border-blue-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
                     <span
                       class="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-2 py-0.5 rounded-full">ระดับน้ำรายสถานี</span>
                   </div>
@@ -483,13 +489,13 @@
                   <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 shrink-0">
                     <button id="waterForecastAllStationsBtn" type="button" onclick="selectWaterForecastStation('__all_stations_average__')" class="flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition-all border border-blue-200/40 dark:border-blue-700/40 shadow-sm select-none">รวมทุกสถานี</button>
                     <button type="button" onclick="selectMajorStations()" class="flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 rounded-lg transition-all border border-emerald-200/40 dark:border-emerald-700/40 shadow-sm select-none">4 สถานีหลัก</button>
-                    <select id="waterForecastStationSelect" onchange="onSingleStationChange(this.value)" class="max-w-[170px] text-xs font-semibold text-slate-700 dark:text-slate-100 bg-white dark:bg-slate-900 border border-amber-200/70 dark:border-amber-700/60 rounded-lg px-2.5 py-1.5 shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-300">
+                    <select id="waterForecastStationSelect" aria-label="เลือกสถานีคาดการณ์ระดับน้ำ" onchange="onSingleStationChange(this.value)" class="max-w-[170px] text-xs font-semibold text-slate-700 dark:text-slate-100 bg-white dark:bg-slate-900 border border-amber-200/70 dark:border-amber-700/60 rounded-lg px-2.5 py-1.5 shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-300">
                       <option value="">กำลังโหลดสถานี...</option>
                     </select>
-                    <button onclick="toggleMultiStationPanel()" id="btnToggleMultiStation" class="flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 rounded-lg transition-all border border-indigo-200/40 dark:border-indigo-700/40 shadow-sm select-none">
+                    <button type="button" onclick="toggleMultiStationPanel()" id="btnToggleMultiStation" class="flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 rounded-lg transition-all border border-indigo-200/40 dark:border-indigo-700/40 shadow-sm select-none">
                       🔘 เลือกหลายสถานี
                     </button>
-                    <button onclick="openKpiModal('water_level')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 rounded-lg transition-all border border-amber-200/40 dark:border-amber-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
+                    <button type="button" onclick="openKpiModal('water_level')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 rounded-lg transition-all border border-amber-200/40 dark:border-amber-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
                   </div>
                 </div>
 
@@ -519,7 +525,7 @@
                 <div class="flex flex-wrap items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-3 mb-4 shrink-0 gap-3">
                   <h4 class="font-bold text-slate-700 dark:text-slate-200 break-words whitespace-normal leading-relaxed flex-1 min-w-[200px]">3) สัดส่วนสถานะระดับน้ำของจังหวัดลำปาง</h4>
                   <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 shrink-0">
-                    <button onclick="openKpiModal('water_level')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 rounded-lg transition-all border border-emerald-200/40 dark:border-emerald-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
+                    <button type="button" onclick="openKpiModal('water_level')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 rounded-lg transition-all border border-emerald-200/40 dark:border-emerald-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
                     <span
                       class="text-[11px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-900/30 px-2 py-0.5 rounded-full">สัดส่วนเตือนภัย</span>
                   </div>
@@ -567,7 +573,7 @@
                   <h4 class="font-bold text-slate-700 dark:text-slate-200 break-words whitespace-normal leading-relaxed flex-1 min-w-[200px]">4)
                     การวิเคราะห์เปรียบเทียบระดับน้ำปะทะระดับตลิ่งซ้าย</h4>
                   <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 shrink-0">
-                    <button onclick="openKpiModal('water_level')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/30 hover:bg-purple-100 dark:hover:bg-purple-900/50 rounded-lg transition-all border border-purple-200/40 dark:border-purple-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
+                    <button type="button" onclick="openKpiModal('water_level')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/30 hover:bg-purple-100 dark:hover:bg-purple-900/50 rounded-lg transition-all border border-purple-200/40 dark:border-purple-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
                     <span
                       class="text-[11px] font-bold text-purple-600 bg-purple-50 dark:bg-purple-900/30 px-2 py-0.5 rounded-full">ความเสี่ยงล้นตลิ่ง</span>
                   </div>
@@ -724,7 +730,7 @@
                   <h4 class="font-bold text-slate-700 dark:text-slate-200 break-words whitespace-normal leading-relaxed flex-1 min-w-[200px]">1) ปริมาณน้ำปัจจุบันเทียบกับความจุอ่างเก็บน้ำ
                   </h4>
                   <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 shrink-0">
-                    <button onclick="openKpiModal('drought_total')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition-all border border-blue-200/40 dark:border-blue-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
+                    <button type="button" onclick="openKpiModal('drought_total')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition-all border border-blue-200/40 dark:border-blue-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
                     <span
                       class="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-2 py-0.5 rounded-full">น้ำปัจจุบัน
                       vs ความจุ</span>
@@ -744,7 +750,7 @@
                   <h4 class="font-bold text-slate-700 dark:text-slate-200 break-words whitespace-normal leading-relaxed flex-1 min-w-[200px]">2)
                     แนวโน้มน้ำกักเก็บเฉลี่ยพร้อมการพยากรณ์ล่วงหน้า</h4>
                   <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 shrink-0">
-                    <button onclick="openKpiModal('drought_total')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 rounded-lg transition-all border border-amber-200/40 dark:border-amber-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
+                    <button type="button" onclick="openKpiModal('drought_total')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 rounded-lg transition-all border border-amber-200/40 dark:border-amber-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
                     <span
                       class="text-[11px] font-bold text-amber-600 bg-amber-50 dark:bg-amber-900/30 px-2 py-0.5 rounded-full">แนวโน้มภัยแล้ง</span>
                   </div>
@@ -761,7 +767,7 @@
                   <h4 class="font-bold text-slate-700 dark:text-slate-200 break-words whitespace-normal leading-relaxed flex-1 min-w-[200px]">3)
                     สัดส่วนระดับวิกฤตภัยแล้งของปริมาตรอ่างเก็บน้ำ</h4>
                   <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 shrink-0">
-                    <button onclick="openKpiModal('drought_total')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 rounded-lg transition-all border border-emerald-200/40 dark:border-emerald-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
+                    <button type="button" onclick="openKpiModal('drought_total')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 rounded-lg transition-all border border-emerald-200/40 dark:border-emerald-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
                     <span
                       class="text-[11px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-900/30 px-2 py-0.5 rounded-full">สัดส่วนความเสี่ยง</span>
                   </div>
@@ -780,7 +786,7 @@
                   <h4 class="font-bold text-slate-700 dark:text-slate-200 break-words whitespace-normal leading-relaxed flex-1 min-w-[200px]">4)
                     ปริมาณน้ำไหลเข้าอ่างสะสมเทียบการระบายน้ำรายอ่าง</h4>
                   <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 shrink-0">
-                    <button onclick="openKpiModal('drought_total')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/30 hover:bg-purple-100 dark:hover:bg-purple-900/50 rounded-lg transition-all border border-purple-200/40 dark:border-purple-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
+                    <button type="button" onclick="openKpiModal('drought_total')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/30 hover:bg-purple-100 dark:hover:bg-purple-900/50 rounded-lg transition-all border border-purple-200/40 dark:border-purple-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
                     <span
                       class="text-[11px] font-bold text-purple-600 bg-purple-50 dark:bg-purple-900/30 px-2 py-0.5 rounded-full">น้ำเข้า
                       vs น้ำระบาย</span>
@@ -965,7 +971,7 @@
                 <div class="flex flex-wrap items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-3 mb-4 shrink-0 gap-3">
                   <h4 class="font-bold text-slate-700 dark:text-slate-200 break-words whitespace-normal leading-relaxed flex-1 min-w-[200px]">1) ปริมาณฝุ่นละออง PM 2.5 ปัจจุบันรายอำเภอ (ไมโครกรัม)</h4>
                   <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 shrink-0">
-                    <button onclick="openKpiModal('pm25_avg')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition-all border border-blue-200/40 dark:border-blue-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
+                    <button type="button" onclick="openKpiModal('pm25_avg')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition-all border border-blue-200/40 dark:border-blue-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
                     <span
                       class="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-2 py-0.5 rounded-full">ค่าฝุ่นปัจจุบัน</span>
                   </div>
@@ -983,7 +989,7 @@
                 <div class="flex flex-wrap items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-3 mb-4 shrink-0 gap-3">
                   <h4 class="font-bold text-slate-700 dark:text-slate-200 break-words whitespace-normal leading-relaxed flex-1 min-w-[200px]">2) ประวัติค่าฝุ่นละอองเฉลี่ยและแนวโน้มล่วงหน้า</h4>
                   <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 shrink-0">
-                    <button onclick="openKpiModal('pm25_avg')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 rounded-lg transition-all border border-amber-200/40 dark:border-amber-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
+                    <button type="button" onclick="openKpiModal('pm25_avg')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 rounded-lg transition-all border border-amber-200/40 dark:border-amber-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
                     <span
                       class="text-[11px] font-bold text-amber-600 bg-amber-50 dark:bg-amber-900/30 px-2 py-0.5 rounded-full">แนวโน้มหมอกควัน</span>
                   </div>
@@ -999,7 +1005,7 @@
                 <div class="flex flex-wrap items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-3 mb-4 shrink-0 gap-3">
                   <h4 class="font-bold text-slate-700 dark:text-slate-200 break-words whitespace-normal leading-relaxed flex-1 min-w-[200px]">3) สัดส่วนระดับคุณภาพอากาศ</h4>
                   <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 shrink-0">
-                    <button onclick="openKpiModal('pm25_avg')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 rounded-lg transition-all border border-emerald-200/40 dark:border-emerald-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
+                    <button type="button" onclick="openKpiModal('pm25_avg')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 rounded-lg transition-all border border-emerald-200/40 dark:border-emerald-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
                     <span
                       class="text-[11px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-900/30 px-2 py-0.5 rounded-full">ระดับคุณภาพ</span>
                   </div>
@@ -1046,7 +1052,7 @@
                 <div class="flex flex-wrap items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-3 mb-4 shrink-0 gap-3">
                   <h4 class="font-bold text-slate-700 dark:text-slate-200 break-words whitespace-normal leading-relaxed flex-1 min-w-[200px]">4) สถิติเปรียบเทียบค่าฝุ่นปัจจุบันกับค่าเฉลี่ยสะสม 24 ชม.</h4>
                   <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 shrink-0">
-                    <button onclick="openKpiModal('pm25_avg')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition-all border border-purple-200/40 dark:border-purple-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
+                    <button type="button" onclick="openKpiModal('pm25_avg')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition-all border border-purple-200/40 dark:border-purple-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
                     <span
                       class="text-[11px] font-bold text-purple-600 bg-purple-50 dark:bg-purple-900/30 px-2 py-0.5 rounded-full">ปัจจุบัน
                       vs 24ชม.</span>
@@ -1229,7 +1235,7 @@
                   <h4 class="font-bold text-slate-700 dark:text-slate-200 break-words whitespace-normal leading-relaxed flex-1 min-w-[200px]">1) จำนวนเรื่องร้องเรียนแยกตามกระบวนการแก้ไข
                   </h4>
                   <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 shrink-0">
-                    <button onclick="openKpiModal('complaints_total')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition-all border border-blue-200/40 dark:border-blue-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
+                    <button type="button" onclick="openKpiModal('complaints_total')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition-all border border-blue-200/40 dark:border-blue-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
                     <span
                       class="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-2 py-0.5 rounded-full">สถานะใบงาน</span>
                   </div>
@@ -1245,7 +1251,7 @@
                 <div class="flex flex-wrap items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-3 mb-4 shrink-0 gap-3">
                   <h4 class="font-bold text-slate-700 dark:text-slate-200 break-words whitespace-normal leading-relaxed flex-1 min-w-[200px]">2) ปริมาณความถี่การแจ้งปัญหาและเส้นแนวโน้มการพยากรณ์</h4>
                   <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 shrink-0">
-                    <button onclick="openKpiModal('complaints_total')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 rounded-lg transition-all border border-amber-200/40 dark:border-amber-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
+                    <button type="button" onclick="openKpiModal('complaints_total')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 rounded-lg transition-all border border-amber-200/40 dark:border-amber-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
                     <span
                       class="text-[11px] font-bold text-amber-600 bg-amber-50 dark:bg-amber-900/30 px-2 py-0.5 rounded-full">แนวโน้มแจ้งเรื่อง</span>
                   </div>
@@ -1261,7 +1267,7 @@
                 <div class="flex flex-wrap items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-3 mb-4 shrink-0 gap-3">
                   <h4 class="font-bold text-slate-700 dark:text-slate-200 break-words whitespace-normal leading-relaxed flex-1 min-w-[200px]">3) สัดส่วนประเภทเรื่องร้องเรียนความทุกข์ร้อนบ่อยที่สุด</h4>
                   <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 shrink-0">
-                    <button onclick="openKpiModal('complaints_total')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 rounded-lg transition-all border border-emerald-200/40 dark:border-emerald-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
+                    <button type="button" onclick="openKpiModal('complaints_total')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 rounded-lg transition-all border border-emerald-200/40 dark:border-emerald-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
                     <span
                       class="text-[11px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-900/30 px-2 py-0.5 rounded-full">หัวข้อปัญหาพบบ่อย</span>
                   </div>
@@ -1279,7 +1285,7 @@
                 <div class="flex flex-wrap items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-3 mb-4 shrink-0 gap-3">
                   <h4 class="font-bold text-slate-700 dark:text-slate-200 break-words whitespace-normal leading-relaxed flex-1 min-w-[200px]">4) ประสิทธิภาพการแก้ไขใบงานของ อบจ.ลำปาง เทียบหน่วยงานอื่น</h4>
                   <div class="flex flex-wrap items-center justify-start sm:justify-end gap-2 shrink-0">
-                    <button onclick="openKpiModal('complaints_total')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/30 hover:bg-purple-100 dark:hover:bg-purple-900/50 rounded-lg transition-all border border-purple-200/40 dark:border-purple-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
+                    <button type="button" onclick="openKpiModal('complaints_total')" class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/30 hover:bg-purple-100 dark:hover:bg-purple-900/50 rounded-lg transition-all border border-purple-200/40 dark:border-purple-700/40 shadow-sm select-none">📊 ดูตารางข้อมูล</button>
                     <span
                       class="text-[11px] font-bold text-purple-600 bg-purple-50 dark:bg-purple-900/30 px-2 py-0.5 rounded-full">ผลงาน
                       อบจ.ลำปาง</span>
@@ -1473,7 +1479,7 @@
                     class="flex items-center justify-between bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 rounded-xl px-3 py-2 mb-3.5">
                     <span
                       class="text-[11px] font-bold text-slate-500 dark:text-slate-400 tracking-wide uppercase">ระบบดึงข้อมูลอัตโนมัติ</span>
-                    <button id="toggleScheduleBtn_water" onclick="toggleSchedule('water')"
+                    <button type="button" id="toggleScheduleBtn_water" onclick="toggleSchedule('water')"
                       title="เปิด/ปิด ดึงข้อมูลอัตโนมัติ"
                       class="bg-slate-500 hover:bg-slate-600 text-white px-2.5 py-1 rounded-full font-medium transition-colors text-[11px] flex items-center gap-1.5 shadow-sm shrink-0">
                       <div class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-700"></div> ปิด (OFF)
@@ -1544,7 +1550,7 @@
                 </div>
 
                 <div class="flex gap-2 mt-2">
-                  <button onclick="forceFetchDB()"
+                  <button type="button" onclick="forceFetchDB()"
                     class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold py-2.5 rounded-xl transition-all duration-300 flex items-center justify-center gap-1 shadow-sm">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -1553,7 +1559,7 @@
                     </svg>
                     ดึงด่วน (DB)
                   </button>
-                  <button onclick="forceFetch()"
+                  <button type="button" onclick="forceFetch()"
                     class="flex-1 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-[11px] font-semibold py-2.5 rounded-xl transition-all duration-300 flex items-center justify-center gap-1">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -1603,7 +1609,7 @@
                     class="flex items-center justify-between bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 rounded-xl px-3 py-2 mb-3.5">
                     <span
                       class="text-[11px] font-bold text-slate-500 dark:text-slate-400 tracking-wide uppercase">ระบบดึงข้อมูลอัตโนมัติ</span>
-                    <button id="toggleScheduleBtn_drought" onclick="toggleSchedule('drought')"
+                    <button type="button" id="toggleScheduleBtn_drought" onclick="toggleSchedule('drought')"
                       title="เปิด/ปิด ดึงข้อมูลอัตโนมัติ"
                       class="bg-slate-500 hover:bg-slate-600 text-white px-2.5 py-1 rounded-full font-medium transition-colors text-[11px] flex items-center gap-1.5 shadow-sm shrink-0">
                       <div class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-700"></div> ปิด (OFF)
@@ -1676,7 +1682,7 @@
                 </div>
 
                 <div class="flex gap-2 mt-2">
-                  <button onclick="triggerDroughtFetch('db')"
+                  <button type="button" onclick="triggerDroughtFetch('db')"
                     class="flex-1 bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold py-2.5 rounded-xl transition-all duration-300 flex items-center justify-center gap-1 shadow-sm">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -1685,7 +1691,7 @@
                     </svg>
                     ดึงด่วน (DB)
                   </button>
-                  <button onclick="triggerDroughtFetch('excel')"
+                  <button type="button" onclick="triggerDroughtFetch('excel')"
                     class="flex-1 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-[11px] font-semibold py-2.5 rounded-xl transition-all duration-300 flex items-center justify-center gap-1">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -1735,7 +1741,7 @@
                     class="flex items-center justify-between bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 rounded-xl px-3 py-2 mb-3.5">
                     <span
                       class="text-[11px] font-bold text-slate-500 dark:text-slate-400 tracking-wide uppercase">ระบบดึงข้อมูลอัตโนมัติ</span>
-                    <button id="toggleScheduleBtn_pm25" onclick="toggleSchedule('pm25')"
+                    <button type="button" id="toggleScheduleBtn_pm25" onclick="toggleSchedule('pm25')"
                       title="เปิด/ปิด ดึงข้อมูลอัตโนมัติ"
                       class="bg-slate-500 hover:bg-slate-600 text-white px-2.5 py-1 rounded-full font-medium transition-colors text-[11px] flex items-center gap-1.5 shadow-sm shrink-0">
                       <div class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-700"></div> ปิด (OFF)
@@ -1806,7 +1812,7 @@
                 </div>
 
                 <div class="flex gap-2 mt-2">
-                  <button onclick="triggerPM25Fetch('db')"
+                  <button type="button" onclick="triggerPM25Fetch('db')"
                     class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold py-2.5 rounded-xl transition-all duration-300 flex items-center justify-center gap-1 shadow-sm">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -1815,7 +1821,7 @@
                     </svg>
                     ดึงด่วน (DB)
                   </button>
-                  <button onclick="triggerPM25Fetch('excel')"
+                  <button type="button" onclick="triggerPM25Fetch('excel')"
                     class="flex-1 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-[11px] font-semibold py-2.5 rounded-xl transition-all duration-300 flex items-center justify-center gap-1">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -1865,7 +1871,7 @@
                     class="flex items-center justify-between bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 rounded-xl px-3 py-2 mb-3.5">
                     <span
                       class="text-[11px] font-bold text-slate-500 dark:text-slate-400 tracking-wide uppercase">ระบบดึงข้อมูลอัตโนมัติ</span>
-                    <button id="toggleScheduleBtn_complaints" onclick="toggleSchedule('complaints')"
+                    <button type="button" id="toggleScheduleBtn_complaints" onclick="toggleSchedule('complaints')"
                       title="เปิด/ปิด ดึงข้อมูลอัตโนมัติ"
                       class="bg-slate-500 hover:bg-slate-600 text-white px-2.5 py-1 rounded-full font-medium transition-colors text-[11px] flex items-center gap-1.5 shadow-sm shrink-0">
                       <div class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-700"></div> ปิด (OFF)
@@ -1922,7 +1928,7 @@
                 </div>
 
                 <div class="flex gap-2 mt-2">
-                  <button id="forceFetchComplaintsDbBtn" onclick="triggerComplaintsFetch()"
+                  <button type="button" id="forceFetchComplaintsDbBtn" onclick="triggerComplaintsFetch()"
                     class="w-full bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-semibold py-2.5 rounded-xl transition-all duration-300 flex items-center justify-center gap-1 shadow-sm">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -1960,8 +1966,7 @@
                     class="text-5xl font-black text-blue-600 dark:text-blue-400 tracking-tight my-2">100%</div>
                   <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden mt-3 shadow-inner">
                     <div id="statSuccessBar"
-                      class="bg-gradient-to-r from-blue-600 to-cyan-400 h-full rounded-full transition-all duration-500"
-                      style="width: 100%"></div>
+                      class="bg-gradient-to-r from-blue-600 to-cyan-400 h-full w-full rounded-full transition-all duration-500"></div>
                   </div>
                 </div>
 
@@ -2040,15 +2045,15 @@
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <span id="sysLogSummaryBadges" class="flex flex-wrap items-center gap-1.5 text-xs"></span>
-                <button onclick="loadSystemLogs(); loadExecutionHeatmap();"
+                <button type="button" onclick="loadSystemLogs(); loadExecutionHeatmap();"
                   class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-lg transition-all">
                   🔄 รีเฟรช
                 </button>
-                <button onclick="exportSystemLogsCsv()"
+                <button type="button" onclick="exportSystemLogsCsv()"
                   class="text-xs bg-emerald-700 hover:bg-emerald-600 border border-emerald-500/40 text-white px-3 py-1.5 rounded-lg transition-all font-medium">
                   📥 Export Audit CSV
                 </button>
-                <button onclick="copyLogs()"
+                <button type="button" onclick="copyLogs()"
                   class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white px-3 py-1.5 rounded-lg transition-all flex items-center gap-1">
                   📋 คัดลอก Live Log
                 </button>
@@ -2072,7 +2077,7 @@
                   <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span> บางส่วน</span>
                   <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span> ไม่สำเร็จ</span>
                   <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-600"></span> ข้าม/ยังไม่ถึง</span>
-                  <input type="date" id="heatmapDateInput" onchange="loadExecutionHeatmap()"
+                  <input type="date" id="heatmapDateInput" aria-label="เลือกวันที่ดู Heatmap รอบการทำงาน" onchange="loadExecutionHeatmap()"
                     class="bg-slate-900 border border-slate-700 rounded px-2 py-0.5 text-xs text-slate-200">
                 </div>
               </div>
@@ -2083,17 +2088,17 @@
             <!-- View Tabs + Filter Bar -->
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
-                <button id="tabBtnStructuredLogs" onclick="switchSystemLogView('structured')"
+                <button type="button" id="tabBtnStructuredLogs" onclick="switchSystemLogView('structured')"
                   class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white">
                   📋 ประวัติการทำงานแบบละเอียด (MySQL)
                 </button>
-                <button id="tabBtnConsoleLogs" onclick="switchSystemLogView('console')"
+                <button type="button" id="tabBtnConsoleLogs" onclick="switchSystemLogView('console')"
                   class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">
                   💻 Live Console Stream
                 </button>
               </div>
               <div id="sysLogFiltersBar" class="flex flex-wrap items-center gap-2">
-                <select id="sysLogModuleFilter" onchange="loadSystemLogs()"
+                <select id="sysLogModuleFilter" aria-label="กรองตามหมวดหมู่ระบบ" onchange="loadSystemLogs()"
                   class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200">
                   <option value="all">ทุกหมวดหมู่</option>
                   <option value="system">รอบบูรณาการรวม (Parallel)</option>
@@ -2108,7 +2113,7 @@
                   <option value="freshness">ความสดข้อมูลต้นทาง</option>
                   <option value="traffy_auth">ทดสอบ Cookie/Session</option>
                 </select>
-                <select id="sysLogStatusFilter" onchange="loadSystemLogs()"
+                <select id="sysLogStatusFilter" aria-label="กรองตามสถานะการทำงาน" onchange="loadSystemLogs()"
                   class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200">
                   <option value="all">ทุกสถานะ</option>
                   <option value="success">✅ สำเร็จ</option>
@@ -2116,7 +2121,7 @@
                   <option value="partial">🟡 สำเร็จบางส่วน</option>
                   <option value="warning">⚠️ เฝ้าระวัง</option>
                 </select>
-                <select id="sysLogTriggerFilter" onchange="loadSystemLogs()"
+                <select id="sysLogTriggerFilter" aria-label="กรองตามช่องทางสั่งงาน" onchange="loadSystemLogs()"
                   class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200">
                   <option value="all">ทุกช่องทาง</option>
                   <option value="smart_sleep">Smart Sleep อัตโนมัติ</option>
@@ -2127,9 +2132,9 @@
                   <option value="user">ผู้ใช้งานดาวน์โหลด</option>
                   <option value="test">ทดสอบระบบ</option>
                 </select>
-                <input type="date" id="sysLogDateFilter" onchange="loadSystemLogs()"
+                <input type="date" id="sysLogDateFilter" aria-label="กรองประวัติระบบตามวันที่" onchange="loadSystemLogs()"
                   class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200">
-                <input type="text" id="sysLogSearchInput" placeholder="ค้นหาสรุป/ข้อผิดพลาด..." onkeyup="if(event.key==='Enter') loadSystemLogs()"
+                <input type="text" id="sysLogSearchInput" aria-label="ค้นหาสรุปหรือข้อผิดพลาดในประวัติระบบ" placeholder="ค้นหาสรุป/ข้อผิดพลาด..." onkeyup="if(event.key==='Enter') loadSystemLogs()"
                   class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200 w-44">
               </div>
             </div>
@@ -2224,7 +2229,7 @@
                 <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-2">🔧 สั่งการด้วยตัวเอง</h3>
                 <p class="text-sm text-slate-500 dark:text-slate-400 mb-3">
                   กดปุ่มด้านล่างเพื่อบังคับเก็บข้อมูลทันทีโดยไม่ต้องรอ</p>
-                <button id="forceFetchBtn" onclick="forceFetch()"
+                <button type="button" id="forceFetchBtn" onclick="forceFetch()"
                   class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-medium transition-colors flex justify-center items-center gap-2 shadow-sm">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -2232,7 +2237,7 @@
                   </svg>
                   สั่งเก็บข้อมูลเดี๋ยวนี้ (Force Fetch Excel)
                 </button>
-                <button id="forceFetchDbBtn" onclick="forceFetchDB()"
+                <button type="button" id="forceFetchDbBtn" onclick="forceFetchDB()"
                   class="w-full bg-cyan-600 hover:bg-cyan-700 text-white py-3 mt-3 rounded-lg font-medium transition-colors flex justify-center items-center gap-2 shadow-sm">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -2241,7 +2246,7 @@
                   </svg>
                   สั่งเก็บข้อมูลลงฐานข้อมูล (Force Fetch DB)
                 </button>
-                <button id="forceFetchRainfallDbBtn" onclick="forceFetchRainfallDB()"
+                <button type="button" id="forceFetchRainfallDbBtn" onclick="forceFetchRainfallDB()"
                   class="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 mt-3 rounded-lg font-medium transition-colors flex justify-center items-center gap-2 shadow-sm">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -2265,7 +2270,7 @@
                   Live System Logs
                 </h3>
                 <div class="flex items-center gap-3">
-                  <button onclick="copyWaterLogs()"
+                  <button type="button" onclick="copyWaterLogs()"
                     class="text-xs bg-slate-700 hover:bg-slate-600 px-2 py-1 rounded transition-colors flex items-center gap-1 text-slate-300">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -2361,7 +2366,7 @@
                 </h3>
                 <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">
                   กดปุ่มด้านล่างเพื่อบังคับเก็บข้อมูลทันทีโดยไม่ต้องรอ</p>
-                <button id="forceFetchDroughtExcelBtn" onclick="triggerDroughtFetch('excel')"
+                <button type="button" id="forceFetchDroughtExcelBtn" onclick="triggerDroughtFetch('excel')"
                   class="w-full bg-amber-600 hover:bg-amber-700 text-white py-3 rounded-lg font-medium transition-colors flex justify-center items-center gap-2 shadow-sm">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -2369,7 +2374,7 @@
                   </svg>
                   สั่งเก็บข้อมูลเดี๋ยวนี้ (Force Fetch Excel)
                 </button>
-                <button id="forceFetchDroughtDbBtn" onclick="triggerDroughtFetch('db')"
+                <button type="button" id="forceFetchDroughtDbBtn" onclick="triggerDroughtFetch('db')"
                   class="w-full bg-orange-600 hover:bg-orange-700 text-white py-3 mt-3 rounded-lg font-medium transition-colors flex justify-center items-center gap-2 shadow-sm">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -2393,7 +2398,7 @@
                   Live System Logs
                 </h3>
                 <div class="flex items-center gap-3">
-                  <button onclick="copyDroughtLogs()"
+                  <button type="button" onclick="copyDroughtLogs()"
                     class="text-xs bg-slate-700 hover:bg-slate-600 px-2 py-1 rounded transition-colors flex items-center gap-1 text-slate-300">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -2618,7 +2623,7 @@
                 </h3>
                 <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">กดปุ่มด้านล่างเพื่อบังคับเก็บข้อมูล PM 2.5
                   ทันทีโดยไม่ต้องรอ</p>
-                <button id="forceFetchPM25ExcelBtn" onclick="triggerPM25Fetch('excel')"
+                <button type="button" id="forceFetchPM25ExcelBtn" onclick="triggerPM25Fetch('excel')"
                   class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-lg font-medium transition-colors flex justify-center items-center gap-2 shadow-sm">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -2626,7 +2631,7 @@
                   </svg>
                   สั่งเก็บข้อมูลฝุ่น PM 2.5 (Excel)
                 </button>
-                <button id="forceFetchPM25DbBtn" onclick="triggerPM25Fetch('db')"
+                <button type="button" id="forceFetchPM25DbBtn" onclick="triggerPM25Fetch('db')"
                   class="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 mt-3 rounded-lg font-medium transition-colors flex justify-center items-center gap-2 shadow-sm">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -2650,7 +2655,7 @@
                   Live PM 2.5 Sync Logs
                 </h3>
                 <div class="flex items-center gap-3">
-                  <button onclick="copyPM25Logs()"
+                  <button type="button" onclick="copyPM25Logs()"
                     class="text-xs bg-slate-700 hover:bg-slate-600 px-2 py-1 rounded transition-colors flex items-center gap-1 text-slate-300">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -2696,7 +2701,7 @@
                 </p>
               </div>
               <div>
-                <button id="forceFetchComplaintsDbBtn2" onclick="triggerComplaintsFetch()"
+                <button type="button" id="forceFetchComplaintsDbBtn2" onclick="triggerComplaintsFetch()"
                   class="bg-white dark:bg-slate-800/30 hover:bg-slate-50 dark:hover:bg-slate-800/40 border border-white/40 text-indigo-700 dark:text-white px-6 py-3 rounded-xl font-semibold transition-all flex items-center gap-2 backdrop-blur-md shadow-lg transform active:scale-95">
                   🔄 เริ่มซิงค์เรื่องร้องเรียนล่าสุด
                 </button>
@@ -2868,22 +2873,55 @@
                 <div class="flex flex-wrap gap-4 items-end">
                   <!-- Date Filter -->
                   <div>
-                    <label
+                    <label for="filterStartDate"
                       class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">วันที่เริ่มต้น</label>
-                    <input type="date" id="filterStartDate" value="2026-09-01" onchange="applyComplaintsFilters()"
+                    <input type="date" id="filterStartDate" aria-label="วันที่เริ่มต้น" value="2026-09-01" onchange="applyComplaintsFilters()"
                       class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5">
                   </div>
                   <div>
-                    <label
+                    <label for="filterEndDate"
                       class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">วันที่สิ้นสุด</label>
-                    <input type="date" id="filterEndDate" value="2027-09-30" onchange="applyComplaintsFilters()"
+                    <input type="date" id="filterEndDate" aria-label="วันที่สิ้นสุด" value="2027-09-30" onchange="applyComplaintsFilters()"
                       class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5">
                   </div>
                   <!-- Filter 1 -->
+                  <div class="flex-1 min-w-[180px]">
+                    <label for="filterAmphoe"
+                      class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">พื้นที่ (13 อำเภอ จ.ลำปาง)</label>
+                    <select id="filterAmphoe" aria-label="เลือกพื้นที่ 13 อำเภอ" onchange="applyComplaintsFilters()"
+                      class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5">
+                      <option value="all">ทุกอำเภอ (13 อำเภอ)</option>
+                      <option value="เมืองลำปาง">อ.เมืองลำปาง</option>
+                      <option value="เกาะคา">อ.เกาะคา</option>
+                      <option value="แม่เมาะ">อ.แม่เมาะ</option>
+                      <option value="ห้างฉัตร">อ.ห้างฉัตร</option>
+                      <option value="แจ้ห่ม">อ.แจ้ห่ม</option>
+                      <option value="งาว">อ.งาว</option>
+                      <option value="วังเหนือ">อ.วังเหนือ</option>
+                      <option value="เถิน">อ.เถิน</option>
+                      <option value="สบปราบ">อ.สบปราบ</option>
+                      <option value="แม่พริก">อ.แม่พริก</option>
+                      <option value="แม่ทะ">อ.แม่ทะ</option>
+                      <option value="เมืองปาน">อ.เมืองปาน</option>
+                      <option value="เสริมงาม">อ.เสริมงาม</option>
+                    </select>
+                  </div>
+                  <div class="flex flex-wrap gap-2 items-center">
+                    <button type="button" id="btnAdminGeoField" onclick="detectAdminFieldAmphoe()"
+                      class="h-[42px] px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer">
+                      <span>📍 ตรวจเคสตามพิกัด GPS</span>
+                    </button>
+                    <button type="button" onclick="openAdminMultiStopRoute()"
+                      class="h-[42px] px-3.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer">
+                      <span>🧭 เส้นทางตรวจงาน</span>
+                    </button>
+                  </div>
+                  <div id="adminGeoFieldNote" class="hidden w-full text-xs text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-lg px-3 py-2"></div>
+                  <!-- Filter 2 -->
                   <div class="flex-1 min-w-[200px]">
-                    <label
+                    <label for="filterStatusGroup"
                       class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">กลุ่มสถานะงาน</label>
-                    <select id="filterStatusGroup" onchange="applyComplaintsFilters()"
+                    <select id="filterStatusGroup" aria-label="เลือกกลุ่มสถานะงาน" onchange="applyComplaintsFilters()"
                       class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5">
                       <option value="all">ทั้งหมด</option>
                       <option value="received">งานที่รับเรื่องร้องเรียน</option>
@@ -2895,9 +2933,9 @@
                   </div>
                   <!-- Filter 2 -->
                   <div class="flex-1 min-w-[200px]">
-                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">สถานะหน่วยงาน
+                    <label for="filterAgency" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">สถานะหน่วยงาน
                       (อบจ.ลำปาง)</label>
-                    <select id="filterAgency" onchange="applyComplaintsFilters()"
+                    <select id="filterAgency" aria-label="เลือกสถานะหน่วยงาน อบจ.ลำปาง" onchange="applyComplaintsFilters()"
                       class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5">
                       <option value="all">ทั้งหมด</option>
                       <option value="pao_assigned">อบจ.รับมอบหมายงาน</option>
@@ -2981,7 +3019,7 @@
                       กำลังตรวจสอบสถานะ Cookie / Session...
                     </p>
                   </div>
-                  <button id="testTraffySessionBtn" onclick="testTraffyCookieAndSession()"
+                  <button type="button" id="testTraffySessionBtn" onclick="testTraffyCookieAndSession()"
                     class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow transition-all">
                     🧪 ทดสอบ Cookie &amp; Session + API
                   </button>
@@ -2993,32 +3031,32 @@
                   </summary>
                   <div class="mt-3 space-y-2.5">
                     <div class="p-2.5 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-[11px] leading-relaxed">
-                      <b>วิธีคัดลอก Token จากบัญชีที่ล็อกอิน LINE บน <a href="https://citydata.traffy.in.th/recent-post" target="_blank" class="underline font-semibold">citydata.traffy.in.th/recent-post</a> (ทำครั้งแรกครั้งเดียว):</b><br>
+                      <b>วิธีคัดลอก Token จากบัญชีที่ล็อกอิน LINE บน <a href="https://citydata.traffy.in.th/recent-post" target="_blank" rel="noopener noreferrer" class="underline font-semibold">citydata.traffy.in.th/recent-post</a> (ทำครั้งแรกครั้งเดียว):</b><br>
                       กด <code>F12</code> → แท็บ <b>Application</b> → <b>Local Storage</b> → คลิก <code>https://citydata.traffy.in.th</code> → คัดลอกค่าของ Key <code>local_login_data</code> (หรือ <code>Authorization: Bearer ...</code> จากแท็บ Network) มาวางด้านล่าง ระบบจะเก็บใช้ดึงข้อมูลต่อเนื่องตลอด 24 ชม. และเตือนล่วงหน้าก่อนหมดอายุ 48 ชม. (ไม่สามารถขยายอายุ <code>exp</code> ของ JWT ฝั่ง Traffy เองได้เพราะติดลายเซ็นดิจิทัลของ Traffy)
                     </div>
                     <div>
-                      <label class="block text-[11px] font-medium mb-1">Traffy JWT / Bearer Token (<code>fondue_token</code> จากการล็อกอิน LINE)</label>
-                      <input type="password" id="traffyTokenInput" placeholder="eyJhbGciOi..."
+                      <label for="traffyTokenInput" class="block text-[11px] font-medium mb-1">Traffy JWT / Bearer Token (<code>fondue_token</code> จากการล็อกอิน LINE)</label>
+                      <input type="password" id="traffyTokenInput" aria-label="Traffy JWT หรือ Bearer Token" placeholder="eyJhbGciOi..."
                         class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs">
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div>
-                        <label class="block text-[11px] font-medium mb-1">Traffy Cookie Header (ถ้ามี)</label>
-                        <input type="password" id="traffyCookieInput" placeholder="เช่น session=..."
+                        <label for="traffyCookieInput" class="block text-[11px] font-medium mb-1">Traffy Cookie Header (ถ้ามี)</label>
+                        <input type="password" id="traffyCookieInput" aria-label="Traffy Cookie Header" placeholder="เช่น session=..."
                           class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs">
                       </div>
                       <div>
-                        <label class="block text-[11px] font-medium mb-1">Org ID / UUID หน่วยงาน (ถ้าทราบ — เว้นว่างได้)</label>
-                        <input type="text" id="traffyOrgIdInput" placeholder="เช่น org_id หรือ uuid"
+                        <label for="traffyOrgIdInput" class="block text-[11px] font-medium mb-1">Org ID / UUID หน่วยงาน (ถ้าทราบ — เว้นว่างได้)</label>
+                        <input type="text" id="traffyOrgIdInput" aria-label="รหัส Org ID หรือ UUID หน่วยงาน" placeholder="เช่น org_id หรือ uuid"
                           class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs">
                       </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 pt-1">
-                      <button onclick="saveTraffySessionConfig(false)"
+                      <button type="button" onclick="saveTraffySessionConfig(false)"
                         class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium">
                         💾 บันทึก Token / Session
                       </button>
-                      <button onclick="saveTraffySessionConfig(true)"
+                      <button type="button" onclick="saveTraffySessionConfig(true)"
                         class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-lg text-xs">
                         🗑️ ล้างค่าที่บันทึกไว้
                       </button>
@@ -3037,7 +3075,7 @@
                     <span class="w-3 h-3 rounded-full bg-violet-500 animate-pulse"></span>
                     <h4 class="font-bold text-sm text-slate-200">Lampang Complaints Logs</h4>
                   </div>
-                  <button onclick="copyComplaintsLogs()"
+                  <button type="button" onclick="copyComplaintsLogs()"
                     class="text-xs text-slate-400 hover:text-white px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded transition-colors">
                     📋 Copy Logs
                   </button>
@@ -3070,7 +3108,7 @@
               </div>
               <!-- Action / Refresh Button -->
               <div class="flex items-center gap-3">
-                <button onclick="fetchRiskIndexData()" class="flex items-center gap-2 bg-white text-rose-700 hover:bg-rose-50 px-5 py-3 rounded-2xl font-bold shadow-lg shadow-black/10 transition-all hover:scale-105 active:scale-95 text-sm cursor-pointer">
+                <button type="button" onclick="fetchRiskIndexData()" class="flex items-center gap-2 bg-white text-rose-700 hover:bg-rose-50 px-5 py-3 rounded-2xl font-bold shadow-lg shadow-black/10 transition-all hover:scale-105 active:scale-95 text-sm cursor-pointer">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                   คำนวณดัชนีสด
                 </button>
@@ -3243,7 +3281,7 @@
                 </p>
               </div>
               <div class="flex items-center gap-3">
-                <button onclick="fetchGisData(true)" class="flex items-center gap-2 bg-white text-teal-800 hover:bg-teal-50 px-5 py-3 rounded-2xl font-bold shadow-lg shadow-black/10 transition-all hover:scale-105 active:scale-95 text-sm cursor-pointer">
+                <button type="button" onclick="fetchGisData(true)" class="flex items-center gap-2 bg-white text-teal-800 hover:bg-teal-50 px-5 py-3 rounded-2xl font-bold shadow-lg shadow-black/10 transition-all hover:scale-105 active:scale-95 text-sm cursor-pointer">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                   โหลดข้อมูลสด
                 </button>
@@ -3261,27 +3299,27 @@
                   <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
                   ชั้นข้อมูล (Layers):
                 </span>
-                <button id="btnGisLayerAll" onclick="toggleGisLayer('all')"
+                <button type="button" id="btnGisLayerAll" onclick="toggleGisLayer('all')"
                   class="gis-layer-toggle-btn px-3 py-1.5 text-xs font-bold rounded-xl transition-all border flex items-center gap-1.5 bg-teal-50 border-teal-300 text-teal-700 dark:bg-teal-900/40 dark:border-teal-700 dark:text-teal-300 shadow-sm cursor-pointer">
                   <span>📍 จุดตรวจวัดทั้งหมด</span>
                   <span id="gisAllBadge" class="px-1.5 py-0.2 bg-teal-200 dark:bg-teal-800 text-[10px] rounded-full">74</span>
                 </button>
-                <button id="btnGisLayerCritical" onclick="toggleGisLayer('critical')"
+                <button type="button" id="btnGisLayerCritical" onclick="toggleGisLayer('critical')"
                   class="gis-layer-toggle-btn px-3 py-1.5 text-xs font-bold rounded-xl transition-all border flex items-center gap-1.5 bg-white border-slate-200 text-slate-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 hover:border-rose-400 shadow-sm cursor-pointer">
                   <span>🚨 เฉพาะจุดเฝ้าระวัง (แดง/ส้ม)</span>
                   <span id="gisCritBadge" class="px-1.5 py-0.2 bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300 text-[10px] rounded-full">--</span>
                 </button>
-                <button id="btnGisLayerRain" onclick="toggleGisLayer('rain')"
+                <button type="button" id="btnGisLayerRain" onclick="toggleGisLayer('rain')"
                   class="gis-layer-toggle-btn px-3 py-1.5 text-xs font-bold rounded-xl transition-all border flex items-center gap-1.5 bg-white border-slate-200 text-slate-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 hover:border-blue-400 shadow-sm cursor-pointer">
                   <span>🌧️ รัศมีฝนตก (Heatmap)</span>
                 </button>
-                <button id="btnGisLayerDistricts" onclick="toggleGisLayer('districts')"
+                <button type="button" id="btnGisLayerDistricts" onclick="toggleGisLayer('districts')"
                   class="gis-layer-toggle-btn px-3 py-1.5 text-xs font-bold rounded-xl transition-all border flex items-center gap-1.5 bg-white border-slate-200 text-slate-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 hover:border-purple-400 shadow-sm cursor-pointer">
                   <span>🏛️ 13 อำเภอ</span>
                 </button>
               </div>
               <div class="flex items-center gap-2 shrink-0">
-                <button onclick="resetGisMapView()" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition-all flex items-center gap-1 cursor-pointer">
+                <button type="button" onclick="resetGisMapView()" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition-all flex items-center gap-1 cursor-pointer">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
                   รีเซ็ตมุมมอง
                 </button>
@@ -3323,9 +3361,9 @@
               </div>
               <!-- Search & Filter Inputs -->
               <div class="flex flex-wrap items-center gap-2">
-                <input type="text" id="gisSearchInput" oninput="filterGisTable()" placeholder="ค้นหาชื่อสถานี / อ่าง / อำเภอ..."
+                <input type="text" id="gisSearchInput" aria-label="ค้นหาชื่อสถานี อ่างเก็บน้ำ หรืออำเภอบนแผนที่ GIS" oninput="filterGisTable()" placeholder="ค้นหาชื่อสถานี / อ่าง / อำเภอ..."
                   class="px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-400 w-48 sm:w-56" />
-                <select id="gisDistrictFilter" onchange="filterGisTable()"
+                <select id="gisDistrictFilter" aria-label="กรองอำเภอบนแผนที่ GIS" onchange="filterGisTable()"
                   class="px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-400">
                   <option value="">ทุกอำเภอ (13 อำเภอ)</option>
                   <option value="เมืองลำปาง">เมืองลำปาง</option>
@@ -3342,7 +3380,7 @@
                   <option value="เมืองปาน">เมืองปาน</option>
                   <option value="เสริมงาม">เสริมงาม</option>
                 </select>
-                <select id="gisTypeFilter" onchange="filterGisTable()"
+                <select id="gisTypeFilter" aria-label="กรองประเภทจุดตรวจวัดบนแผนที่ GIS" onchange="filterGisTable()"
                   class="px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-400">
                   <option value="">ทุกประเภท</option>
                   <option value="station">สถานีวัดระดับน้ำ</option>
@@ -3415,22 +3453,22 @@
                     สถานะการบันทึกอัตโนมัติรายโครงการ
                   </h3>
                   <div class="grid grid-cols-2 gap-3">
-                    <button id="toggleScheduleBtn_water_sub" onclick="toggleSchedule('water')"
+                    <button type="button" id="toggleScheduleBtn_water_sub" onclick="toggleSchedule('water')"
                       class="bg-slate-500 text-white px-4 py-3.5 rounded-2xl font-black flex flex-col items-center justify-center gap-2 text-sm transition-all duration-300 shadow-sm hover:scale-[1.02]">
                       <div class="w-3.5 h-3.5 rounded-full bg-slate-300 dark:bg-slate-700"></div>
                       <span>ระดับน้ำ (OFF)</span>
                     </button>
-                    <button id="toggleScheduleBtn_drought_sub" onclick="toggleSchedule('drought')"
+                    <button type="button" id="toggleScheduleBtn_drought_sub" onclick="toggleSchedule('drought')"
                       class="bg-slate-500 text-white px-4 py-3.5 rounded-2xl font-black flex flex-col items-center justify-center gap-2 text-sm transition-all duration-300 shadow-sm hover:scale-[1.02]">
                       <div class="w-3.5 h-3.5 rounded-full bg-slate-300 dark:bg-slate-700"></div>
                       <span>ภัยแล้ง (OFF)</span>
                     </button>
-                    <button id="toggleScheduleBtn_pm25_sub" onclick="toggleSchedule('pm25')"
+                    <button type="button" id="toggleScheduleBtn_pm25_sub" onclick="toggleSchedule('pm25')"
                       class="bg-slate-500 text-white px-4 py-3.5 rounded-2xl font-black flex flex-col items-center justify-center gap-2 text-sm transition-all duration-300 shadow-sm hover:scale-[1.02]">
                       <div class="w-3.5 h-3.5 rounded-full bg-slate-300 dark:bg-slate-700"></div>
                       <span>PM 2.5 (OFF)</span>
                     </button>
-                    <button id="toggleScheduleBtn_complaints_sub" onclick="toggleSchedule('complaints')"
+                    <button type="button" id="toggleScheduleBtn_complaints_sub" onclick="toggleSchedule('complaints')"
                       class="bg-slate-500 text-white px-4 py-3.5 rounded-2xl font-black flex flex-col items-center justify-center gap-2 text-sm transition-all duration-300 shadow-sm hover:scale-[1.02]">
                       <div class="w-3.5 h-3.5 rounded-full bg-slate-300 dark:bg-slate-700"></div>
                       <span>ร้องเรียน (OFF)</span>
@@ -3449,10 +3487,10 @@
                     </h3>
                     <div class="flex items-center gap-3">
                       <div class="flex-1">
-                        <input type="time" id="taskTimeInput"
+                        <input type="time" id="taskTimeInput" aria-label="กำหนดช่วงเวลาบันทึกข้อมูลใหม่"
                           class="w-full bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:ring-2 focus:ring-pink-500 font-mono text-2xl font-bold text-center h-[54px] transition-all">
                       </div>
-                      <button onclick="addTask()"
+                      <button type="button" onclick="addTask()"
                         class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 h-[54px] rounded-2xl font-black text-base transition-all duration-300 shadow-md shadow-blue-500/10 flex items-center gap-2 hover:scale-[1.02] shrink-0">
                         <svg class="w-5.5 h-5.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4">
@@ -3465,7 +3503,7 @@
 
                   <!-- Save Button - Kept compactly on the left, instantly available! -->
                   <div class="pt-4 border-t border-slate-100 dark:border-slate-700/60">
-                    <button onclick="saveTasks()"
+                    <button type="button" onclick="saveTasks()"
                       class="w-full bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-700 hover:to-emerald-600 text-white py-4 rounded-2xl font-black text-lg transition-all duration-300 shadow-lg shadow-green-500/20 flex justify-center items-center gap-2 hover:scale-[1.02]">
                       <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7">
@@ -3514,8 +3552,7 @@
             <iframe
               id="notification-iframe"
               src="notification.html"
-              class="w-full border-0 bg-transparent rounded-2xl"
-              style="min-height: calc(100vh - 140px); height: 100%;"
+              class="w-full min-h-[calc(100vh-140px)] h-full border-0 bg-transparent rounded-2xl"
               title="ระบบแจ้งเตือนวิกฤตอัตโนมัติ"
               onload="resizeNotificationIframe(this)"
             ></iframe>
@@ -3559,33 +3596,36 @@
             <!-- 1. Report Period Type (5 cols) -->
             <div class="md:col-span-5 space-y-1.5">
               <label class="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">ประเภทช่วงเวลา</label>
-              <div class="flex rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 p-1 bg-slate-50 dark:bg-slate-900 gap-1">
-                <button type="button" id="execReportPeriodMonthly" onclick="setExecReportPeriod('monthly')" class="flex-1 py-2 text-xs font-bold rounded-lg bg-blue-600 text-white shadow-sm transition-all cursor-pointer">
-                  📅 รายเดือน
+              <div class="grid grid-cols-2 sm:grid-cols-4 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 p-1 bg-slate-50 dark:bg-slate-900 gap-1">
+                <button type="button" id="execReportPeriodDaily" onclick="setExecReportPeriod('daily')" class="py-2 px-1.5 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer whitespace-nowrap">
+                  📆 รายวัน
                 </button>
-                <button type="button" id="execReportPeriodWeekly" onclick="setExecReportPeriod('weekly')" class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer">
+                <button type="button" id="execReportPeriodWeekly" onclick="setExecReportPeriod('weekly')" class="py-2 px-1.5 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer whitespace-nowrap">
                   🗓️ รายสัปดาห์
                 </button>
-                <button type="button" id="execReportPeriodCustom" onclick="setExecReportPeriod('custom')" class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer">
-                  📆 กำหนดเอง
+                <button type="button" id="execReportPeriodMonthly" onclick="setExecReportPeriod('monthly')" class="py-2 px-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white shadow-sm transition-all cursor-pointer whitespace-nowrap">
+                  📅 รายเดือน
+                </button>
+                <button type="button" id="execReportPeriodCustom" onclick="setExecReportPeriod('custom')" class="py-2 px-1.5 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer whitespace-nowrap">
+                  ⚙️ กำหนดเอง
                 </button>
               </div>
             </div>
 
             <!-- 2. Target Date / Custom Range (4 cols) -->
             <div class="md:col-span-4 space-y-1.5">
-              <label class="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider" id="execReportDateLabel">เดือน/ปี ที่ต้องการออกรายงาน</label>
-              <input type="month" id="execReportMonthInput" class="w-full px-3.5 py-2 text-sm font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-              <input type="date" id="execReportDateInput" class="w-full px-3.5 py-2 text-sm font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none hidden" />
+              <label for="execReportMonthInput" class="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider" id="execReportDateLabel">เดือน/ปี ที่ต้องการออกรายงาน</label>
+              <input type="month" id="execReportMonthInput" aria-label="เดือนและปีที่ต้องการออกรายงาน" class="w-full px-3.5 py-2 text-sm font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              <input type="date" id="execReportDateInput" aria-label="วันที่ที่ต้องการออกรายงาน" class="w-full px-3.5 py-2 text-sm font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none hidden" />
               <!-- Custom Date Range inputs -->
               <div id="execReportCustomDateBox" class="hidden grid grid-cols-2 gap-2">
                 <div>
-                  <span class="text-[10px] text-slate-400 block mb-0.5">วันเริ่มต้น:</span>
-                  <input type="date" id="execReportStartDate" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+                  <label for="execReportStartDate" class="text-[10px] text-slate-400 block mb-0.5">วันเริ่มต้น:</label>
+                  <input type="date" id="execReportStartDate" aria-label="วันเริ่มต้นออกรายงาน" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none" />
                 </div>
                 <div>
-                  <span class="text-[10px] text-slate-400 block mb-0.5">วันสิ้นสุด:</span>
-                  <input type="date" id="execReportEndDate" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+                  <label for="execReportEndDate" class="text-[10px] text-slate-400 block mb-0.5">วันสิ้นสุด:</label>
+                  <input type="date" id="execReportEndDate" aria-label="วันสิ้นสุดออกรายงาน" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none" />
                 </div>
               </div>
             </div>
@@ -3678,8 +3718,8 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <!-- Project Select -->
             <div class="flex flex-col gap-1.5">
-              <label class="text-sm font-semibold text-slate-600 dark:text-slate-300">โปรเจค</label>
-              <select id="reportProjectSelect" class="px-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+              <label for="reportProjectSelect" class="text-sm font-semibold text-slate-600 dark:text-slate-300">โปรเจค</label>
+              <select id="reportProjectSelect" aria-label="เลือกโปรเจคสำหรับรายงาน" class="px-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
                 <option value="all">📦 ทั้งหมด (All Projects)</option>
                 <option value="water">💧 ข้อมูลระดับน้ำ&ข้อมูลปริมาณน้ำฝน</option>
                 <option value="drought">☀️ ข้อมูลภัยแล้ง</option>
@@ -3692,22 +3732,22 @@
             <div class="flex flex-col gap-1.5">
               <label class="text-sm font-semibold text-slate-600 dark:text-slate-300">ช่วงเวลา</label>
               <div class="flex rounded-lg overflow-hidden border border-slate-300 dark:border-slate-600">
-                <button id="periodBtnDaily" onclick="setReportPeriod('daily')" class="flex-1 py-2.5 text-sm font-bold bg-blue-600 text-white transition-colors">รายวัน</button>
-                <button id="periodBtnWeekly" onclick="setReportPeriod('weekly')" class="flex-1 py-2.5 text-sm font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition-colors border-x border-slate-300 dark:border-slate-600">รายสัปดาห์</button>
-                <button id="periodBtnMonthly" onclick="setReportPeriod('monthly')" class="flex-1 py-2.5 text-sm font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition-colors">รายเดือน</button>
+                <button type="button" id="periodBtnDaily" onclick="setReportPeriod('daily')" class="flex-1 py-2.5 text-sm font-bold bg-blue-600 text-white transition-colors">รายวัน</button>
+                <button type="button" id="periodBtnWeekly" onclick="setReportPeriod('weekly')" class="flex-1 py-2.5 text-sm font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition-colors border-x border-slate-300 dark:border-slate-600">รายสัปดาห์</button>
+                <button type="button" id="periodBtnMonthly" onclick="setReportPeriod('monthly')" class="flex-1 py-2.5 text-sm font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition-colors">รายเดือน</button>
               </div>
             </div>
 
             <!-- Date Picker -->
             <div class="flex flex-col gap-1.5">
-              <label class="text-sm font-semibold text-slate-600 dark:text-slate-300">วันที่อ้างอิง</label>
-              <input type="date" id="reportDateInput" class="px-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium bg-white dark:bg-slate-800 text-slate-900 dark:text-white cursor-pointer">
+              <label for="reportDateInput" class="text-sm font-semibold text-slate-600 dark:text-slate-300">วันที่อ้างอิง</label>
+              <input type="date" id="reportDateInput" aria-label="วันที่อ้างอิงสำหรับรายงาน" class="px-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium bg-white dark:bg-slate-800 text-slate-900 dark:text-white cursor-pointer">
             </div>
 
             <!-- Fetch Button -->
             <div class="flex flex-col gap-1.5">
               <label class="text-sm font-semibold text-slate-600 dark:text-slate-300 invisible">ปุ่ม</label>
-              <button id="reportFetchBtn" onclick="fetchReportData()"
+              <button type="button" id="reportFetchBtn" onclick="fetchReportData()"
                 class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-lg font-bold transition-colors flex justify-center items-center gap-2 shadow-sm cursor-pointer">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
@@ -3763,7 +3803,7 @@
               </div>
               <div class="flex items-center gap-4">
                 <span id="reportRecordCount" class="text-sm text-slate-500 dark:text-slate-400 font-medium"></span>
-                <button id="reportExportBtn" onclick="exportReportToExcel()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-lg shadow transition-colors">
+                <button type="button" id="reportExportBtn" onclick="exportReportToExcel()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-lg shadow transition-colors">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                   </svg>
@@ -3784,8 +3824,8 @@
           <div id="reportPagination" class="p-4 border-t border-slate-100 dark:border-slate-700/50 flex justify-between items-center">
             <span id="reportShowingInfo" class="text-sm text-slate-500 dark:text-slate-400"></span>
             <div class="flex gap-2">
-              <button id="reportPrevBtn" onclick="reportChangePage(-1)" class="px-3 py-1.5 text-sm border border-slate-300 dark:border-slate-600 rounded-lg hover:bg-slate-50 dark:bg-slate-700/50 disabled:opacity-40 disabled:cursor-not-allowed font-medium">← ก่อนหน้า</button>
-              <button id="reportNextBtn" onclick="reportChangePage(1)" class="px-3 py-1.5 text-sm border border-slate-300 dark:border-slate-600 rounded-lg hover:bg-slate-50 dark:bg-slate-700/50 disabled:opacity-40 disabled:cursor-not-allowed font-medium">ถัดไป →</button>
+              <button type="button" id="reportPrevBtn" onclick="reportChangePage(-1)" class="px-3 py-1.5 text-sm border border-slate-300 dark:border-slate-600 rounded-lg hover:bg-slate-50 dark:bg-slate-700/50 disabled:opacity-40 disabled:cursor-not-allowed font-medium">← ก่อนหน้า</button>
+              <button type="button" id="reportNextBtn" onclick="reportChangePage(1)" class="px-3 py-1.5 text-sm border border-slate-300 dark:border-slate-600 rounded-lg hover:bg-slate-50 dark:bg-slate-700/50 disabled:opacity-40 disabled:cursor-not-allowed font-medium">ถัดไป →</button>
             </div>
           </div>
         </div>
@@ -3819,11 +3859,14 @@
     <!-- Developer Credit Footer Bar (Extra bottom clearance so fixed bottom docks NEVER overlap footer text) -->
     <footer
       class="bg-white dark:bg-slate-800 backdrop-blur-md border-t border-slate-200 dark:border-slate-700 px-4 sm:px-6 pt-3 pb-16 lg:pb-14 flex flex-wrap items-center justify-between gap-2.5 text-slate-600 dark:text-slate-300 text-xs sm:text-[13px] font-semibold z-10 shrink-0">
-      <div>สงวนลิขสิทธิ์ © 2026 องค์การบริหารส่วนจังหวัดลำปาง • บูรณาการข้อมูล องค์การบริหารส่วนจังหวัดลำปาง</div>
-      <div
-        class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1 rounded-full shadow-inner">
-        <span class="w-1.5 h-1.5 rounded-full bg-pink-500 animate-pulse"></span>
-        <span>พัฒนาโดย</span> <span class="font-bold text-slate-800 dark:text-slate-100">Pakapon Butti</span>
+      <div class="space-y-0.5">
+        <div>สงวนลิขสิทธิ์ © 2026 องค์การบริหารส่วนจังหวัดลำปาง • บูรณาการข้อมูล องค์การบริหารส่วนจังหวัดลำปาง</div>
+        <div class="text-[11.5px] sm:text-xs font-medium text-black dark:text-slate-100">
+          © 2026 Lampang Provincial Administrative Organization
+        </div>
+      </div>
+      <div class="text-[11.5px] sm:text-xs font-normal text-slate-500 dark:text-slate-400">
+        Design&amp;Coding By <span class="credit-font font-medium tracking-[0.04em] text-slate-600 dark:text-slate-300">I7IMMER</span>
       </div>
     </footer>
   </div>
@@ -3842,7 +3885,7 @@
             id="modalTicketType">ปัญหาภัยแล้ง</span>
           <h3 class="text-lg font-bold mt-1" id="modalTicketId">ใบงาน #2026-ABCDE</h3>
         </div>
-        <button onclick="closeTimelineModal()"
+        <button type="button" onclick="closeTimelineModal()"
           class="text-white hover:text-white text-2xl font-bold bg-white/10 hover:bg-white/20 dark:bg-slate-900/30 dark:hover:bg-slate-900/40 w-8 h-8 rounded-full flex items-center justify-center transition-all">&times;</button>
       </div>
 
@@ -3854,7 +3897,7 @@
       <!-- Modal Footer -->
       <div
         class="px-6 py-3 bg-slate-50 dark:bg-slate-800 border-t border-slate-100 dark:border-slate-700/50 flex justify-end">
-        <button onclick="closeTimelineModal()"
+        <button type="button" onclick="closeTimelineModal()"
           class="px-5 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 rounded-lg font-semibold transition-all">ปิดหน้าต่าง</button>
       </div>
     </div>
@@ -3871,7 +3914,7 @@
     <div
       class="relative max-w-4xl max-h-[85vh] p-2 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl overflow-hidden m-4 scale-95 transition-transform duration-300 border border-slate-200 dark:border-slate-700"
       onclick="event.stopPropagation()">
-      <button onclick="closeImageViewer()"
+      <button type="button" onclick="closeImageViewer()"
         class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 flex items-center justify-center text-slate-600 dark:text-slate-200 transition-colors shadow-md z-10 font-bold text-lg">&times;</button>
       <img id="viewerImage" alt="รูปภาพขยาย" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" class="max-w-full max-h-[80vh] object-contain rounded-xl select-none" />
     </div>
@@ -3884,7 +3927,7 @@
       class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-xl w-full p-6 m-4 transform scale-95 transition-transform duration-300 border border-slate-200 dark:border-slate-700">
       <div class="flex justify-between items-center mb-4">
         <h3 id="kpiModalTitle" class="text-xl font-bold text-slate-800 dark:text-white">รายละเอียด</h3>
-        <button onclick="closeKpiModal()" class="text-slate-400 hover:text-rose-500 transition-colors">
+        <button type="button" onclick="closeKpiModal()" aria-label="ปิดหน้าต่างรายละเอียด" class="text-slate-400 hover:text-rose-500 transition-colors">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
           </svg>
@@ -3917,7 +3960,7 @@
           <p class="text-xs text-slate-500 dark:text-slate-400">ตรวจสอบความพร้อมของ MySQL, Dual-Write และไฟล์สำรอง Excel Master</p>
         </div>
       </div>
-      <button onclick="closeHealthModal()" class="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all cursor-pointer">
+      <button type="button" onclick="closeHealthModal()" aria-label="ปิดหน้าต่างสถานะสุขภาพระบบ" class="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all cursor-pointer">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
       </button>
     </div>
@@ -3975,11 +4018,11 @@
     <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
       <span class="text-xs text-slate-400" id="health-last-checked">ตรวจสอบล่าสุด: -</span>
       <div class="flex items-center gap-2">
-        <button onclick="fetchSystemHealth()" id="btn-refresh-health" class="px-4 py-2 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/40 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer">
+        <button type="button" onclick="fetchSystemHealth()" id="btn-refresh-health" class="px-4 py-2 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/40 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
           ทดสอบเดี๋ยวนี้
         </button>
-        <button onclick="closeHealthModal()" class="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-all cursor-pointer">
+        <button type="button" onclick="closeHealthModal()" class="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-all cursor-pointer">
           ปิด
         </button>
       </div>
@@ -3987,6 +4030,498 @@
 
   </div>
 </div>
+
+<!-- ==================== SYSTEM LAUNCHER HUB ("เลือกระบบ") ==================== -->
+<div id="systemLauncherOverlay"
+  class="fixed inset-0 z-[10050] flex items-center justify-center p-2 sm:p-5 md:p-6 bg-slate-950/75 backdrop-blur-md"
+  role="dialog" aria-modal="true" aria-label="เลือกระบบ LP-PAO Smart Data">
+  <div id="systemLauncherCard"
+    class="w-full max-w-6xl max-h-full bg-[#F4F7FA] rounded-3xl shadow-2xl border border-white/30 flex flex-col overflow-hidden">
+
+    <!-- Branded Gradient Header -->
+    <div id="launcherHeader"
+      class="bg-gradient-to-r from-[#064E3B] via-[#0B6649] to-[#0E8A5E] px-5 sm:px-7 py-4 sm:py-5 text-white flex flex-col md:flex-row md:items-center justify-between gap-3.5 shrink-0 border-b-4 border-pink-500/80">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <img src="./logo_pao.png" alt="อบจ.ลำปาง"
+          class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white p-1 object-contain shadow-lg shrink-0" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-none">เลือกระบบ</h2>
+            <span class="px-3 py-0.5 rounded-full bg-white/20 text-xs sm:text-[13px] font-bold tracking-wide">LP-PAO Smart Data</span>
+          </div>
+          <p class="text-sm sm:text-[15px] text-emerald-50/95 mt-1">เลือกเมนูหรือระบบที่ต้องการเข้าใช้งาน</p>
+          <div class="flex flex-wrap items-center gap-2 mt-2 text-[13px] sm:text-sm">
+            <span class="text-emerald-100">ยินดีต้อนรับ คุณ</span>
+            <span id="launcherUserName"
+              class="px-3 py-0.5 rounded-full bg-white/20 border border-white/30 font-bold text-white truncate max-w-[240px]">เจ้าหน้าที่ อบจ.ลำปาง</span>
+            <span id="launcherUserRole"
+              class="px-3 py-0.5 rounded-full bg-emerald-950/40 border border-white/25 font-bold text-emerald-100">สิทธิ์: ผู้ดูแลระบบ</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Quick Close -->
+      <div class="flex items-center gap-2 shrink-0 w-full md:w-auto">
+        <div class="relative flex-1 md:w-64">
+          <svg class="w-4 h-4 text-white/85 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+          </svg>
+          <input id="launcherSearchInput" type="search" aria-label="ค้นหาระบบในศูนย์รวมเมนู" oninput="filterLauncherCards()" autocomplete="off"
+            placeholder="ค้นหาระบบ..."
+            class="w-full h-11 pl-10 pr-3 rounded-xl bg-white/15 hover:bg-white/20 focus:bg-white focus:text-slate-900 placeholder-white/85 focus:placeholder-slate-400 text-[15px] font-medium border border-white/30 outline-none transition" />
+        </div>
+        <button type="button" onclick="closeSystemLauncher()" title="ปิดหน้าต่างเลือกระบบ"
+          class="w-11 h-11 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-lg font-bold flex items-center justify-center shrink-0 transition cursor-pointer">✕</button>
+      </div>
+    </div>
+
+    <!-- Priority-Ordered App Launcher Grid (Soft-3D Glossy Icons + Large Typography) -->
+    <div id="launcherScrollArea" class="flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-6">
+      <div id="launcherGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
+
+        <!-- 1. PRIORITY #1: TRAFFY FONDUE -->
+        <button type="button" onclick="launchAdminModule('complaints')" data-keywords="traffy fondue ร้องเรียน เรื่องร้องเรียน timeline อบจ ลำปาง"
+          class="launcher-card group bg-gradient-to-br from-white to-[#FFF7F2] hover:to-[#FFEFE6] rounded-2xl border border-amber-200/90 hover:border-amber-400 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-row sm:flex-col items-center text-left sm:text-center gap-4 sm:gap-3 cursor-pointer">
+          <span class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-[20px] overflow-hidden shadow-lg ring-2 ring-amber-200/80 shrink-0 group-hover:scale-105 transition bg-[#5A3222] flex items-center justify-center">
+            <img src="./logo_traffy.png" alt="Traffy Fondue" class="w-full h-full object-cover" />
+          </span>
+          <div class="min-w-0 flex-1 sm:flex-none">
+            <div class="text-[18px] sm:text-[19px] font-extrabold text-slate-900 leading-snug">Traffy Fondue ลำปาง</div>
+            <p class="text-[14px] sm:text-[14.5px] text-slate-600 leading-snug mt-1">รับเรื่องร้องเรียน ตรวจ Timeline และติดตามผล อบจ.ลำปาง</p>
+          </div>
+          <svg class="sm:hidden w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </button>
+
+        <!-- 2. PRIORITY #2: ANALYSIS DASHBOARD -->
+        <button type="button" onclick="launchAdminModule('dashboard')" data-keywords="dashboard แดชบอร์ด วิเคราะห์ ai risk index gis หลัก"
+          class="launcher-card group bg-gradient-to-br from-white to-[#FFF2F8] hover:to-[#FFE4F1] rounded-2xl border border-pink-200/80 hover:border-pink-400 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-row sm:flex-col items-center text-left sm:text-center gap-4 sm:gap-3 cursor-pointer">
+          <span class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-[20px] bg-gradient-to-br from-[#FFE4F1] to-[#FBCFE8] border border-pink-200/80 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition">
+            <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+              <defs>
+                <linearGradient id="icDash1" x1="8" y1="22" x2="16" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#F9A8D4"/><stop offset="100%" stop-color="#DB2777"/></linearGradient>
+                <linearGradient id="icDash2" x1="20" y1="14" x2="28" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#F472B6"/><stop offset="100%" stop-color="#BE185D"/></linearGradient>
+                <linearGradient id="icDash3" x1="32" y1="8" x2="40" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FB7185"/><stop offset="100%" stop-color="#9F1239"/></linearGradient>
+              </defs>
+              <ellipse cx="24" cy="42" rx="16" ry="2.6" fill="#BE185D" opacity="0.18"/>
+              <rect x="8" y="23" width="8.5" height="16" rx="3.5" fill="url(#icDash1)"/>
+              <rect x="19.7" y="15" width="8.5" height="24" rx="3.5" fill="url(#icDash2)"/>
+              <rect x="31.5" y="8" width="8.5" height="31" rx="3.5" fill="url(#icDash3)"/>
+              <path d="M10.5 26v6M22.2 18v8M34 11v10" stroke="#FFF" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+            </svg>
+          </span>
+          <div class="min-w-0 flex-1 sm:flex-none">
+            <div class="text-[18px] sm:text-[19px] font-extrabold text-slate-900 leading-snug">แดชบอร์ดวิเคราะห์เชิงลึก</div>
+            <p class="text-[14px] sm:text-[14.5px] text-slate-600 leading-snug mt-1">ภาพรวมสถานการณ์ ดัชนีความเสี่ยง AI และแผนที่ GIS</p>
+          </div>
+          <svg class="sm:hidden w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </button>
+
+        <!-- 3. PRIORITY #3: WATER LEVEL & RAINFALL -->
+        <button type="button" onclick="launchAdminModule('overview')" data-keywords="water น้ำ ระดับน้ำ ปริมาณฝน คาดการณ์"
+          class="launcher-card group bg-gradient-to-br from-white to-[#EEF7FF] hover:to-[#DFF0FF] rounded-2xl border border-sky-200/80 hover:border-sky-400 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-row sm:flex-col items-center text-left sm:text-center gap-4 sm:gap-3 cursor-pointer">
+          <span class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-[20px] bg-gradient-to-br from-[#E0F2FE] to-[#BAE6FD] border border-sky-200/80 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition">
+            <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+              <defs>
+                <linearGradient id="icDrop" x1="14" y1="8" x2="34" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#7DD3FC"/><stop offset="48%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient>
+              </defs>
+              <ellipse cx="24" cy="42.5" rx="11" ry="2.4" fill="#0369A1" opacity="0.2"/>
+              <path d="M24 6C24 6 11 20.5 11 28.5C11 35.7 16.8 40.5 24 40.5C31.2 40.5 37 35.7 37 28.5C37 20.5 24 6 24 6Z" fill="url(#icDrop)"/>
+              <path d="M17.5 29.5C17.5 33 19.8 35.4 23 36" stroke="#E0F2FE" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>
+              <circle cx="19" cy="24" r="2" fill="#FFF" opacity="0.7"/>
+            </svg>
+          </span>
+          <div class="min-w-0 flex-1 sm:flex-none">
+            <div class="text-[18px] sm:text-[19px] font-extrabold text-slate-900 leading-snug">ข้อมูลน้ำและปริมาณฝน</div>
+            <p class="text-[14px] sm:text-[14.5px] text-slate-600 leading-snug mt-1">ระดับน้ำรายสถานี ฝนสะสม และคาดการณ์ 3 วัน</p>
+          </div>
+          <svg class="sm:hidden w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </button>
+
+        <!-- 4. PRIORITY #4: DROUGHT & RESERVOIRS -->
+        <button type="button" onclick="launchAdminModule('drought')" data-keywords="drought ภัยแล้ง เขื่อน อ่างเก็บน้ำ กิ่วลม กิ่วคอหมา แม่จาง"
+          class="launcher-card group bg-gradient-to-br from-white to-[#FFFBEB] hover:to-[#FEF3C7] rounded-2xl border border-amber-200/80 hover:border-amber-400 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-row sm:flex-col items-center text-left sm:text-center gap-4 sm:gap-3 cursor-pointer">
+          <span class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-[20px] bg-gradient-to-br from-[#FEF3C7] to-[#FDE68A] border border-amber-200/80 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition">
+            <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+              <defs>
+                <linearGradient id="icSun" x1="14" y1="12" x2="34" y2="36" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FDE047"/><stop offset="52%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#EA580C"/></linearGradient>
+              </defs>
+              <ellipse cx="24" cy="42.5" rx="11" ry="2.2" fill="#D97706" opacity="0.2"/>
+              <circle cx="24" cy="24" r="10.5" fill="url(#icSun)"/>
+              <path d="M19.5 18.5C21 17 23 16.3 25.2 16.5" stroke="#FEF9C3" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+              <g stroke="#F59E0B" stroke-width="3" stroke-linecap="round">
+                <path d="M24 6.5V10M24 38V41.5M6.5 24H10M38 24H41.5M11.6 11.6L14.2 14.2M33.8 33.8L36.4 36.4M36.4 11.6L33.8 14.2M14.2 33.8L11.6 36.4"/>
+              </g>
+            </svg>
+          </span>
+          <div class="min-w-0 flex-1 sm:flex-none">
+            <div class="text-[18px] sm:text-[19px] font-extrabold text-slate-900 leading-snug">ข้อมูลภัยแล้งและอ่างเก็บน้ำ</div>
+            <p class="text-[14px] sm:text-[14.5px] text-slate-600 leading-snug mt-1">เขื่อนหลัก อ่างเก็บน้ำ 36 แห่ง และพื้นที่เสี่ยง</p>
+          </div>
+          <svg class="sm:hidden w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </button>
+
+        <!-- 5. PRIORITY #5: PM 2.5 AIR QUALITY -->
+        <button type="button" onclick="launchAdminModule('pm25')" data-keywords="pm25 pm 2.5 ฝุ่น คุณภาพอากาศ อากาศ"
+          class="launcher-card group bg-gradient-to-br from-white to-[#ECFDF5] hover:to-[#D1FAE5] rounded-2xl border border-emerald-200/80 hover:border-emerald-400 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-row sm:flex-col items-center text-left sm:text-center gap-4 sm:gap-3 cursor-pointer">
+          <span class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-[20px] bg-gradient-to-br from-[#D1FAE5] to-[#A7F3D0] border border-emerald-200/80 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition">
+            <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+              <defs>
+                <linearGradient id="icLeaf" x1="10" y1="10" x2="38" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#6EE7B7"/><stop offset="50%" stop-color="#10B981"/><stop offset="100%" stop-color="#047857"/></linearGradient>
+              </defs>
+              <ellipse cx="24" cy="42" rx="12" ry="2.3" fill="#059669" opacity="0.2"/>
+              <path d="M38 10C22 10 11 19 11 33C11 36.5 13 38 16.5 38C30 38 38 27.5 38 10Z" fill="url(#icLeaf)"/>
+              <path d="M13 37C18 31 25 24 33 17" stroke="#ECFDF5" stroke-width="2.6" stroke-linecap="round" opacity="0.88"/>
+              <path d="M21 29H27M25 24V19" stroke="#D1FAE5" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+            </svg>
+          </span>
+          <div class="min-w-0 flex-1 sm:flex-none">
+            <div class="text-[18px] sm:text-[19px] font-extrabold text-slate-900 leading-snug">คุณภาพอากาศ PM 2.5</div>
+            <p class="text-[14px] sm:text-[14.5px] text-slate-600 leading-snug mt-1">ค่าฝุ่นรายชั่วโมง แนวโน้ม และเกณฑ์สุขภาพ</p>
+          </div>
+          <svg class="sm:hidden w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </button>
+
+        <!-- 6. PRIORITY #6: HOME SUMMARY -->
+        <button type="button" onclick="launchAdminModule('home')" data-keywords="home หน้าหลัก สรุปภาพรวม"
+          class="launcher-card group bg-gradient-to-br from-white to-[#F0FDFA] hover:to-[#CCFBF1] rounded-2xl border border-teal-200/80 hover:border-teal-400 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-row sm:flex-col items-center text-left sm:text-center gap-4 sm:gap-3 cursor-pointer">
+          <span class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-[20px] bg-gradient-to-br from-[#CCFBF1] to-[#99F6E4] border border-teal-200/80 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition">
+            <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+              <defs>
+                <linearGradient id="icHomeRoof" x1="8" y1="8" x2="40" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#2DD4BF"/><stop offset="100%" stop-color="#0F766E"/></linearGradient>
+                <linearGradient id="icHomeWall" x1="12" y1="20" x2="36" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#5EEAD4"/><stop offset="100%" stop-color="#0D9488"/></linearGradient>
+              </defs>
+              <ellipse cx="24" cy="42.5" rx="13" ry="2.2" fill="#0F766E" opacity="0.2"/>
+              <path d="M12 22V37C12 38.7 13.3 40 15 40H33C34.7 40 36 38.7 36 37V22L24 12L12 22Z" fill="url(#icHomeWall)"/>
+              <path d="M7.5 23.5L24 9.5L40.5 23.5" stroke="url(#icHomeRoof)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="20" y="28" width="8" height="12" rx="2.5" fill="#F0FDFA"/>
+            </svg>
+          </span>
+          <div class="min-w-0 flex-1 sm:flex-none">
+            <div class="text-[18px] sm:text-[19px] font-extrabold text-slate-900 leading-snug">หน้าหลักระบบหลังบ้าน</div>
+            <p class="text-[14px] sm:text-[14.5px] text-slate-600 leading-snug mt-1">สรุปการดึงข้อมูลล่าสุดและตัวเลขรวมทุกด้าน</p>
+          </div>
+          <svg class="sm:hidden w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </button>
+
+        <!-- 7. PRIORITY #7: REPORT EXPORT -->
+        <button type="button" onclick="launchAdminModule('report')" data-keywords="report รายงาน ดึงข้อมูล export excel csv"
+          class="launcher-card group bg-gradient-to-br from-white to-[#EFF6FF] hover:to-[#DBEAFE] rounded-2xl border border-blue-200/80 hover:border-blue-400 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-row sm:flex-col items-center text-left sm:text-center gap-4 sm:gap-3 cursor-pointer">
+          <span class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-[20px] bg-gradient-to-br from-[#DBEAFE] to-[#BFDBFE] border border-blue-200/80 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition">
+            <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+              <defs>
+                <linearGradient id="icDoc" x1="11" y1="8" x2="37" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient>
+              </defs>
+              <ellipse cx="24" cy="42.5" rx="12" ry="2.2" fill="#1D4ED8" opacity="0.2"/>
+              <path d="M12 11C12 8.8 13.8 7 16 7H28L36 15V37C36 39.2 34.2 41 32 41H16C13.8 41 12 39.2 12 37V11Z" fill="url(#icDoc)"/>
+              <path d="M28 7V15H36" fill="#BFDBFE"/>
+              <rect x="17" y="21" width="14" height="2.8" rx="1.4" fill="#EFF6FF"/>
+              <rect x="17" y="27" width="14" height="2.8" rx="1.4" fill="#DBEAFE"/>
+              <rect x="17" y="33" width="9" height="2.8" rx="1.4" fill="#BFDBFE"/>
+            </svg>
+          </span>
+          <div class="min-w-0 flex-1 sm:flex-none">
+            <div class="text-[18px] sm:text-[19px] font-extrabold text-slate-900 leading-snug">ดึงข้อมูลรายงาน</div>
+            <p class="text-[14px] sm:text-[14.5px] text-slate-600 leading-snug mt-1">ส่งออกรายงาน Excel/CSV และสรุปรายช่วงเวลา</p>
+          </div>
+          <svg class="sm:hidden w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </button>
+
+        <!-- 8. PRIORITY #8: AUTO SCHEDULE -->
+        <button type="button" onclick="launchAdminModule('schedule')" data-keywords="schedule ตั้งเวลาทำงาน อัตโนมัติ smart sleep sync"
+          class="launcher-card group bg-gradient-to-br from-white to-[#F5F3FF] hover:to-[#EDE9FE] rounded-2xl border border-violet-200/80 hover:border-violet-400 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-row sm:flex-col items-center text-left sm:text-center gap-4 sm:gap-3 cursor-pointer">
+          <span class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-[20px] bg-gradient-to-br from-[#EDE9FE] to-[#DDD6FE] border border-violet-200/80 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition">
+            <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+              <defs>
+                <linearGradient id="icClk" x1="10" y1="8" x2="38" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#C4B5FD"/><stop offset="50%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#5B21B6"/></linearGradient>
+              </defs>
+              <ellipse cx="24" cy="42.5" rx="12" ry="2.2" fill="#6D28D9" opacity="0.2"/>
+              <circle cx="24" cy="23.5" r="15.5" fill="url(#icClk)"/>
+              <circle cx="24" cy="23.5" r="11.2" fill="#F5F3FF"/>
+              <path d="M24 16.5V23.5L29 26.5" stroke="#6D28D9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="24" cy="23.5" r="2.2" fill="#5B21B6"/>
+            </svg>
+          </span>
+          <div class="min-w-0 flex-1 sm:flex-none">
+            <div class="text-[18px] sm:text-[19px] font-extrabold text-slate-900 leading-snug">ตั้งเวลาทำงาน (Schedule)</div>
+            <p class="text-[14px] sm:text-[14.5px] text-slate-600 leading-snug mt-1">ตั้งรอบดึงข้อมูล Smart Sleep และซิงก์ Traffy</p>
+          </div>
+          <svg class="sm:hidden w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </button>
+
+        <!-- 9. PRIORITY #9: ALERT NOTIFICATIONS -->
+        <a href="./notification.html" data-keywords="notification แจ้งเตือน วิกฤต line email ทางลัด"
+          class="launcher-card group bg-gradient-to-br from-white to-[#FFF7ED] hover:to-[#FFEDD5] rounded-2xl border border-orange-200/80 hover:border-orange-400 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-row sm:flex-col items-center text-left sm:text-center gap-4 sm:gap-3">
+          <span class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-[20px] bg-gradient-to-br from-[#FFEDD5] to-[#FED7AA] border border-orange-200/80 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition">
+            <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+              <defs>
+                <linearGradient id="icBell" x1="12" y1="8" x2="36" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FDBA74"/><stop offset="50%" stop-color="#F97316"/><stop offset="100%" stop-color="#C2410C"/></linearGradient>
+              </defs>
+              <ellipse cx="24" cy="42.5" rx="11" ry="2.2" fill="#C2410C" opacity="0.2"/>
+              <path d="M24 8C17.4 8 13 13 13 19.5V27.5L9.5 32.5C8.8 33.5 9.5 35 10.8 35H37.2C38.5 35 39.2 33.5 38.5 32.5L35 27.5V19.5C35 13 30.6 8 24 8Z" fill="url(#icBell)"/>
+              <circle cx="24" cy="37.5" r="3.5" fill="#9A3412"/>
+              <path d="M18 17C19 14 21 12.2 23.5 11.8" stroke="#FFF7ED" stroke-width="2.4" stroke-linecap="round" opacity="0.8"/>
+            </svg>
+          </span>
+          <div class="min-w-0 flex-1 sm:flex-none">
+            <div class="text-[18px] sm:text-[19px] font-extrabold text-slate-900 leading-snug">ตั้งค่าแจ้งเตือน Line/Email</div>
+            <p class="text-[14px] sm:text-[14.5px] text-slate-600 leading-snug mt-1">กำหนดเกณฑ์เตือนภัยและผู้รับข้อความอัตโนมัติ</p>
+          </div>
+          <svg class="sm:hidden w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </a>
+
+        <!-- 10. SHORTCUT: PUBLIC DASHBOARD -->
+        <a href="./public.html" data-keywords="public dashboard ประชาชน สาธารณะ อบจ ลำปาง ทางลัด"
+          class="launcher-card group bg-gradient-to-br from-white to-[#ECFDF5] hover:to-[#D1FAE5] rounded-2xl border border-emerald-200/80 hover:border-emerald-500 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-row sm:flex-col items-center text-left sm:text-center gap-4 sm:gap-3">
+          <span class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-[20px] bg-gradient-to-br from-[#D1FAE5] to-[#A7F3D0] border border-emerald-200/80 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition">
+            <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+              <defs>
+                <linearGradient id="icGlobe" x1="10" y1="8" x2="38" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#34D399"/><stop offset="52%" stop-color="#059669"/><stop offset="100%" stop-color="#065F46"/></linearGradient>
+              </defs>
+              <ellipse cx="24" cy="42.5" rx="12" ry="2.2" fill="#065F46" opacity="0.2"/>
+              <circle cx="24" cy="23.5" r="15.5" fill="url(#icGlobe)"/>
+              <ellipse cx="24" cy="23.5" rx="7.5" ry="15" stroke="#ECFDF5" stroke-width="2" opacity="0.8"/>
+              <path d="M9.5 18.5H38.5M9.5 28.5H38.5" stroke="#ECFDF5" stroke-width="2" opacity="0.8"/>
+            </svg>
+          </span>
+          <div class="min-w-0 flex-1 sm:flex-none">
+            <div class="text-[18px] sm:text-[19px] font-extrabold text-slate-900 leading-snug">Public Dashboard อบจ.ลำปาง</div>
+            <p class="text-[14px] sm:text-[14.5px] text-slate-600 leading-snug mt-1">ศูนย์ข้อมูลสาธารณะและมุมมองผู้บริหาร</p>
+          </div>
+          <svg class="sm:hidden w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </a>
+
+        <!-- 11. SHORTCUT: MOBILE & IPAD MONITOR -->
+        <a href="./mobile.html" data-keywords="mobile ipad มือถือ แท็บเล็ต มอนิเตอร์ ทางลัด"
+          class="launcher-card group bg-gradient-to-br from-white to-[#ECFEFF] hover:to-[#CFFAFE] rounded-2xl border border-cyan-200/80 hover:border-cyan-400 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-row sm:flex-col items-center text-left sm:text-center gap-4 sm:gap-3">
+          <span class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-[20px] bg-gradient-to-br from-[#CFFAFE] to-[#A5F3FC] border border-cyan-200/80 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition">
+            <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+              <defs>
+                <linearGradient id="icPhone" x1="14" y1="6" x2="34" y2="41" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#22D3EE"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
+              </defs>
+              <ellipse cx="24" cy="43" rx="10" ry="2" fill="#0369A1" opacity="0.2"/>
+              <rect x="13" y="6.5" width="22" height="34" rx="5.5" fill="url(#icPhone)"/>
+              <rect x="16" y="11" width="16" height="22.5" rx="2.5" fill="#ECFEFF"/>
+              <circle cx="24" cy="36.8" r="1.8" fill="#E0F2FE"/>
+              <rect x="19" y="15" width="10" height="3" rx="1.5" fill="#38BDF8"/>
+              <rect x="19" y="20.5" width="7" height="3" rx="1.5" fill="#0EA5E9"/>
+            </svg>
+          </span>
+          <div class="min-w-0 flex-1 sm:flex-none">
+            <div class="text-[18px] sm:text-[19px] font-extrabold text-slate-900 leading-snug">มุมมองมือถือ / iPad</div>
+            <p class="text-[14px] sm:text-[14.5px] text-slate-600 leading-snug mt-1">จอมอนิเตอร์สถานการณ์และสั่งงานด่วนบนมือถือ</p>
+          </div>
+          <svg class="sm:hidden w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </a>
+
+        <!-- 12. SHORTCUT: CONTROL PANEL & LOG -->
+        <a href="./control.html" data-keywords="control panel log สุขภาพระบบ ควบคุม ทางลัด"
+          class="launcher-card group bg-gradient-to-br from-white to-[#EEF2FF] hover:to-[#E0E7FF] rounded-2xl border border-indigo-200/80 hover:border-indigo-400 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-row sm:flex-col items-center text-left sm:text-center gap-4 sm:gap-3">
+          <span class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-[20px] bg-gradient-to-br from-[#E0E7FF] to-[#C7D2FE] border border-indigo-200/80 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition">
+            <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+              <defs>
+                <linearGradient id="icCtrl" x1="10" y1="8" x2="38" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#818CF8"/><stop offset="100%" stop-color="#3730A3"/></linearGradient>
+              </defs>
+              <ellipse cx="24" cy="42.5" rx="13" ry="2.2" fill="#3730A3" opacity="0.2"/>
+              <rect x="8.5" y="9" width="31" height="29" rx="7" fill="url(#icCtrl)"/>
+              <path d="M16 17H32M16 24H32M16 31H32" stroke="#C7D2FE" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="21" cy="17" r="3" fill="#FFF"/>
+              <circle cx="28" cy="24" r="3" fill="#FFF"/>
+              <circle cx="19" cy="31" r="3" fill="#FFF"/>
+            </svg>
+          </span>
+          <div class="min-w-0 flex-1 sm:flex-none">
+            <div class="text-[18px] sm:text-[19px] font-extrabold text-slate-900 leading-snug">Control Panel &amp; Log</div>
+            <p class="text-[14px] sm:text-[14.5px] text-slate-600 leading-snug mt-1">ศูนย์ควบคุมเซิร์ฟเวอร์ บันทึก Log และสถานะระบบ</p>
+          </div>
+          <svg class="sm:hidden w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </a>
+
+        <!-- 13. SHORTCUT: USER ACCOUNTS & ROLES -->
+        <a href="./accounts.html" data-keywords="accounts บัญชี ผู้ใช้ สิทธิ์ ผู้บริหาร เจ้าหน้าที่ รหัสผ่าน"
+          class="launcher-card group bg-gradient-to-br from-white to-[#EFF6FF] hover:to-[#DBEAFE] rounded-2xl border border-blue-200/80 hover:border-blue-500 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-row sm:flex-col items-center text-left sm:text-center gap-4 sm:gap-3">
+          <span class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-[20px] bg-gradient-to-br from-[#DBEAFE] to-[#93C5FD] border border-blue-200/80 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition">
+            <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+              <defs>
+                <linearGradient id="icUsr" x1="10" y1="10" x2="36" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient>
+              </defs>
+              <ellipse cx="24" cy="42.5" rx="13" ry="2.2" fill="#1D4ED8" opacity="0.2"/>
+              <circle cx="20" cy="17.5" r="6.5" fill="url(#icUsr)"/>
+              <path d="M9 36.5C9 30.5 13.8 26.5 20 26.5C26.2 26.5 31 30.5 31 36.5C31 38.2 29.7 39.5 28 39.5H12C10.3 39.5 9 38.2 9 36.5Z" fill="url(#icUsr)"/>
+              <circle cx="33" cy="20" r="4.8" fill="#60A5FA"/>
+              <path d="M31.5 28C35.8 28.4 39 31.3 39 35.8C39 37.3 37.9 38.5 36.4 38.5H32.5" stroke="#2563EB" stroke-width="3.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <div class="min-w-0 flex-1 sm:flex-none">
+            <div class="text-[18px] sm:text-[19px] font-extrabold text-slate-900 leading-snug">จัดการบัญชีและสิทธิ์ผู้ใช้</div>
+            <p class="text-[14px] sm:text-[14.5px] text-slate-600 leading-snug mt-1">เพิ่ม/แก้ไขบัญชี ผู้ดูแล ผู้บริหาร และเจ้าหน้าที่</p>
+          </div>
+          <svg class="sm:hidden w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </a>
+
+        <!-- 14. SHORTCUT: SERVER SETUP & API KEYS -->
+        <a href="./server_setup.php" data-keywords="server setup api keys ตั้งค่า backup ฐานข้อมูล ทางลัด"
+          class="launcher-card group bg-gradient-to-br from-white to-[#FFFBEB] hover:to-[#FEF3C7] rounded-2xl border border-amber-200/80 hover:border-amber-500 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-row sm:flex-col items-center text-left sm:text-center gap-4 sm:gap-3">
+          <span class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-[20px] bg-gradient-to-br from-[#FEF3C7] to-[#FDE68A] border border-amber-200/80 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition">
+            <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+              <defs>
+                <linearGradient id="icKey" x1="8" y1="12" x2="40" y2="36" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#B45309"/></linearGradient>
+              </defs>
+              <ellipse cx="24" cy="41.5" rx="13" ry="2.2" fill="#B45309" opacity="0.2"/>
+              <path d="M25.5 20.5A9.5 9.5 0 1 0 17 33.5A9.5 9.5 0 0 0 25.5 26.5H31V31.5C31 32.9 32.1 34 33.5 34C34.9 34 36 32.9 36 31.5V26.5H38V29.5C38 30.9 39.1 32 40.5 32C41.9 32 43 30.9 43 29.5V23.5C43 21.8 41.7 20.5 40 20.5H25.5Z" fill="url(#icKey)"/>
+              <circle cx="17" cy="24" r="3.6" fill="#FFFBEB"/>
+            </svg>
+          </span>
+          <div class="min-w-0 flex-1 sm:flex-none">
+            <div class="text-[18px] sm:text-[19px] font-extrabold text-slate-900 leading-snug">ตั้งค่า Server / API Keys</div>
+            <p class="text-[14px] sm:text-[14.5px] text-slate-600 leading-snug mt-1">จัดการ X-API-Key หน่วยงาน และสำรองฐานข้อมูล</p>
+          </div>
+          <svg class="sm:hidden w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </a>
+
+        <!-- 15. SHORTCUT: DB COMPARE V1 VS V2 -->
+        <a href="./db_compare.html" data-keywords="db compare เทียบ ฐานข้อมูล v1 v2 ทางลัด"
+          class="launcher-card group bg-gradient-to-br from-white to-[#FAF5FF] hover:to-[#F3E8FF] rounded-2xl border border-purple-200/80 hover:border-purple-400 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-row sm:flex-col items-center text-left sm:text-center gap-4 sm:gap-3">
+          <span class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-[20px] bg-gradient-to-br from-[#F3E8FF] to-[#E9D5FF] border border-purple-200/80 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition">
+            <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+              <defs>
+                <linearGradient id="icDb" x1="10" y1="10" x2="38" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#D8B4FE"/><stop offset="50%" stop-color="#A855F7"/><stop offset="100%" stop-color="#6B21A8"/></linearGradient>
+                <linearGradient id="icDbTop" x1="10" y1="8" x2="38" y2="18" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FAF5FF"/><stop offset="100%" stop-color="#C084FC"/></linearGradient>
+              </defs>
+              <ellipse cx="24" cy="42.5" rx="13" ry="2.2" fill="#6B21A8" opacity="0.2"/>
+              <path d="M10.5 14V34.5C10.5 37.8 16.5 40.5 24 40.5C31.5 40.5 37.5 37.8 37.5 34.5V14H10.5Z" fill="url(#icDb)"/>
+              <ellipse cx="24" cy="14" rx="13.5" ry="5.5" fill="url(#icDbTop)"/>
+              <path d="M10.5 21.5C10.5 24.5 16.5 27 24 27C31.5 27 37.5 24.5 37.5 21.5M10.5 28.5C10.5 31.5 16.5 34 24 34C31.5 34 37.5 31.5 37.5 28.5" stroke="#F3E8FF" stroke-width="2" opacity="0.8"/>
+            </svg>
+          </span>
+          <div class="min-w-0 flex-1 sm:flex-none">
+            <div class="text-[18px] sm:text-[19px] font-extrabold text-slate-900 leading-snug">เทียบ DB v1 vs v2</div>
+            <p class="text-[14px] sm:text-[14.5px] text-slate-600 leading-snug mt-1">ตรวจสอบความครบถ้วนและเปรียบเทียบฐานข้อมูล</p>
+          </div>
+          <svg class="sm:hidden w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </a>
+
+        <!-- 16. SHORTCUT: EMERGENCY CLOUD MODE -->
+        <a href="./emergency_cloud.html" data-keywords="emergency cloud ฉุกเฉิน snapshot สำรอง ทางลัด"
+          class="launcher-card group bg-gradient-to-br from-white to-[#FEF2F2] hover:to-[#FEE2E2] rounded-2xl border border-rose-200/80 hover:border-rose-400 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-row sm:flex-col items-center text-left sm:text-center gap-4 sm:gap-3">
+          <span class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-[20px] bg-gradient-to-br from-[#FEE2E2] to-[#FECACA] border border-rose-200/80 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition">
+            <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+              <defs>
+                <linearGradient id="icShd" x1="10" y1="8" x2="38" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FB7185"/><stop offset="50%" stop-color="#EF4444"/><stop offset="100%" stop-color="#B91C1C"/></linearGradient>
+              </defs>
+              <ellipse cx="24" cy="42.5" rx="11" ry="2.2" fill="#B91C1C" opacity="0.2"/>
+              <path d="M24 7L10 12.5V23C10 31.8 16 38.5 24 41C32 38.5 38 31.8 38 23V12.5L24 7Z" fill="url(#icShd)"/>
+              <rect x="22" y="16" width="4" height="10" rx="2" fill="#FFF"/>
+              <circle cx="24" cy="30.5" r="2.3" fill="#FFF"/>
+            </svg>
+          </span>
+          <div class="min-w-0 flex-1 sm:flex-none">
+            <div class="text-[18px] sm:text-[19px] font-extrabold text-slate-900 leading-snug">โหมดฉุกเฉิน (Cloud)</div>
+            <p class="text-[14px] sm:text-[14.5px] text-slate-600 leading-snug mt-1">ดูข้อมูลสำรอง Cloud Snapshot เมื่อระบบออฟไลน์</p>
+          </div>
+          <svg class="sm:hidden w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </a>
+
+      </div>
+
+      <div id="launcherEmptyState" class="hidden py-10 text-center text-base font-medium text-slate-500">
+        ไม่พบระบบที่ตรงกับคำค้นหา
+      </div>
+    </div>
+
+    <!-- Clean Footer Bar -->
+    <div id="launcherFooter"
+      class="bg-white border-t border-slate-200 px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2.5 shrink-0">
+      <div class="text-sm text-slate-600 text-center sm:text-left">
+        เพื่อความปลอดภัย โปรดออกจากระบบเมื่อใช้งานเสร็จ
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <a href="./public.html"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-sm font-bold transition">
+          <span>หน้า Public</span>
+        </a>
+        <a href="./accounts.html"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-sm font-bold transition">
+          <span>ความปลอดภัย &amp; บัญชี</span>
+        </a>
+        <button type="button" onclick="if(window.waterLogout){window.waterLogout();}else{location.href='./login.html';}"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold shadow-xs transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>ออกจากระบบ</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  (function initSystemLauncherHub() {
+    const overlay = document.getElementById('systemLauncherOverlay');
+    if (!overlay) return;
+
+    window.openSystemLauncher = function () {
+      overlay.classList.remove('hidden');
+      const inp = document.getElementById('launcherSearchInput');
+      if (inp) { inp.value = ''; window.filterLauncherCards(); }
+    };
+
+    window.closeSystemLauncher = function () {
+      overlay.classList.add('hidden');
+    };
+
+    window.launchAdminModule = function (pageId) {
+      window.closeSystemLauncher();
+      if (typeof window.switchPage === 'function') {
+        window.switchPage(pageId);
+      }
+    };
+
+    window.filterLauncherCards = function () {
+      const q = (document.getElementById('launcherSearchInput')?.value || '').trim().toLowerCase();
+      const cards = document.querySelectorAll('#launcherGrid .launcher-card');
+      let visible = 0;
+      cards.forEach((c) => {
+        const txt = ((c.textContent || '') + ' ' + (c.dataset.keywords || '')).toLowerCase();
+        const match = !q || txt.includes(q);
+        c.classList.toggle('hidden', !match);
+        if (match) visible++;
+      });
+      document.getElementById('launcherEmptyState')?.classList.toggle('hidden', visible > 0);
+    };
+
+    // If URL specifies ?page=..., jump straight to that module; otherwise show Launcher Hub first
+    const params = new URLSearchParams(location.search);
+    const directPage = params.get('page');
+    if (directPage) {
+      overlay.classList.add('hidden');
+      window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => { if (typeof window.switchPage === 'function') window.switchPage(directPage); }, 120);
+      });
+    }
+
+    // Load live logged-in user info into header badges
+    fetch('./endpoint.php?r=/api/auth/me', { credentials: 'same-origin', cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        const u = data?.user || data;
+        if (!u || !u.username) return;
+        const roleMap = { admin: 'ผู้ดูแลระบบ', executive: 'ผู้บริหาร', operator: 'เจ้าหน้าที่', viewer: 'ผู้ชมข้อมูล' };
+        const nameEl = document.getElementById('launcherUserName');
+        const roleEl = document.getElementById('launcherUserRole');
+        if (nameEl) nameEl.textContent = u.username;
+        if (roleEl) roleEl.textContent = 'สิทธิ์: ' + (roleMap[u.role] || u.role || 'เจ้าหน้าที่');
+      })
+      .catch(() => {});
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !overlay.classList.contains('hidden')) {
+        window.closeSystemLauncher();
+      }
+    });
+  })();
+</script>
 
 </body>
 

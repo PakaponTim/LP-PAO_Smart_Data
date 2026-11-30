@@ -178,7 +178,7 @@ function collect_storage_stats(PDO $pdo): array {
         'waterLevel' => ['tbl_water_disaster_monitoring', ''],
         'drought'    => ['tbl_drought_monitoring', ''],
         'pm25'       => ['tbl_pm25_monitoring', ''],
-        'complaints' => ['tbl_complaints_monitoring', 'WHERE (is_in_scope = 1 OR is_in_scope IS NULL)']
+        'complaints' => ['tbl_complaints_monitoring', "WHERE agency_status LIKE 'งานที่ อบจ.%' AND is_in_scope = 1 AND ticket_id NOT LIKE '%TEST%'"]
     ];
 
     foreach ($tables as $key => [$tbl, $where]) {
@@ -272,6 +272,9 @@ function api_enforce_strict_security(string $method, string $path): void {
         '/api/auth/logout',
         '/api/auth/refresh',
         '/api/auth/pair-device',
+        '/api/auth/passkey/status',
+        '/api/auth/passkey/login-options',
+        '/api/auth/passkey/login-verify',
     ];
     if (in_array($path, $publicAllowlist, true)) {
         return;
@@ -348,6 +351,244 @@ function handle_api_request(string $method, string $path): void {
     // 1. Auth routes
     if (strpos($path, '/api/auth/') === 0) {
         if (handle_auth_routes($method, $path, $body)) return;
+    }
+
+    // 1b. Geo-Tagged Traffy Field Notes (Note / Remark + Done Switcher)
+    // Strictly requires ANY authenticated working session (admin/executive/operator/viewer); Citizens (no cookie) ALWAYS receive HTTP 401.
+    if ($path === '/api/field-notes' || preg_match('#^/api/field-notes/(\d+)$#', $path, $fnMatch)) {
+        $sess = get_current_user_session();
+        if (empty($sess['fromCookie']) || empty($sess['user']) || !is_array($sess['user'])) {
+            send_json([
+                'success' => false,
+                'code'    => 'LOGIN_REQUIRED',
+                'error'   => 'สงวนสิทธิ์เฉพาะเจ้าหน้าที่และผู้ใช้งานที่เข้าสู่ระบบ (ประชาชนไม่สามารถเข้าถึงบันทึกภาคสนามได้)',
+            ], 401);
+        }
+        $user = $sess['user'];
+        $username = (string)($user['username'] ?? 'staff');
+        $userRole = (string)($user['role'] ?? 'viewer');
+        $roleLabel = auth_role_label_th($userRole);
+
+        if (in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+            $hdrCsrf = trim((string)($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''));
+            $expectedCsrf = (string)($sess['csrfToken'] ?? '');
+            if ($expectedCsrf === '' || $hdrCsrf === '' || !hash_equals($expectedCsrf, $hdrCsrf)) {
+                send_json(['success' => false, 'error' => 'Forbidden: Invalid or missing X-CSRF-Token'], 403);
+            }
+        }
+
+        $pdo = get_db();
+        $noteId = isset($fnMatch[1]) ? (int)$fnMatch[1] : null;
+
+        if ($method === 'GET' && $noteId === null) {
+            $ampFilter = trim((string)($_GET['amphoe'] ?? ''));
+            if ($ampFilter === 'all') $ampFilter = '';
+            $ticketFilter = trim((string)($_GET['ticket_id'] ?? ''));
+            $statusFilter = strtolower(trim((string)($_GET['status'] ?? 'all')));
+            $qLat = parse_float_or_null($_GET['lat'] ?? null);
+            $qLng = parse_float_or_null($_GET['lng'] ?? null);
+            $hasGeo = ($qLat !== null && $qLng !== null && $qLat >= -90 && $qLat <= 90 && $qLng >= -180 && $qLng <= 180);
+
+            $where = ['1=1'];
+            $params = [];
+            if ($ampFilter !== '') {
+                $where[] = 'amphoe = ?';
+                $params[] = $ampFilter;
+            }
+            if ($ticketFilter !== '') {
+                $where[] = 'ticket_id = ?';
+                $params[] = $ticketFilter;
+            }
+
+            $stmt = $pdo->prepare("SELECT id, ticket_id, amphoe, tambon, location_label, latitude, longitude, note_text, is_done, created_by, created_role, updated_by, done_at, created_at, updated_at
+                FROM tbl_traffy_field_notes
+                WHERE " . implode(' AND ', $where) . "
+                ORDER BY is_done ASC, updated_at DESC, id DESC
+                LIMIT 200");
+            $stmt->execute($params);
+            $rows = $stmt->fetchAll();
+
+            $doneCnt = 0;
+            $pendCnt = 0;
+            $items = [];
+            foreach ($rows as $r) {
+                $isDone = ((int)$r['is_done'] === 1);
+                if ($isDone) $doneCnt++;
+                else $pendCnt++;
+                if ($statusFilter === 'done' && !$isDone) continue;
+                if ($statusFilter === 'pending' && $isDone) continue;
+
+                $rLat = parse_float_or_null($r['latitude']);
+                $rLng = parse_float_or_null($r['longitude']);
+                $distKm = null;
+                if ($hasGeo && $rLat !== null && $rLng !== null) {
+                    $dLat = deg2rad($rLat - $qLat);
+                    $dLng = deg2rad($rLng - $qLng);
+                    $a = sin($dLat / 2) * sin($dLat / 2)
+                       + cos(deg2rad($qLat)) * cos(deg2rad($rLat)) * sin($dLng / 2) * sin($dLng / 2);
+                    $distKm = round(6371.0 * 2.0 * atan2(sqrt($a), sqrt(1.0 - $a)), 1);
+                }
+
+                $cTs = strtotime((string)($r['created_at'] ?? '')) ?: 0;
+                $uTs = strtotime((string)($r['updated_at'] ?? '')) ?: 0;
+                $dTs = !empty($r['done_at']) ? (strtotime((string)$r['done_at']) ?: 0) : 0;
+
+                $items[] = [
+                    'id'              => (int)$r['id'],
+                    'ticket_id'       => $r['ticket_id'] ?: null,
+                    'amphoe'          => (string)$r['amphoe'],
+                    'tambon'          => $r['tambon'] ?: '',
+                    'location_label'  => $r['location_label'] ?: '',
+                    'latitude'        => $rLat,
+                    'longitude'       => $rLng,
+                    'distance_km'     => $distKm,
+                    'note_text'       => (string)$r['note_text'],
+                    'is_done'         => $isDone,
+                    'created_by'      => (string)$r['created_by'],
+                    'created_role'    => (string)($r['created_role'] ?: ''),
+                    'updated_by'      => (string)($r['updated_by'] ?: $r['created_by']),
+                    'done_at'         => $r['done_at'] ?: null,
+                    'done_thai_dt'    => $dTs > 0 ? format_traffy_thai_short_dt($dTs) : null,
+                    'created_at'      => (string)$r['created_at'],
+                    'created_thai_dt' => $cTs > 0 ? format_traffy_thai_short_dt($cTs) : '-',
+                    'updated_thai_dt' => $uTs > 0 ? format_traffy_thai_short_dt($uTs) : '-',
+                    'can_delete'      => ($userRole === 'admin' || strcasecmp((string)$r['created_by'], $username) === 0),
+                ];
+            }
+
+            if ($hasGeo) {
+                usort($items, function (array $a, array $b): int {
+                    if ($a['is_done'] !== $b['is_done']) return $a['is_done'] ? 1 : -1;
+                    $da = $a['distance_km'] ?? INF;
+                    $db = $b['distance_km'] ?? INF;
+                    if (abs($da - $db) > 0.01) return ($da < $db) ? -1 : 1;
+                    return $b['id'] <=> $a['id'];
+                });
+            }
+
+            send_json([
+                'success' => true,
+                'user'    => ['username' => $username, 'role' => $userRole, 'roleLabel' => $roleLabel],
+                'summary' => ['total' => $doneCnt + $pendCnt, 'doneCount' => $doneCnt, 'pendingCount' => $pendCnt],
+                'items'   => $items,
+            ]);
+        }
+
+        if ($method === 'POST' && $noteId === null) {
+            $noteText = trim((string)($body['note_text'] ?? ''));
+            if ($noteText === '' || mb_strlen($noteText) > 2000) {
+                send_json(['success' => false, 'error' => 'กรุณากรอกหมายเหตุ (Note / Remark) ความยาวไม่เกิน 2,000 ตัวอักษร'], 400);
+            }
+            $lat = parse_float_or_null($body['latitude'] ?? null);
+            $lng = parse_float_or_null($body['longitude'] ?? null);
+            if ($lat !== null && ($lat < -90 || $lat > 90)) $lat = null;
+            if ($lng !== null && ($lng < -180 || $lng > 180)) $lng = null;
+
+            $amphoe = trim((string)($body['amphoe'] ?? ''));
+            if ($amphoe === '' || $amphoe === 'all') {
+                if ($lat !== null && $lng !== null) {
+                    $geoAmp = resolve_lampang_amphoe_from_coords($lat, $lng);
+                    $amphoe = $geoAmp ? $geoAmp['amphoe'] : 'เมืองลำปาง';
+                } else {
+                    $amphoe = 'เมืองลำปาง';
+                }
+            } else {
+                $normAmp = extract_lampang_amphoe_from_text($amphoe);
+                if ($normAmp !== '') $amphoe = $normAmp;
+            }
+
+            $tambon = mb_substr(trim((string)($body['tambon'] ?? '')), 0, 80);
+            $locLabel = mb_substr(trim((string)($body['location_label'] ?? '')), 0, 255);
+            $ticketId = trim((string)($body['ticket_id'] ?? ''));
+            if ($ticketId !== '' && !preg_match('/^[A-Za-z0-9\-_]{3,50}$/', $ticketId)) {
+                $ticketId = '';
+            }
+            $isDone = !empty($body['is_done']) ? 1 : 0;
+            $doneAt = $isDone ? date('Y-m-d H:i:s') : null;
+
+            $ins = $pdo->prepare("INSERT INTO tbl_traffy_field_notes
+                (ticket_id, amphoe, tambon, location_label, latitude, longitude, note_text, is_done, created_by, created_role, updated_by, done_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            $ins->execute([
+                $ticketId !== '' ? $ticketId : null,
+                mb_substr($amphoe, 0, 80),
+                $tambon !== '' ? $tambon : null,
+                $locLabel !== '' ? $locLabel : null,
+                $lat,
+                $lng,
+                $noteText,
+                $isDone,
+                $username,
+                $roleLabel,
+                $username,
+                $doneAt,
+            ]);
+            $newId = (int)$pdo->lastInsertId();
+
+            sys_log_record([
+                'module'         => 'complaints',
+                'action'         => 'บันทึก Note/Remark ภาคสนามตามพิกัด',
+                'status'         => 'success',
+                'trigger_source' => 'field_note',
+                'summary'        => "{$username} ({$roleLabel}) บันทึกหมายเหตุ อ.{$amphoe}" . ($ticketId ? " #{$ticketId}" : '') . ' [' . ($isDone ? 'ดำเนินการแล้ว' : 'ยังไม่ดำเนินการ') . ']',
+            ]);
+
+            send_json(['success' => true, 'id' => $newId, 'is_done' => (bool)$isDone, 'amphoe' => $amphoe], 201);
+        }
+
+        if (in_array($method, ['PATCH', 'PUT'], true) && $noteId !== null) {
+            $chk = $pdo->prepare("SELECT id, amphoe, ticket_id, note_text, is_done FROM tbl_traffy_field_notes WHERE id = ? LIMIT 1");
+            $chk->execute([$noteId]);
+            $existing = $chk->fetch();
+            if (!$existing) {
+                send_json(['success' => false, 'error' => 'ไม่พบบันทึกหมายเหตุที่ระบุ'], 404);
+            }
+
+            $newNote = array_key_exists('note_text', $body) ? trim((string)$body['note_text']) : (string)$existing['note_text'];
+            if ($newNote === '' || mb_strlen($newNote) > 2000) {
+                send_json(['success' => false, 'error' => 'ข้อความหมายเหตุไม่ถูกต้อง'], 400);
+            }
+            $newDone = array_key_exists('is_done', $body) ? (!empty($body['is_done']) ? 1 : 0) : (int)$existing['is_done'];
+            $doneAtSql = $newDone ? date('Y-m-d H:i:s') : null;
+
+            $upd = $pdo->prepare("UPDATE tbl_traffy_field_notes
+                SET note_text = ?, is_done = ?, updated_by = ?, done_at = ?
+                WHERE id = ?");
+            $upd->execute([$newNote, $newDone, $username, $doneAtSql, $noteId]);
+
+            sys_log_record([
+                'module'         => 'complaints',
+                'action'         => 'อัปเดตสถานะ Note/Remark ภาคสนาม',
+                'status'         => 'success',
+                'trigger_source' => 'field_note',
+                'summary'        => "{$username} ({$roleLabel}) เปลี่ยนสถานะบันทึก #{$noteId} อ.{$existing['amphoe']} -> " . ($newDone ? 'ดำเนินการแล้ว' : 'ยังไม่ดำเนินการ'),
+            ]);
+
+            send_json([
+                'success'      => true,
+                'id'           => $noteId,
+                'is_done'      => (bool)$newDone,
+                'note_text'    => $newNote,
+                'updated_by'   => $username,
+                'done_thai_dt' => $newDone ? format_traffy_thai_short_dt(time()) : null,
+            ]);
+        }
+
+        if ($method === 'DELETE' && $noteId !== null) {
+            $chk = $pdo->prepare("SELECT id, created_by, amphoe FROM tbl_traffy_field_notes WHERE id = ? LIMIT 1");
+            $chk->execute([$noteId]);
+            $existing = $chk->fetch();
+            if (!$existing) {
+                send_json(['success' => false, 'error' => 'ไม่พบบันทึกหมายเหตุที่ระบุ'], 404);
+            }
+            if ($userRole !== 'admin' && strcasecmp((string)$existing['created_by'], $username) !== 0) {
+                send_json(['success' => false, 'error' => 'สามารถลบได้เฉพาะบันทึกของตนเองหรือผู้ดูแลระบบ'], 403);
+            }
+            $pdo->prepare("DELETE FROM tbl_traffy_field_notes WHERE id = ?")->execute([$noteId]);
+            send_json(['success' => true, 'deletedId' => $noteId]);
+        }
+
+        send_json(['success' => false, 'error' => 'Method Not Allowed'], 405);
     }
 
     // 2. Validate optional startDate / endDate query parameters
@@ -942,27 +1183,53 @@ function handle_api_request(string $method, string $path): void {
         $stmt->execute($params);
         $pm25History = array_reverse($stmt->fetchAll());
 
-        // 4. Complaints
-        $scopeFilter = 'WHERE (is_in_scope = 1 OR is_in_scope IS NULL)';
-        $andScopeFilter = 'AND (is_in_scope = 1 OR is_in_scope IS NULL)';
-        $complaintsWhere = $dateFilterCreated ? "{$dateFilterCreated} {$andScopeFilter}" : $scopeFilter;
-        $complaintsAndWhere = $andDateFilterCreated ? "{$andDateFilterCreated} {$andScopeFilter}" : $andScopeFilter;
+        // 4. Complaints (Strictly verified "รับเรื่อง โดย อบจ.ลำปาง" from raw_timeline within target date window)
+        $compWinStart = ($startDate && $endDate) ? (strtotime("{$startDate} 00:00:00") ?: null) : strtotime(TRAFFY_SCOPE_START);
+        $compWinEnd   = ($startDate && $endDate) ? (strtotime("{$endDate} 23:59:59") ?: null) : strtotime(TRAFFY_SCOPE_END);
+        if (($_GET['period'] ?? '') === 'all') {
+            $compWinStart = null;
+            $compWinEnd   = null;
+        }
+        $rawCompRows = $pdo->query("
+            SELECT ticket_id, state_name, problem_type, description, org_name, agency_status, ticket_datetime, satisfaction_stars, raw_timeline, recorded_at, created_at
+            FROM tbl_complaints_monitoring
+            WHERE ticket_id NOT LIKE '%TEST%' AND raw_timeline IS NOT NULL
+            ORDER BY id DESC
+        ")->fetchAll();
+        $verifiedComp = filter_pao_verified_complaints($rawCompRows, $compWinStart, $compWinEnd)['matched'];
 
-        $stmt = $pdo->prepare("SELECT state_name, COUNT(*) as count FROM tbl_complaints_monitoring {$complaintsWhere} GROUP BY state_name ORDER BY count DESC");
-        $stmt->execute($params);
-        $complaintsState = $stmt->fetchAll();
+        $stMap = [];
+        $tpMap = [];
+        $agMap = [];
+        $histMap = [];
+        foreach ($verifiedComp as $vc) {
+            $sKey = (string)($vc['state_name'] ?: 'รับเรื่อง');
+            $tKey = (string)($vc['problem_type'] ?: 'ทั่วไป');
+            $aKey = (string)($vc['agency_status'] ?: 'งานที่ อบจ.รับเรื่องดำเนินการ');
+            $stMap[$sKey] = ($stMap[$sKey] ?? 0) + 1;
+            $tpMap[$tKey] = ($tpMap[$tKey] ?? 0) + 1;
+            $agMap[$aKey] = ($agMap[$aKey] ?? 0) + 1;
 
-        $stmt = $pdo->prepare("SELECT problem_type, COUNT(*) as count FROM tbl_complaints_monitoring {$complaintsWhere} GROUP BY problem_type ORDER BY count DESC LIMIT 5");
-        $stmt->execute($params);
-        $complaintsType = $stmt->fetchAll();
+            $dKey = !empty($vc['pao_accepted_at']) ? substr((string)$vc['pao_accepted_at'], 0, 10) : substr((string)($vc['created_at'] ?? ''), 0, 10);
+            if ($dKey !== '') {
+                $histMap[$dKey] = ($histMap[$dKey] ?? 0) + 1;
+            }
+        }
+        arsort($stMap);
+        arsort($tpMap);
+        ksort($histMap);
 
-        $stmt = $pdo->prepare("SELECT agency_status, COUNT(*) as count FROM tbl_complaints_monitoring WHERE agency_status IS NOT NULL {$complaintsAndWhere} GROUP BY agency_status");
-        $stmt->execute($params);
-        $complaintsAgency = $stmt->fetchAll();
+        $complaintsState = [];
+        foreach ($stMap as $k => $v) $complaintsState[] = ['state_name' => $k, 'count' => $v];
 
-        $stmt = $pdo->prepare("SELECT DATE_FORMAT(created_at, '%Y-%m-%d') as date, COUNT(*) as daily_count FROM tbl_complaints_monitoring WHERE created_at IS NOT NULL {$complaintsAndWhere} GROUP BY DATE_FORMAT(created_at, '%Y-%m-%d') ORDER BY date DESC {$limitClause}");
-        $stmt->execute($params);
-        $complaintsHistory = array_reverse($stmt->fetchAll());
+        $complaintsType = [];
+        foreach (array_slice($tpMap, 0, 5, true) as $k => $v) $complaintsType[] = ['problem_type' => $k, 'count' => $v];
+
+        $complaintsAgency = [];
+        foreach ($agMap as $k => $v) $complaintsAgency[] = ['agency_status' => $k, 'count' => $v];
+
+        $complaintsHistory = [];
+        foreach (array_slice($histMap, -7, 7, true) as $d => $v) $complaintsHistory[] = ['date' => $d, 'daily_count' => $v];
 
         send_json([
             'success' => true,
@@ -1480,20 +1747,53 @@ function handle_api_request(string $method, string $path): void {
     // GET /api/complaints & /api/complaints/:ticket/events
     // =====================================================================
     if ($path === '/api/complaints' && $method === 'GET') {
-        $includeAll = ($_GET['includeAll'] ?? '') === 'true' || ($_GET['all'] ?? '') === '1';
-        $where = $includeAll ? '' : 'WHERE (is_in_scope = 1 OR is_in_scope IS NULL)';
-        $rows = $pdo->query("SELECT * FROM tbl_complaints_monitoring {$where} ORDER BY id DESC")->fetchAll();
-        send_json($rows);
+        $includeUnaccepted = ($_GET['includeUnaccepted'] ?? '') === '1';
+        $periodAll = ($_GET['includeAll'] ?? '') === 'true' || ($_GET['all'] ?? '') === '1' || ($_GET['period'] ?? '') === 'all';
+        $allRows = $pdo->query("SELECT * FROM tbl_complaints_monitoring WHERE ticket_id NOT LIKE '%TEST%' ORDER BY id DESC")->fetchAll();
+        if ($includeUnaccepted) {
+            send_json($allRows);
+        }
+        $wStart = $periodAll ? null : ($startDate ? (strtotime("{$startDate} 00:00:00") ?: null) : strtotime(TRAFFY_SCOPE_START));
+        $wEnd   = $periodAll ? null : ($endDate ? (strtotime("{$endDate} 23:59:59") ?: null) : strtotime(TRAFFY_SCOPE_END));
+        $filtered = filter_pao_verified_complaints($allRows, $wStart, $wEnd)['matched'];
+        foreach ($filtered as &$fr) {
+            unset($fr['_tl_analysis'], $fr['raw_timeline']);
+        }
+        unset($fr);
+        send_json($filtered);
     }
 
     if (preg_match('#^/api/complaints/([^/]+)/events$#', $path, $m) && $method === 'GET') {
         ensure_ingest_tables($pdo);
         $ticketId = rawurldecode($m[1]);
+        $cStmt = $pdo->prepare("SELECT ticket_datetime, raw_timeline FROM tbl_complaints_monitoring WHERE ticket_id = ? LIMIT 1");
+        $cStmt->execute([$ticketId]);
+        $cRow = $cStmt->fetch();
+        if ($cRow && !empty($cRow['raw_timeline'])) {
+            $tl = analyze_pao_traffy_timeline($cRow['raw_timeline'], (string)($cRow['ticket_datetime'] ?? ''));
+            $outEvs = [];
+            foreach ($tl['events'] as $ev) {
+                $outEvs[] = [
+                    'state_name'          => $ev['state'],
+                    'org_name'            => $ev['isPaoActor'] ? 'อบจ.ลำปาง' : ($ev['agencyName'] ?: 'ผู้แจ้ง'),
+                    'observed_at'         => $ev['timestamp'],
+                    'thai_dt'             => $ev['thaiDt'],
+                    'note'                => $ev['note'],
+                    'elapsed_from_report' => $ev['elapsedFromReportText'],
+                    'elapsed_from_prev'   => $ev['elapsedFromPrevText'],
+                ];
+            }
+            send_json([
+                'isPaoAccepted' => $tl['isPaoAccepted'],
+                'events'        => $outEvs,
+                'note'          => 'วิเคราะห์ลำดับเวลาจริงจาก Timeline ต้นทางของ Traffy Fondue (เฉพาะหน่วยงาน อบจ.ลำปาง)',
+            ]);
+        }
         $stmt = $pdo->prepare("SELECT state_name, org_name, observed_at FROM app_complaint_events WHERE ticket_id = ? ORDER BY id ASC");
         $stmt->execute([$ticketId]);
         send_json([
             'events' => $stmt->fetchAll(),
-            'note' => 'ประวัติเริ่มจากการเก็บข้อมูลหลังติดตั้งรุ่นนี้ ไม่ใช่ประวัติย้อนหลังทั้งหมดของต้นทาง'
+            'note' => 'ประวัติจากระบบตรวจติดตามภายใน'
         ]);
     }
 
@@ -1607,9 +1907,12 @@ function handle_api_request(string $method, string $path): void {
         }
 
         if ($project === 'all' || $project === 'complaints') {
-            $stmt = $pdo->prepare("SELECT ticket_id, state_name, problem_type, description, org_name, agency_status, ticket_datetime, satisfaction_stars, photo_url, location, DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') as recorded_at FROM tbl_complaints_monitoring WHERE created_at BETWEEN ? AND ? AND (is_in_scope = 1 OR is_in_scope IS NULL) ORDER BY created_at DESC");
-            $stmt->execute($dateParams);
-            $rows = $stmt->fetchAll();
+            $rawCRows = $pdo->query("SELECT ticket_id, state_name, problem_type, description, org_name, agency_status, ticket_datetime, satisfaction_stars, photo_url, location, raw_timeline, DATE_FORMAT(recorded_at, '%Y-%m-%d %H:%i:%s') as recorded_at FROM tbl_complaints_monitoring WHERE ticket_id NOT LIKE '%TEST%' AND raw_timeline IS NOT NULL ORDER BY id DESC")->fetchAll();
+            $rows = filter_pao_verified_complaints($rawCRows, strtotime($dateParams[0]), strtotime($dateParams[1]))['matched'];
+            foreach ($rows as &$cr) {
+                unset($cr['raw_timeline'], $cr['_tl_analysis']);
+            }
+            unset($cr);
             $stateCounts = [];
             $typeCounts = [];
             $resolved = 0;
@@ -2156,6 +2459,18 @@ function handle_api_request(string $method, string $path): void {
             'meta'           => ['project' => $proj, 'period' => $period, 'format' => $format, 'filename' => $filename],
         ]);
         send_json(['success' => true]);
+    }
+
+    // =====================================================================
+    // Executive Custom Report Builder (/api/reports/generate-summary)
+    // =====================================================================
+    if ($path === '/api/reports/generate-summary' && $method === 'GET') {
+        require_once __DIR__ . '/executive_report.php';
+        try {
+            handle_generate_executive_summary_report($pdo);
+        } catch (Throwable $e) {
+            send_json(['success' => false, 'error' => 'ไม่สามารถสร้างรายงานได้: ' . $e->getMessage()], 500);
+        }
     }
 
     // =====================================================================

@@ -40,8 +40,8 @@ function import_single_snapshot_to_mysql(PDO $pdo, array $snap): array {
         // 1. Rainfall
         if (!empty($snap['rainfall']) && is_array($snap['rainfall'])) {
             $stmt = $pdo->prepare("INSERT INTO tbl_rainfall_monitoring
-                (station_name, location, river_basin, rain_mm, rain_status, measured_time, record_date, recorded_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+                (station_name, location, river_basin, rain_mm, rain_status, measured_time, record_date, recorded_at, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
             foreach ($snap['rainfall'] as $r) {
                 $stmt->execute([
                     $r['station_name'] ?? '',
@@ -51,6 +51,7 @@ function import_single_snapshot_to_mysql(PDO $pdo, array $snap): array {
                     $r['rain_status'] ?? 'ไม่มีฝน',
                     $r['measured_time'] ?? '',
                     $r['record_date'] ?? $thaiDate,
+                    $recordedAt,
                     $recordedAt
                 ]);
                 $counts['rainfall']++;
@@ -170,8 +171,8 @@ function import_single_snapshot_to_mysql(PDO $pdo, array $snap): array {
         // Record batch in ledger so it is never imported twice
         $totalRows = array_sum($counts);
         $fp = hash('sha256', $snapId . ':' . $recordedAt . ':' . $totalRows);
-        $batchStmt = $pdo->prepare("INSERT INTO app_ingest_batches (batch_id, kind, fingerprint, row_count) VALUES (?, 'cloud_sync', ?, ?)");
-        $batchStmt->execute([$batchKey, $fp, $totalRows]);
+        $batchStmt = $pdo->prepare("INSERT INTO app_ingest_batches (batch_id, kind, fingerprint, row_count, committed_at) VALUES (?, 'cloud_sync', ?, ?, ?)");
+        $batchStmt->execute([$batchKey, $fp, $totalRows, date('Y-m-d H:i:s')]);
 
         $pdo->commit();
         return [

@@ -22,70 +22,224 @@ function public_scrub_text(string $text, int $maxLen = 200): string {
 function public_safe_photo_url(string $url): string {
     $u = trim($url);
     if ($u === '') return '';
-    if (preg_match('#^https://storage\.googleapis\.com/traffy_public_bucket/[a-zA-Z0-9._/\-%]+$#', $u)) {
+    if (preg_match('#^https://(?:storage\.googleapis\.com/traffy_public_bucket|cdn\.traffy\.in\.th)/[a-zA-Z0-9._/\-%]+$#', $u)) {
         return $u;
     }
     return '';
 }
 
-function public_sanitize_complaint(array $r): array {
+/**
+ * Resolve requested Traffy timeline analysis date window (`period`, `start_date`, `end_date`).
+ * Defaults to the project target fiscal window (`TRAFFY_SCOPE_START` .. `TRAFFY_SCOPE_END`).
+ */
+function public_resolve_traffy_date_window(?array $query = null): array {
+    $q = $query ?? $_GET;
+    $period    = strtolower(trim((string)($q['period'] ?? '')));
+    $startDate = trim((string)($q['start_date'] ?? ($q['startDate'] ?? '')));
+    $endDate   = trim((string)($q['end_date'] ?? ($q['endDate'] ?? '')));
+
+    $hasValidStart = (bool)preg_match('/^\d{4}-\d{2}-\d{2}$/', $startDate);
+    $hasValidEnd   = (bool)preg_match('/^\d{4}-\d{2}-\d{2}$/', $endDate);
+
+    if ($hasValidStart || $hasValidEnd) {
+        $sTs = $hasValidStart ? (strtotime($startDate . ' 00:00:00') ?: null) : null;
+        $eTs = $hasValidEnd   ? (strtotime($endDate . ' 23:59:59') ?: null) : null;
+        return [
+            'period'    => 'custom',
+            'startTs'   => $sTs,
+            'endTs'     => $eTs,
+            'startDate' => $hasValidStart ? $startDate : null,
+            'endDate'   => $hasValidEnd ? $endDate : null,
+            'label'     => ($hasValidStart ? $startDate : 'เริ่มต้น') . ' ถึง ' . ($hasValidEnd ? $endDate : 'ปัจจุบัน'),
+        ];
+    }
+
+    if ($period === 'all') {
+        return [
+            'period'    => 'all',
+            'startTs'   => null,
+            'endTs'     => null,
+            'startDate' => null,
+            'endDate'   => null,
+            'label'     => 'ข้อมูลสะสมทั้งหมด (อบจ.ลำปาง)',
+        ];
+    }
+
+    if ($period === '30d') {
+        $now = time();
+        $sTs = strtotime(date('Y-m-d 00:00:00', $now - 29 * 86400));
+        return [
+            'period'    => '30d',
+            'startTs'   => $sTs,
+            'endTs'     => $now,
+            'startDate' => date('Y-m-d', $sTs),
+            'endDate'   => date('Y-m-d', $now),
+            'label'     => '30 วันล่าสุด',
+        ];
+    }
+
+    if ($period === '90d') {
+        $now = time();
+        $sTs = strtotime(date('Y-m-d 00:00:00', $now - 89 * 86400));
+        return [
+            'period'    => '90d',
+            'startTs'   => $sTs,
+            'endTs'     => $now,
+            'startDate' => date('Y-m-d', $sTs),
+            'endDate'   => date('Y-m-d', $now),
+            'label'     => '90 วันล่าสุด',
+        ];
+    }
+
+    if ($period === 'y2569') {
+        $sTs = strtotime('2026-01-01 00:00:00');
+        $eTs = strtotime('2026-12-31 23:59:59');
+        return [
+            'period'    => 'y2569',
+            'startTs'   => $sTs,
+            'endTs'     => $eTs,
+            'startDate' => '2026-01-01',
+            'endDate'   => '2026-12-31',
+            'label'     => 'ปี 2569',
+        ];
+    }
+
+    if ($period === 'y2568') {
+        $sTs = strtotime('2025-01-01 00:00:00');
+        $eTs = strtotime('2025-12-31 23:59:59');
+        return [
+            'period'    => 'y2568',
+            'startTs'   => $sTs,
+            'endTs'     => $eTs,
+            'startDate' => '2025-01-01',
+            'endDate'   => '2025-12-31',
+            'label'     => 'ปี 2568',
+        ];
+    }
+
+    if ($period === 'fy2569') {
+        $sTs = strtotime('2025-10-01 00:00:00');
+        $eTs = strtotime('2026-09-30 23:59:59');
+        return [
+            'period'    => 'fy2569',
+            'startTs'   => $sTs,
+            'endTs'     => $eTs,
+            'startDate' => '2025-10-01',
+            'endDate'   => '2026-09-30',
+            'label'     => '1 ต.ค. 2568 – 30 ก.ย. 2569',
+        ];
+    }
+
+    $sTs = strtotime(TRAFFY_SCOPE_START);
+    $eTs = strtotime(TRAFFY_SCOPE_END);
+    return [
+        'period'    => 'current',
+        'startTs'   => $sTs,
+        'endTs'     => $eTs,
+        'startDate' => substr(TRAFFY_SCOPE_START, 0, 10),
+        'endDate'   => substr(TRAFFY_SCOPE_END, 0, 10),
+        'label'     => '1 ก.ย. 2569 – 30 ก.ย. 2570',
+    ];
+}
+
+function public_sanitize_complaint(array $r, bool $canViewAllTraffy = false): array {
     $stars = $r['satisfaction_stars'] ?? null;
     $starsNum = is_numeric($stars) ? (float)$stars : null;
     if ($starsNum === null && is_string($stars) && preg_match('/(\d+(?:\.\d+)?)/', $stars, $sm)) {
         $v = (float)$sm[1];
         if ($v > 0) $starsNum = $v;
     }
+
+    $lat = (isset($r['latitude']) && is_numeric($r['latitude'])) ? (float)$r['latitude'] : null;
+    $lng = (isset($r['longitude']) && is_numeric($r['longitude'])) ? (float)$r['longitude'] : null;
+    if ($lat !== null && $lng !== null && !$canViewAllTraffy) {
+        // PDPA / Zero-PII neighborhood rounding (~110m) for public completed-only view
+        $lat = round($lat, 3);
+        $lng = round($lng, 3);
+    }
+
+    $amphoe = trim((string)($r['amphoe'] ?? ''));
+    if ($amphoe === '' && function_exists('extract_lampang_amphoe_from_text')) {
+        $amphoe = extract_lampang_amphoe_from_text((string)($r['location'] ?? ''));
+    }
+    $tambon = trim((string)($r['tambon'] ?? ''));
+    if ($tambon === '' && function_exists('extract_lampang_tambon_from_text')) {
+        $tambon = extract_lampang_tambon_from_text((string)($r['location'] ?? ''));
+    }
+
+    $tid = (string)($r['ticket_id'] ?? '');
+    $beforePhoto = public_safe_photo_url((string)($r['before_photo_url'] ?? ($r['photo_url'] ?? '')));
+    $afterPhoto  = public_safe_photo_url((string)($r['after_photo_url'] ?? ''));
+    if ($afterPhoto === $beforePhoto) {
+        $afterPhoto = '';
+    }
+
     return [
-        'ticket_id'          => (string)($r['ticket_id'] ?? ''),
-        'state_name'         => (string)($r['state_name'] ?? 'รอรับเรื่อง'),
-        'agency_status'      => (string)($r['agency_status'] ?? 'หน่วยงานอื่นรับเรื่อง'),
-        'problem_type'       => (string)($r['problem_type'] ?? 'ทั่วไป'),
-        'summary'            => public_scrub_text((string)($r['description'] ?? ''), 180),
-        'area'               => public_scrub_text((string)($r['location'] ?? ''), 120),
-        'org_name'           => (string)($r['org_name'] ?? ''),
-        'photo_url'          => public_safe_photo_url((string)($r['photo_url'] ?? '')),
-        'ticket_datetime'    => (string)($r['ticket_datetime'] ?? ''),
-        'satisfaction_stars' => $starsNum,
-        'recorded_at'        => (string)($r['recorded_at'] ?? ''),
+        'ticket_id'                => $tid,
+        'state_name'               => (string)($r['state_name'] ?? 'รับเรื่อง'),
+        'agency_status'            => (string)($r['agency_status'] ?? 'งานที่ อบจ.รับเรื่องดำเนินการ'),
+        'accepted_by'              => 'อบจ.ลำปาง',
+        'problem_type'             => (string)($r['problem_type'] ?? 'ทั่วไป'),
+        'summary'                  => public_scrub_text((string)($r['description'] ?? ''), 180),
+        'area'                     => public_scrub_text((string)($r['location'] ?? ''), 120),
+        'amphoe'                   => $amphoe !== '' ? $amphoe : null,
+        'tambon'                   => $tambon !== '' ? $tambon : null,
+        'latitude'                 => $lat,
+        'longitude'                => $lng,
+        'coord_precision'          => ($lat !== null && $lng !== null) ? ($canViewAllTraffy ? 'exact' : 'neighborhood') : null,
+        'org_name'                 => 'อบจ.ลำปาง',
+        'photo_url'                => public_safe_photo_url((string)($r['photo_url'] ?? '')),
+        'before_photo_url'         => $beforePhoto !== '' ? $beforePhoto : null,
+        'after_photo_url'          => $afterPhoto !== '' ? $afterPhoto : null,
+        'ticket_datetime'          => (string)($r['reported_at_iso'] ?? ($r['ticket_datetime'] ?? '')),
+        'reported_thai_dt'         => $r['reported_thai_dt'] ?? null,
+        'accepted_at'              => $r['pao_accepted_at'] ?? null,
+        'accepted_thai_dt'         => $r['pao_accepted_thai_dt'] ?? null,
+        'completed_at'             => $r['pao_completed_at'] ?? null,
+        'completed_thai_dt'        => $r['pao_completed_thai_dt'] ?? null,
+        'latest_event_title'       => $r['latest_event_title'] ?? null,
+        'latest_event_thai_dt'     => $r['latest_event_thai_dt'] ?? null,
+        'latest_event_actor'       => $r['latest_event_actor'] ?? null,
+        'latest_event_note'        => !empty($r['latest_event_note']) ? public_scrub_text((string)$r['latest_event_note'], 180) : null,
+        'response_seconds'         => isset($r['response_seconds']) ? (int)$r['response_seconds'] : null,
+        'response_duration_text'   => $r['response_duration_text'] ?? null,
+        'resolution_seconds'       => isset($r['resolution_seconds']) ? (int)$r['resolution_seconds'] : null,
+        'resolution_duration_text' => $r['resolution_duration_text'] ?? null,
+        'follow_up_count'          => (int)($r['follow_up_count'] ?? 0),
+        'needs_urgent_followup'    => !empty($r['needs_urgent_followup']),
+        'satisfaction_stars'       => $starsNum,
+        'traffy_web_url'           => ($canViewAllTraffy && $tid !== '') ? ('https://fondue.traffy.in.th/detail?ticket_id=' . rawurlencode($tid)) : null,
+        'recorded_at'              => (string)($r['recorded_at'] ?? ''),
     ];
 }
 
 /**
- * Build a strictly Zero-PII public timeline for a single complaint case from real DB records only.
- * Never exposes raw_timeline, reporter PII, or fabricated historical events.
+ * Build a strictly Zero-PII public timeline for a single verified Lampang PAO complaint case.
+ * Only serves cases that have been verified as accepted ("รับเรื่อง") by "อบจ.ลำปาง".
+ * Unauthenticated citizens can inspect ONLY completed ("เสร็จสิ้น") cases; in-progress cases require Staff/Executive session.
  */
-function public_build_case_timeline(?PDO $pdo, string $ticketId): ?array {
+function public_build_case_timeline(?PDO $pdo, string $ticketId, bool $canViewAllTraffy = false): ?array {
     $cleanId = trim($ticketId);
     if ($cleanId === '' || !preg_match('/^[A-Za-z0-9\-_]{3,50}$/', $cleanId) || stripos($cleanId, 'TEST') !== false) {
         return null;
     }
 
     $caseRow = null;
-    $dbEvents = [];
     if ($pdo !== null) {
         $stmt = $pdo->prepare("
             SELECT ticket_id, state_name, agency_status, problem_type, description, location,
+                   latitude, longitude, amphoe, tambon,
                    org_name, photo_url, ticket_datetime, satisfaction_stars, raw_timeline, recorded_at, created_at
             FROM tbl_complaints_monitoring
-            WHERE ticket_id = ? AND (is_in_scope = 1 OR is_in_scope IS NULL)
+            WHERE ticket_id = ?
             LIMIT 1
         ");
         $stmt->execute([$cleanId]);
         $caseRow = $stmt->fetch() ?: null;
-
-        if ($caseRow !== null) {
-            try {
-                $evStmt = $pdo->prepare("SELECT state_name, org_name, observed_at FROM app_complaint_events WHERE ticket_id = ? ORDER BY id ASC");
-                $evStmt->execute([$cleanId]);
-                $dbEvents = $evStmt->fetchAll() ?: [];
-            } catch (Throwable $e) {
-                $dbEvents = [];
-            }
-        }
     } else {
         $snap = get_latest_cloud_snapshot_bundle();
         foreach (($snap['complaints'] ?? []) as $c) {
-            if (($c['ticket_id'] ?? '') === $cleanId) {
+            if (($c['ticket_id'] ?? '') === $cleanId && !empty($c['pao_verified'])) {
                 $caseRow = $c;
                 break;
             }
@@ -96,147 +250,148 @@ function public_build_case_timeline(?PDO $pdo, string $ticketId): ?array {
         return null;
     }
 
-    $sanitizedCase = public_sanitize_complaint($caseRow);
-    $events = [];
-    $seenKeys = [];
+    $filtered = filter_pao_verified_complaints([$caseRow], null, null);
+    if (empty($filtered['matched'])) {
+        return null;
+    }
 
-    $pushEvent = function (string $rawTs, string $eventType, string $title, string $desc, string $agency) use (&$events, &$seenKeys) {
-        $parsedTs = parse_traffy_ticket_datetime($rawTs);
-        $tsStr = $parsedTs !== null ? date('Y-m-d H:i:s', $parsedTs) : trim($rawTs);
-        $datePart = $parsedTs !== null ? date('Y-m-d', $parsedTs) : '';
-        $timePart = $parsedTs !== null ? date('H:i', $parsedTs) : '';
-        $cleanTitle = public_scrub_text($title, 80) ?: 'อัปเดตสถานะ';
-        $cleanDesc = public_scrub_text($desc, 220);
-        $cleanAgency = public_scrub_text($agency, 120);
+    $verifiedRow = $filtered['matched'][0];
+    $tl = $verifiedRow['_tl_analysis'] ?? null;
+    $sanitizedCase = public_sanitize_complaint($verifiedRow, $canViewAllTraffy);
 
-        $dedupKey = ($datePart ?: $tsStr) . '|' . $cleanTitle . '|' . $cleanAgency;
-        if (isset($seenKeys[$dedupKey])) return;
-        $seenKeys[$dedupKey] = true;
-
-        $events[] = [
-            'sortTs'      => $parsedTs ?? 0,
-            'timestamp'   => $tsStr,
-            'date'        => $datePart,
-            'time'        => $timePart,
-            'eventType'   => $eventType,
-            'title'       => $cleanTitle,
-            'description' => $cleanDesc,
-            'agency'      => $cleanAgency,
+    $isCaseFinished = (mb_strpos((string)$sanitizedCase['state_name'], 'เสร็จสิ้น') !== false);
+    if (!$isCaseFinished && !$canViewAllTraffy) {
+        return [
+            'forbidden' => true,
+            'error'     => 'ข้อมูลเรื่องร้องเรียนที่อยู่ระหว่างดำเนินการเป็นข้อมูลปิด สงวนสิทธิ์เฉพาะเจ้าหน้าที่และผู้บริหาร อบจ.ลำปาง กรุณาเข้าสู่ระบบ',
         ];
-    };
-
-    // 1. Initial reported event from real ticket_datetime
-    $initTs = (string)($caseRow['ticket_datetime'] ?? ($caseRow['created_at'] ?? ($caseRow['recorded_at'] ?? '')));
-    if ($initTs !== '') {
-        $pushEvent(
-            $initTs,
-            'reported',
-            'รับเรื่องร้องเรียนเข้าสู่ระบบ',
-            'ระบบ Traffy Fondue ได้รับแจ้งเรื่องร้องเรียนในพื้นที่ ' . ($sanitizedCase['area'] ?: 'จังหวัดลำปาง'),
-            $sanitizedCase['org_name'] ?: 'อบจ.ลำปาง'
-        );
     }
 
-    // 2. Real upstream timeline events parsed server-side from raw_timeline (strictly scrubbed)
-    if (!empty($caseRow['raw_timeline'])) {
-        $rawDecoded = json_decode((string)$caseRow['raw_timeline'], true);
-        $tlList = $rawDecoded['results']['case']['timeline'] ?? ($rawDecoded['timeline'] ?? []);
-        if (is_array($tlList)) {
-            foreach ($tlList as $item) {
-                if (!is_array($item)) continue;
-                $st = trim((string)($item['tl_state_name'] ?? ($item['state'] ?? '')));
-                $note = trim((string)($item['note'] ?? ($item['description'] ?? '')));
-                $ag = trim((string)($item['name'] ?? ($item['org_name'] ?? '')));
-                $t = trim((string)($item['timestamp'] ?? ($item['datetime'] ?? ($item['created_at'] ?? ''))));
-                if ($st === '' && $note === '') continue;
-
-                $evType = 'update';
-                if (mb_strpos($st, 'เสร็จสิ้น') !== false) $evType = 'completed';
-                elseif (mb_strpos($st, 'ส่งต่อ') !== false || mb_strpos($note, 'ส่งต่อ') !== false) $evType = 'forwarded';
-                elseif (mb_strpos($st, 'กำลังดำเนินการ') !== false) $evType = 'in_progress';
-                elseif (mb_strpos($st, 'รับเรื่อง') !== false) $evType = 'received';
-                elseif (mb_strpos($st, 'ยกเลิก') !== false || mb_strpos($st, 'ไม่เกี่ยวข้อง') !== false) $evType = 'cancelled';
-
-                $pushEvent(
-                    $t,
-                    $evType,
-                    $st !== '' ? $st : 'บันทึกความคืบหน้า',
-                    $note !== '' ? $note : 'หน่วยงานบันทึกการดำเนินงานในระบบ',
-                    $ag !== '' ? $ag : $sanitizedCase['org_name']
-                );
+    $publicTimeline = [];
+    if ($tl !== null && !empty($tl['events'])) {
+        $rawEvs = $tl['events'];
+        $mergedEvs = [];
+        foreach ($rawEvs as $ev) {
+            $safePhoto = public_safe_photo_url((string)($ev['photoUrl'] ?? ''));
+            // Collapse consecutive empty-note attachment sub-events on initial report into attachments[]
+            $lastIdx = count($mergedEvs) - 1;
+            if (
+                $lastIdx >= 0
+                && $ev['state'] === 'รอรับเรื่อง'
+                && $mergedEvs[$lastIdx]['state'] === 'รอรับเรื่อง'
+                && trim((string)$ev['note']) === ''
+                && $ev['isReporter']
+            ) {
+                if ($safePhoto !== '') {
+                    $mergedEvs[$lastIdx]['attachments'][] = $safePhoto;
+                }
+                continue;
             }
-        }
-    }
-
-    // 3. Real status transition events observed by LP-PAO Smart Data (app_complaint_events)
-    foreach ($dbEvents as $ev) {
-        $st = trim((string)($ev['state_name'] ?? ''));
-        $ag = trim((string)($ev['org_name'] ?? ''));
-        $obs = trim((string)($ev['observed_at'] ?? ''));
-        if ($st === '') continue;
-
-        $evType = 'update';
-        $desc = 'ระบบตรวจพบสถานะการดำเนินงานล่าสุด: ' . $st;
-        if (mb_strpos($st, 'เสร็จสิ้น') !== false) {
-            $evType = 'completed';
-            $desc = 'หน่วยงานดำเนินการแก้ไขปัญหาเสร็จสิ้นแล้ว';
-        } elseif (mb_strpos($st, 'ส่งต่อ') !== false) {
-            $evType = 'forwarded';
-            $desc = 'ส่งต่อเรื่องให้หน่วยงานที่รับผิดชอบดำเนินการ';
-        } elseif (mb_strpos($st, 'กำลังดำเนินการ') !== false) {
-            $evType = 'in_progress';
-            $desc = 'หน่วยงานอยู่ระหว่างดำเนินการแก้ไขปัญหา';
-        } elseif (mb_strpos($st, 'รอรับเรื่อง') !== false) {
-            $evType = 'pending';
-            $desc = 'เรื่องอยู่ในคิวรอหน่วยงานรับเรื่องและตรวจสอบ';
-        } elseif (mb_strpos($st, 'รับเรื่อง') !== false) {
-            $evType = 'received';
-            $desc = 'หน่วยงานรับเรื่องและเริ่มตรวจสอบรายละเอียด';
-        } elseif (mb_strpos($st, 'ยกเลิก') !== false || mb_strpos($st, 'ไม่เกี่ยวข้อง') !== false) {
-            $evType = 'cancelled';
-            $desc = 'ปิดเรื่องเนื่องจากไม่เกี่ยวข้องหรือยกเลิก';
+            $ev['safePhoto'] = $safePhoto;
+            $ev['attachments'] = $safePhoto !== '' ? [$safePhoto] : [];
+            $mergedEvs[] = $ev;
         }
 
-        $pushEvent($obs, $evType, $st, $desc, $ag !== '' ? $ag : $sanitizedCase['org_name']);
+        $totalEv = count($mergedEvs);
+        $curState = $sanitizedCase['state_name'];
+        $isFinished = (mb_strpos($curState, 'เสร็จสิ้น') !== false);
+        $isCancelled = (mb_strpos($curState, 'ยกเลิก') !== false || mb_strpos($curState, 'ไม่เกี่ยวข้อง') !== false);
+
+        foreach ($mergedEvs as $idx => $ev) {
+            $isLast = ($idx === $totalEv - 1);
+            $kind = 'done';
+            if ($ev['pillTone'] === 'cancelled') {
+                $kind = 'cancelled';
+            } elseif ($ev['pillTone'] === 'followup') {
+                $kind = 'followup';
+            } elseif ($isLast && !$isFinished && !$isCancelled) {
+                $kind = 'active';
+            }
+
+            $descText = public_scrub_text((string)($ev['note'] ?? ''), 280);
+            if ($descText === '') {
+                if ($ev['state'] === 'รับเรื่อง' && $ev['isPaoActor']) {
+                    $descText = 'อบจ.ลำปาง รับเรื่องและอยู่ระหว่างดำเนินการตรวจสอบแก้ไขปัญหา';
+                } elseif ($ev['state'] === 'รอรับเรื่อง') {
+                    $descText = 'ประชาชนแจ้งเรื่องร้องเรียนเข้าสู่ระบบ Traffy Fondue';
+                } elseif ($ev['pillTone'] === 'followup') {
+                    $descText = 'ผู้แจ้งติดตามความคืบหน้าของการดำเนินงาน';
+                } elseif ($ev['pillTone'] === 'completed') {
+                    $descText = 'ดำเนินการแก้ไขปัญหาเสร็จสิ้นเรียบร้อยแล้ว';
+                } else {
+                    $descText = 'บันทึกความคืบหน้าการดำเนินงานในระบบ';
+                }
+            }
+
+            $publicTimeline[] = [
+                'timestamp'             => (string)$ev['timestamp'],
+                'thaiDt'                => (string)$ev['thaiDt'],
+                'eventType'             => (string)$ev['pillTone'],
+                'pillTone'              => (string)$ev['pillTone'],
+                'title'                 => public_scrub_text((string)$ev['state'], 80) ?: 'อัปเดตสถานะ',
+                'actorHeadline'         => public_scrub_text((string)$ev['actorHeadline'], 120),
+                'actorFooter'           => public_scrub_text((string)$ev['actorFooterPublic'], 120),
+                'isPaoActor'            => !empty($ev['isPaoActor']),
+                'description'           => $descText,
+                'agency'                => $ev['isPaoActor'] ? 'อบจ.ลำปาง' : public_scrub_text((string)$ev['agencyName'], 120),
+                'photoUrl'              => $ev['safePhoto'],
+                'attachments'           => $ev['attachments'],
+                'elapsedFromReportText' => $ev['elapsedFromReportText'],
+                'elapsedFromPrevText'   => $ev['elapsedFromPrevText'],
+                'statusKind'            => $kind,
+            ];
+        }
+    } elseif (!empty($sanitizedCase['accepted_at'])) {
+        // Cloud fallback emergency timeline when raw_timeline is omitted
+        if ($sanitizedCase['ticket_datetime'] !== '') {
+            $publicTimeline[] = [
+                'timestamp'             => $sanitizedCase['ticket_datetime'],
+                'thaiDt'                => $sanitizedCase['reported_thai_dt'] ?? $sanitizedCase['ticket_datetime'],
+                'eventType'             => 'reported',
+                'pillTone'              => 'reported',
+                'title'                 => 'รอรับเรื่อง',
+                'actorHeadline'         => '',
+                'actorFooter'           => 'โดย ผู้แจ้ง',
+                'isPaoActor'            => false,
+                'description'           => $sanitizedCase['summary'] ?: 'แจ้งเรื่องร้องเรียนเข้าสู่ระบบ',
+                'agency'                => '',
+                'photoUrl'              => $sanitizedCase['photo_url'],
+                'attachments'           => $sanitizedCase['photo_url'] !== '' ? [$sanitizedCase['photo_url']] : [],
+                'elapsedFromReportText' => null,
+                'elapsedFromPrevText'   => null,
+                'statusKind'            => 'done',
+            ];
+        }
+        $publicTimeline[] = [
+            'timestamp'             => $sanitizedCase['accepted_at'],
+            'thaiDt'                => $sanitizedCase['accepted_thai_dt'] ?? $sanitizedCase['accepted_at'],
+            'eventType'             => 'accepted',
+            'pillTone'              => 'accepted',
+            'title'                 => 'รับเรื่อง',
+            'actorHeadline'         => 'โดย อบจ.ลำปาง',
+            'actorFooter'           => 'โดย เจ้าหน้าที่ (อบจ.ลำปาง)',
+            'isPaoActor'            => true,
+            'description'           => 'อบจ.ลำปาง รับเรื่องและอยู่ระหว่างดำเนินการ',
+            'agency'                => 'อบจ.ลำปาง',
+            'photoUrl'              => '',
+            'attachments'           => [],
+            'elapsedFromReportText' => $sanitizedCase['response_duration_text'] ? ('หลังแจ้ง ' . $sanitizedCase['response_duration_text']) : null,
+            'elapsedFromPrevText'   => null,
+            'statusKind'            => mb_strpos($sanitizedCase['state_name'], 'เสร็จสิ้น') !== false ? 'done' : 'active',
+        ];
     }
 
-    // Sort chronologically by sortTs
-    usort($events, function ($a, $b) {
-        return ($a['sortTs'] <=> $b['sortTs']);
-    });
-
-    // Assign statusKind (done / active / cancelled) cleanly
-    $totalEv = count($events);
     $curState = $sanitizedCase['state_name'];
     $isFinished = (mb_strpos($curState, 'เสร็จสิ้น') !== false);
     $isCancelled = (mb_strpos($curState, 'ยกเลิก') !== false || mb_strpos($curState, 'ไม่เกี่ยวข้อง') !== false);
 
-    $publicTimeline = [];
-    foreach ($events as $idx => $ev) {
-        $isLast = ($idx === $totalEv - 1);
-        $kind = 'done';
-        if ($ev['eventType'] === 'cancelled') {
-            $kind = 'cancelled';
-        } elseif ($isLast && !$isFinished && !$isCancelled) {
-            $kind = 'active';
-        }
-        unset($ev['sortTs']);
-        $ev['statusKind'] = $kind;
-        $publicTimeline[] = $ev;
-    }
-
-    // Separate expected next steps clearly from actual recorded history
     $expectedNextSteps = [];
     if (!$isFinished && !$isCancelled) {
-        if (mb_strpos($curState, 'รอรับเรื่อง') !== false) {
-            $expectedNextSteps[] = ['title' => 'หน่วยงานรับเรื่องและตรวจสอบพื้นที่', 'description' => 'รอเจ้าหน้าที่รับเรื่องและตรวจสอบรายละเอียด'];
-            $expectedNextSteps[] = ['title' => 'กำลังดำเนินการแก้ไขปัญหา', 'description' => 'รอการมอบหมายและลงพื้นที่ดำเนินการ'];
-            $expectedNextSteps[] = ['title' => 'ดำเนินการเสร็จสิ้น', 'description' => 'รอการยืนยันผลการแก้ไขปัญหา'];
-        } elseif (mb_strpos($curState, 'รับเรื่อง') !== false || mb_strpos($curState, 'ส่งต่อ') !== false) {
-            $expectedNextSteps[] = ['title' => 'กำลังดำเนินการแก้ไขปัญหา', 'description' => 'รอหน่วยงานลงพื้นที่และอัปเดตความคืบหน้า'];
-            $expectedNextSteps[] = ['title' => 'ดำเนินการเสร็จสิ้น', 'description' => 'รอการยืนยันผลการแก้ไขปัญหา'];
+        if (mb_strpos($curState, 'รับเรื่อง') !== false) {
+            $expectedNextSteps[] = ['title' => 'ลงพื้นที่และดำเนินการแก้ไขโดย อบจ.ลำปาง', 'description' => 'เจ้าหน้าที่ อบจ.ลำปาง ดำเนินการแก้ไขและอัปเดตผลการปฏิบัติงาน'];
+            $expectedNextSteps[] = ['title' => 'ดำเนินการเสร็จสิ้น', 'description' => 'บันทึกผลการแก้ไขปัญหาพร้อมภาพถ่ายหลังดำเนินการ'];
         } else {
-            $expectedNextSteps[] = ['title' => 'ดำเนินการเสร็จสิ้น', 'description' => 'รอการยืนยันผลการแก้ไขปัญหาจากหน่วยงาน'];
+            $expectedNextSteps[] = ['title' => 'ดำเนินการเสร็จสิ้น', 'description' => 'รอการยืนยันผลการแก้ไขปัญหาจาก อบจ.ลำปาง'];
         }
     }
 
@@ -403,6 +558,244 @@ function public_rate_limit_check(string $bucketKey, int $limitPerMin): array {
     return ['allowed' => $res['allowed'], 'limit' => $res['limit'], 'remaining' => $res['remaining']];
 }
 
+/**
+ * Database-Only Geo-Lookup for STRICTLY Verified Lampang PAO ("โดย อบจ.ลำปาง") Traffy Fondue cases
+ * stored in MySQL `tbl_complaints_monitoring` across all 13 Amphoes of Lampang.
+ * NEVER includes other agencies (เทศบาล/อบต./จังหวัด) or test tickets, and NEVER calls external APIs.
+ */
+function public_build_traffy_nearby(?PDO $pdo, array $q, bool $canViewAllTraffy = false): array {
+    $lat = parse_float_or_null($q['lat'] ?? null);
+    $lng = parse_float_or_null($q['lng'] ?? null);
+    $hasCoords = ($lat !== null && $lng !== null && $lat >= -90 && $lat <= 90 && $lng >= -180 && $lng <= 180);
+
+    $inLampang = true;
+    $detectedAmphoe = null;
+    if ($hasCoords) {
+        $geoAmp = resolve_lampang_amphoe_from_coords($lat, $lng);
+        if ($geoAmp !== null) {
+            $detectedAmphoe = $geoAmp['amphoe'];
+        } else {
+            $inLampang = false;
+        }
+    }
+
+    $requestedAmphoe = trim((string)($q['amphoe'] ?? ''));
+    if ($requestedAmphoe === 'all') $requestedAmphoe = '';
+    if ($requestedAmphoe !== '') {
+        $resolvedReq = extract_lampang_amphoe_from_text($requestedAmphoe);
+        $requestedAmphoe = $resolvedReq !== '' ? $resolvedReq : $requestedAmphoe;
+    }
+    $activeAmphoe = $requestedAmphoe !== '' ? $requestedAmphoe : ($detectedAmphoe ?? '');
+
+    $radiusRaw = strtolower(trim((string)($q['radius_km'] ?? ($hasCoords ? 'all' : 'all'))));
+    $useRadius = ($hasCoords && $inLampang && $radiusRaw !== 'all' && is_numeric($radiusRaw) && (float)$radiusRaw > 0);
+    $radiusKm = $useRadius ? min(max((float)$radiusRaw, 0.5), 50.0) : null;
+
+    $statusParam = strtolower(trim((string)($q['status'] ?? 'all')));
+    if (!$canViewAllTraffy) {
+        $statusParam = 'done';
+    } elseif (!in_array($statusParam, ['all', 'done', 'active'], true)) {
+        $statusParam = 'all';
+    }
+    $limit = min(max((int)($q['limit'] ?? 40), 1), 100);
+
+    if ($pdo === null) {
+        return [
+            'available' => false,
+            'source' => 'unavailable',
+            'query' => ['lat' => $lat, 'lng' => $lng, 'amphoe' => $activeAmphoe, 'radiusKm' => $radiusKm, 'inLampang' => $inLampang],
+            'summary' => ['completedCount' => 0, 'inProgressCount' => $canViewAllTraffy ? 0 : null, 'total' => 0, 'topCategoriesDone' => [], 'topCategoriesActive' => []],
+            'amphoeSummary' => null,
+            'items' => [],
+        ];
+    }
+
+    // Load strictly verified Lampang PAO ("โดย อบจ.ลำปาง") rows from MySQL
+    $rawRows = $pdo->query("
+        SELECT ticket_id, state_name, agency_status, problem_type, description, location,
+               latitude, longitude, amphoe, tambon, org_name, photo_url, ticket_datetime,
+               satisfaction_stars, raw_timeline, recorded_at
+        FROM tbl_complaints_monitoring
+        WHERE ticket_id NOT LIKE '%TEST%'
+          AND raw_timeline IS NOT NULL
+          AND (agency_status LIKE 'งานที่ อบจ.%' OR raw_timeline LIKE '%19022%' OR raw_timeline LIKE '%อบจ.ลำปาง%')
+        ORDER BY recorded_at DESC, id DESC
+    ")->fetchAll();
+
+    $verifiedPaoRows = filter_pao_verified_complaints($rawRows, null, null)['matched'];
+
+    // Filter out any test descriptions & compute exact Haversine distance + Amphoe totals
+    $matchedAll = [];
+    $completedCnt = 0;
+    $activeCnt = 0;
+    $ampDoneCnt = 0;
+    $ampActiveCnt = 0;
+    $catDone = [];
+    $catActive = [];
+    $tambonDone = [];
+    $latestSync = null;
+
+    foreach ($verifiedPaoRows as $vr) {
+        $descStr = (string)($vr['description'] ?? '');
+        if (mb_strpos($descStr, 'ทดสอบ') !== false || stripos($descStr, 'test') !== false) {
+            continue;
+        }
+        $clean = public_sanitize_complaint($vr, $canViewAllTraffy);
+        $isDone = (mb_strpos((string)$clean['state_name'], 'เสร็จสิ้น') !== false);
+        if (!$canViewAllTraffy && !$isDone) {
+            continue;
+        }
+        if ($latestSync === null || strcmp((string)$clean['recorded_at'], (string)$latestSync) > 0) {
+            $latestSync = $clean['recorded_at'];
+        }
+
+        $rowAmp = trim((string)($clean['amphoe'] ?? ''));
+        if ($rowAmp === '') {
+            $rowAmp = extract_lampang_amphoe_from_text((string)($clean['area'] ?? ''));
+        }
+
+        // Amphoe-wide PAO totals
+        if ($activeAmphoe !== '' && $rowAmp === $activeAmphoe) {
+            if ($isDone) $ampDoneCnt++;
+            else $ampActiveCnt++;
+        }
+
+        $rLat = parse_float_or_null($vr['latitude'] ?? null);
+        $rLng = parse_float_or_null($vr['longitude'] ?? null);
+        $distKm = null;
+        if ($hasCoords && $rLat !== null && $rLng !== null) {
+            $dLat = deg2rad($rLat - $lat);
+            $dLng = deg2rad($rLng - $lng);
+            $a = sin($dLat / 2) * sin($dLat / 2)
+               + cos(deg2rad($lat)) * cos(deg2rad($rLat)) * sin($dLng / 2) * sin($dLng / 2);
+            $distKm = 6371.0 * 2.0 * atan2(sqrt($a), sqrt(1.0 - $a));
+        }
+
+        // Scope match: either within GPS radius OR inside selected Amphoe (strictly 13 Amphoes of Lampang)
+        if ($useRadius) {
+            if ($distKm === null || $distKm > $radiusKm) {
+                continue;
+            }
+        } elseif ($activeAmphoe !== '') {
+            if ($rowAmp !== $activeAmphoe) {
+                continue;
+            }
+        }
+
+        $pType = trim((string)($clean['problem_type'] ?: 'ทั่วไป')) ?: 'ทั่วไป';
+        $tb = trim((string)($clean['tambon'] ?? ''));
+
+        if ($isDone) {
+            $completedCnt++;
+            $catDone[$pType] = ($catDone[$pType] ?? 0) + 1;
+            if ($tb !== '') $tambonDone[$tb] = ($tambonDone[$tb] ?? 0) + 1;
+        } else {
+            $activeCnt++;
+            $catActive[$pType] = ($catActive[$pType] ?? 0) + 1;
+        }
+
+        if ($statusParam === 'done' && !$isDone) continue;
+        if ($statusParam === 'active' && $isDone) continue;
+
+        $matchedAll[] = [
+            'clean'     => $clean,
+            'is_done'   => $isDone,
+            'dist_km'   => $distKm,
+            'amphoe'    => $rowAmp,
+        ];
+    }
+
+    arsort($catDone);
+    arsort($catActive);
+    arsort($tambonDone);
+
+    usort($matchedAll, function (array $a, array $b) use ($hasCoords): int {
+        if ($hasCoords) {
+            $da = $a['dist_km'] ?? INF;
+            $db = $b['dist_km'] ?? INF;
+            if (abs($da - $db) > 0.001) return ($da < $db) ? -1 : 1;
+        }
+        $ta = (string)($a['clean']['completed_at'] ?: $a['clean']['accepted_at'] ?: $a['clean']['ticket_datetime'] ?: '');
+        $tb = (string)($b['clean']['completed_at'] ?: $b['clean']['accepted_at'] ?: $b['clean']['ticket_datetime'] ?: '');
+        return strcmp($tb, $ta);
+    });
+
+    $items = [];
+    foreach (array_slice($matchedAll, 0, $limit) as $entry) {
+        $c = $entry['clean'];
+        $items[] = [
+            'ticket_id'         => (string)$c['ticket_id'],
+            'state_name'        => (string)$c['state_name'],
+            'is_completed'      => $entry['is_done'],
+            'problem_type'      => (string)($c['problem_type'] ?: 'ทั่วไป'),
+            'summary'           => (string)$c['summary'],
+            'area'              => (string)$c['area'],
+            'amphoe'            => (string)$entry['amphoe'],
+            'tambon'            => (string)($c['tambon'] ?? ''),
+            'org_name'          => 'อบจ.ลำปาง',
+            'photo_url'         => (string)($c['photo_url'] ?? ''),
+            'reported_at'       => $c['ticket_datetime'] ?? null,
+            'reported_thai_dt'  => $c['reported_thai_dt'] ?? null,
+            'finished_at'       => $c['completed_at'] ?? null,
+            'finished_thai_dt'  => $c['completed_thai_dt'] ?? null,
+            'last_activity_dt'  => $c['latest_event_thai_dt'] ?? ($c['accepted_thai_dt'] ?? null),
+            'distance_km'       => $entry['dist_km'] !== null ? round((float)$entry['dist_km'], 1) : null,
+            'latitude'          => $c['latitude'],
+            'longitude'         => $c['longitude'],
+            'coord_precision'   => $c['coord_precision'],
+            'traffy_web_url'    => $c['traffy_web_url'],
+        ];
+    }
+
+    $amphoeSummary = null;
+    if ($activeAmphoe !== '') {
+        $amphoeSummary = [
+            'amphoe'          => $activeAmphoe,
+            'completedCount'  => $ampDoneCnt,
+            'inProgressCount' => $canViewAllTraffy ? $ampActiveCnt : null,
+            'total'           => $canViewAllTraffy ? ($ampDoneCnt + $ampActiveCnt) : $ampDoneCnt,
+        ];
+    }
+
+    $formatTop = function (array $map, int $max = 5): array {
+        $out = [];
+        foreach (array_slice($map, 0, $max, true) as $k => $v) {
+            $out[] = ['label' => $k, 'count' => $v];
+        }
+        return $out;
+    };
+
+    return [
+        'available' => true,
+        'source'    => 'live_mysql_pao_verified',
+        'query'     => [
+            'hasCoords'      => $hasCoords,
+            'inLampang'      => $inLampang,
+            'detectedAmphoe' => $detectedAmphoe,
+            'activeAmphoe'   => $activeAmphoe !== '' ? $activeAmphoe : null,
+            'radiusKm'       => $radiusKm,
+            'status'         => $statusParam,
+            'scopeAgency'    => 'อบจ.ลำปาง',
+            'accessMode'     => $canViewAllTraffy ? 'staff_full' : 'public_completed_only',
+        ],
+        'summary' => [
+            'total'               => $canViewAllTraffy ? ($completedCnt + $activeCnt) : $completedCnt,
+            'completedCount'      => $completedCnt,
+            'inProgressCount'     => $canViewAllTraffy ? $activeCnt : null,
+            'completionRatePct'   => ($canViewAllTraffy && ($completedCnt + $activeCnt) > 0)
+                ? round(($completedCnt / ($completedCnt + $activeCnt)) * 100, 1)
+                : ($completedCnt > 0 ? 100.0 : 0.0),
+            'topCategoriesDone'   => $formatTop($catDone, 5),
+            'topCategoriesActive' => $canViewAllTraffy ? $formatTop($catActive, 5) : [],
+            'topTambonsDone'      => $formatTop($tambonDone, 5),
+            'paoVerifiedTotal'    => count($verifiedPaoRows),
+            'lastSyncedAt'        => $latestSync,
+        ],
+        'amphoeSummary' => $amphoeSummary,
+        'items'         => $items,
+    ];
+}
+
 function public_load_data_sources(?PDO $pdo): array {
     if ($pdo !== null) {
         $water = $pdo->query("
@@ -442,11 +835,12 @@ function public_load_data_sources(?PDO $pdo): array {
         ")->fetchAll();
 
         $complaints = $pdo->query("
-            SELECT ticket_id, state_name, agency_status, problem_type, description, location, org_name, photo_url, ticket_datetime, satisfaction_stars, recorded_at
+            SELECT ticket_id, state_name, agency_status, problem_type, description, location, latitude, longitude, amphoe, tambon, org_name, photo_url, ticket_datetime, satisfaction_stars, raw_timeline, recorded_at
             FROM tbl_complaints_monitoring
-            WHERE (is_in_scope = 1 OR is_in_scope IS NULL) AND ticket_id NOT LIKE '%TEST%'
-            ORDER BY id DESC
-            LIMIT 250
+            WHERE ticket_id NOT LIKE '%TEST%'
+              AND raw_timeline IS NOT NULL
+              AND (agency_status LIKE 'งานที่ อบจ.%' OR raw_timeline LIKE '%19022%' OR raw_timeline LIKE '%อบจ.ลำปาง%')
+            ORDER BY recorded_at DESC, id DESC
         ")->fetchAll();
 
         return [
@@ -471,36 +865,76 @@ function public_load_data_sources(?PDO $pdo): array {
     ];
 }
 
-function public_build_traffy_stats(array $rawComplaints): array {
+function public_build_traffy_stats(array $rawComplaints, ?array $window = null, bool $canViewAllTraffy = false): array {
+    $win = $window ?? public_resolve_traffy_date_window();
+    $filteredRes = filter_pao_verified_complaints($rawComplaints, $win['startTs'], $win['endTs']);
+    $verifiedRows = $filteredRes['matched'];
+
+    // Count total completed PAO cases across all stored periods (safe for public completed-only discovery)
+    $allPeriodsCompletedTotal = 0;
+    if (!$canViewAllTraffy) {
+        $allVer = filter_pao_verified_complaints($rawComplaints, null, null)['matched'];
+        foreach ($allVer as $ar) {
+            if (mb_strpos((string)($ar['state_name'] ?? ''), 'เสร็จสิ้น') !== false) {
+                $allPeriodsCompletedTotal++;
+            }
+        }
+        // Strictly filter out non-completed (closed internal) cases for unauthenticated public users!
+        $verifiedRows = array_values(array_filter($verifiedRows, function (array $r): bool {
+            return mb_strpos((string)($r['state_name'] ?? ''), 'เสร็จสิ้น') !== false;
+        }));
+    } else {
+        $allVer = filter_pao_verified_complaints($rawComplaints, null, null)['matched'];
+        foreach ($allVer as $ar) {
+            if (mb_strpos((string)($ar['state_name'] ?? ''), 'เสร็จสิ้น') !== false) {
+                $allPeriodsCompletedTotal++;
+            }
+        }
+    }
+
     $byState = [];
     $byAgency = [];
     $byType = [];
+    $byAmphoe = [];
     $starsSum = 0.0;
     $starsCnt = 0;
-    $paoTotal = 0;
     $completedTotal = 0;
     $inProgressTotal = 0;
-    $pendingTotal = 0;
+    $followUpCasesCount = 0;
+    $respSecSum = 0;
+    $respSecCnt = 0;
+    $resSecSum = 0;
+    $resSecCnt = 0;
     $sanitized = [];
 
-    foreach ($rawComplaints as $r) {
-        $clean = public_sanitize_complaint($r);
+    foreach ($verifiedRows as $r) {
+        $clean = public_sanitize_complaint($r, $canViewAllTraffy);
         $sanitized[] = $clean;
-        $st = $clean['state_name'] ?: 'รอรับเรื่อง';
-        $ag = $clean['agency_status'] ?: 'อื่นๆ';
+        $st = $clean['state_name'] ?: 'รับเรื่อง';
+        $ag = $clean['agency_status'] ?: 'งานที่ อบจ.รับเรื่องดำเนินการ';
         $tp = $clean['problem_type'] ?: 'ทั่วไป';
+        $am = !empty($clean['amphoe']) ? ('อ.' . $clean['amphoe']) : 'ไม่ระบุอำเภอ';
 
         $byState[$st] = ($byState[$st] ?? 0) + 1;
         $byAgency[$ag] = ($byAgency[$ag] ?? 0) + 1;
         $byType[$tp] = ($byType[$tp] ?? 0) + 1;
+        $byAmphoe[$am] = ($byAmphoe[$am] ?? 0) + 1;
 
-        if (mb_strpos($ag, 'อบจ.') !== false) $paoTotal++;
         if (mb_strpos($st, 'เสร็จสิ้น') !== false) {
             $completedTotal++;
-        } elseif (mb_strpos($st, 'กำลัง') !== false || mb_strpos($st, 'ส่งต่อ') !== false) {
-            $inProgressTotal++;
         } else {
-            $pendingTotal++;
+            $inProgressTotal++;
+        }
+        if ($clean['follow_up_count'] > 0) {
+            $followUpCasesCount++;
+        }
+        if ($clean['response_seconds'] !== null && $clean['response_seconds'] >= 0) {
+            $respSecSum += $clean['response_seconds'];
+            $respSecCnt++;
+        }
+        if ($clean['resolution_seconds'] !== null && $clean['resolution_seconds'] >= 0) {
+            $resSecSum += $clean['resolution_seconds'];
+            $resSecCnt++;
         }
         if ($clean['satisfaction_stars'] !== null && $clean['satisfaction_stars'] > 0) {
             $starsSum += $clean['satisfaction_stars'];
@@ -510,27 +944,47 @@ function public_build_traffy_stats(array $rawComplaints): array {
     arsort($byState);
     arsort($byAgency);
     arsort($byType);
+    arsort($byAmphoe);
 
     $totalCnt = count($sanitized);
     $compPct  = $totalCnt > 0 ? round(($completedTotal / $totalCnt) * 100, 1) : 0.0;
+    $avgRespSec = $respSecCnt > 0 ? (int)round($respSecSum / $respSecCnt) : null;
+    $avgResSec  = $resSecCnt > 0 ? (int)round($resSecSum / $resSecCnt) : null;
 
     return [
         'summary' => [
-            'total'             => $totalCnt,
-            'paoCount'          => $paoTotal,
-            'otherAgencyCount'  => max(0, $totalCnt - $paoTotal),
-            'completedCount'    => $completedTotal,
-            'inProgressCount'   => $inProgressTotal,
-            'pendingCount'      => $pendingTotal,
-            'completionRatePct' => $compPct,
-            'avgSatisfaction'   => $starsCnt > 0 ? round($starsSum / $starsCnt, 2) : null,
-            'ratedCount'        => $starsCnt,
-            'latestRecordedAt'  => $sanitized[0]['recorded_at'] ?? null,
+            'accessMode'             => $canViewAllTraffy ? 'staff_full' : 'public_completed_only',
+            'isInternalLocked'       => !$canViewAllTraffy,
+            'total'                  => $canViewAllTraffy ? $totalCnt : $completedTotal,
+            'paoCount'               => $canViewAllTraffy ? $totalCnt : $completedTotal,
+            'otherAgencyCount'       => 0,
+            'completedCount'         => $completedTotal,
+            'inProgressCount'        => $canViewAllTraffy ? $inProgressTotal : null,
+            'pendingCount'           => 0,
+            'followUpCasesCount'     => $canViewAllTraffy ? $followUpCasesCount : 0,
+            'completionRatePct'      => $canViewAllTraffy ? $compPct : ($completedTotal > 0 ? 100.0 : 0.0),
+            'avgResponseSeconds'     => $avgRespSec,
+            'avgResponseText'        => $avgRespSec !== null ? format_traffy_thai_duration($avgRespSec) : null,
+            'avgResolutionSeconds'   => $avgResSec,
+            'avgResolutionText'      => $avgResSec !== null ? format_traffy_thai_duration($avgResSec) : null,
+            'avgSatisfaction'        => $starsCnt > 0 ? round($starsSum / $starsCnt, 2) : null,
+            'ratedCount'             => $starsCnt,
+            'latestRecordedAt'       => $sanitized[0]['recorded_at'] ?? null,
+            'scopeAgency'            => 'อบจ.ลำปาง',
+            'dateWindow'             => [
+                'period'                   => $win['period'],
+                'startDate'                => $win['startDate'],
+                'endDate'                  => $win['endDate'],
+                'label'                    => $win['label'],
+                'allPeriodsPaoTotal'       => $canViewAllTraffy ? $filteredRes['allPeriodsPaoTotal'] : $allPeriodsCompletedTotal,
+                'allPeriodsCompletedTotal' => $allPeriodsCompletedTotal,
+            ],
         ],
         'breakdown' => [
             'byState'  => $byState,
             'byAgency' => $byAgency,
             'byType'   => array_slice($byType, 0, 10, true),
+            'byAmphoe' => $byAmphoe,
         ],
         'items' => $sanitized,
     ];
@@ -756,38 +1210,101 @@ function handle_public_api_routes(string $method, string $path, ?PDO $pdo, array
         ]);
     }
 
-    // OpenAPI / Self-Documentation endpoint
+    $traffySess = function_exists('auth_get_public_traffy_session')
+        ? auth_get_public_traffy_session()
+        : ['authenticated' => false, 'canViewAllTraffy' => false, 'user' => null, 'csrfToken' => null];
+    $canViewAllTraffy = !empty($traffySess['canViewAllTraffy']) || is_array($agencyInfo);
+
+    // OpenAPI / Self-Documentation endpoint (HIGH-SECURITY: Strictly requires Staff/Executive Login Session or valid X-API-Key)
     if ($path === '/api/public/openapi') {
+        header('Cache-Control: private, no-store, max-age=0');
+        header('Pragma: no-cache');
+        header('X-Content-Type-Options: nosniff');
+        header('X-Frame-Options: DENY');
+        header('Referrer-Policy: no-referrer');
+        header('X-Robots-Tag: noindex, nofollow');
+
+        if (!$canViewAllTraffy) {
+            sys_log_record([
+                'module'         => 'security',
+                'action'         => 'Blocked Unauthorized OpenAPI Access',
+                'status'         => 'warning',
+                'trigger_source' => 'public_api',
+                'summary'        => "ปฏิเสธการเข้าถึง /api/public/openapi โดยไม่เข้าสู่ระบบ (IP: {$clientIp})",
+            ]);
+            send_json([
+                'success' => false,
+                'code'    => 'API_LOGIN_REQUIRED',
+                'error'   => 'ส่วนเนื้อหา API และข้อมูลเปิดสงวนสิทธิ์เฉพาะเจ้าหน้าที่และผู้บริหารที่เข้าสู่ระบบแล้วเท่านั้น',
+            ], 401);
+        }
+
         send_json([
             'openapi' => '3.0.3',
             'info' => [
                 'title'       => 'Lampang PAO Integrated Disaster & Traffy Open Data API',
-                'version'     => '2.0.0',
-                'description' => 'บริการข้อมูลบูรณาการ 5 ด้านและ Traffy Fondue จ.ลำปาง (มีการคัดกรองข้อมูลส่วนบุคคล Zero-PII, จำกัดอัตราเรียก Rate Limit, และรองรับ X-API-Key สำหรับหน่วยงาน)',
+                'version'     => '2.1.0',
+                'description' => 'บริการข้อมูลบูรณาการ 5 ด้านและ Traffy Fondue จ.ลำปาง (สงวนสิทธิ์เข้าถึงเอกสารและเครื่องมือ API เฉพาะเจ้าหน้าที่/ผู้บริหารที่เข้าสู่ระบบแล้ว พร้อมคัดกรอง Zero-PII, Rate Limit และ X-API-Key แบบ SHA-256)',
             ],
             'securityControls' => [
+                'loginRequired'   => 'Strictly requires authenticated Staff/Executive/Admin HttpOnly Session or valid SHA-256 X-API-Key',
                 'readOnly'        => 'GET methods only',
                 'piiRedaction'    => 'Automatically masks Phone numbers, Thai National IDs, Emails, LINE IDs, and removes raw_timeline',
                 'rateLimit'       => 'Sliding 60-second window (HTTP 429 protection)',
                 'agencyKeyAuth'   => 'SHA-256 hashed X-API-Key required for /api/public/agency/*',
+                'auditLogging'    => 'All unauthorized attempts and agency pulls are recorded in system_log',
             ],
             'endpoints' => [
-                ['path' => '/api/public/overview',      'auth' => 'Open / Optional X-API-Key', 'desc' => 'สรุปภาพรวม 5 ด้าน, จุดแข็งระบบ, และ Traffy summary'],
-                ['path' => '/api/public/environment',   'auth' => 'Open / Optional X-API-Key', 'desc' => 'ข้อมูลสิ่งแวดล้อมล่าสุด (น้ำ, ฝน, อ่างฯ, PM 2.5)'],
-                ['path' => '/api/public/traffy',                      'auth' => 'Open / Optional X-API-Key', 'desc' => 'สรุปสถิติและเรื่องร้องเรียน Traffy Fondue ลำปาง (คัดกรอง PII แล้ว)'],
-                ['path' => '/api/public/traffy/cases/{id}/timeline',  'auth' => 'Open / Optional X-API-Key', 'desc' => 'ไทม์ไลน์เหตุการณ์จริงรายเคส (Zero-PII public_timeline จากประวัติฐานข้อมูลจริง)'],
-                ['path' => '/api/public/agency/traffy', 'auth' => 'Required: X-API-Key',       'desc' => 'Feed เฉพาะหน่วยงาน รองรับ ?agency=all|pao|other&state=...&format=json|csv'],
-                ['path' => '/api/public/agency/all',    'auth' => 'Required: X-API-Key',       'desc' => 'ข้อมูลบูรณาการครบทั้ง 5 ด้านสำหรับระบบภายนอกของหน่วยงาน'],
+                ['path' => '/api/public/overview',                    'auth' => 'Public Summary / Staff Session', 'desc' => 'สรุปภาพรวม 5 ด้าน, จุดแข็งระบบ, และ Traffy summary'],
+                ['path' => '/api/public/environment',                 'auth' => 'Public Summary / Staff Session', 'desc' => 'ข้อมูลสิ่งแวดล้อมล่าสุด (น้ำ, ฝน, อ่างฯ, PM 2.5)'],
+                ['path' => '/api/public/traffy',                      'auth' => 'Public: Completed-Only | Staff Session: Full', 'desc' => 'สรุปสถิติและเรื่องร้องเรียน Traffy Fondue ลำปาง (คัดกรอง PII แล้ว)'],
+                ['path' => '/api/public/traffy/nearby',               'auth' => 'Public: Completed-Only | Staff Session: Full', 'desc' => 'เช็คผลงานและเคสรอบพิกัด GPS / 13 อำเภอ จากฐานข้อมูลโดยตรง (ไม่เรียก API ภายนอก)'],
+                ['path' => '/api/public/traffy/cases/{id}/timeline',  'auth' => 'Public: Completed-Only | Staff Session: Full', 'desc' => 'ไทม์ไลน์เหตุการณ์จริงรายเคส (Zero-PII public_timeline จากประวัติฐานข้อมูลจริง)'],
+                ['path' => '/api/public/agency/traffy',               'auth' => 'Required: X-API-Key',            'desc' => 'Feed เฉพาะหน่วยงาน รองรับ ?agency=all|pao|other&state=...&format=json|csv'],
+                ['path' => '/api/public/agency/all',                  'auth' => 'Required: X-API-Key',            'desc' => 'ข้อมูลบูรณาการครบทั้ง 5 ด้านสำหรับระบบภายนอกของหน่วยงาน'],
             ],
+        ]);
+    }
+
+    // Database-only GPS & 13-Amphoe Geo-Lookup endpoint (fast MySQL query; zero external Traffy API calls)
+    if ($path === '/api/public/traffy/nearby') {
+        header('Cache-Control: private, no-store');
+        $nearby = public_build_traffy_nearby($pdo, $_GET, $canViewAllTraffy);
+        send_json([
+            'success'       => true,
+            'meta'          => [
+                'generatedAt'        => date('c'),
+                'dataSource'         => $nearby['source'],
+                'piiProtected'       => true,
+                'traffyAccessMode'   => $canViewAllTraffy ? 'staff_full' : 'public_completed_only',
+                'rateLimitRemaining' => $rl['remaining'],
+            ],
+            'traffyAuth'    => [
+                'authenticated'    => !empty($traffySess['authenticated']),
+                'canViewAllTraffy' => $canViewAllTraffy,
+                'user'             => $traffySess['user'] ?? null,
+            ],
+            'query'         => $nearby['query'],
+            'summary'       => $nearby['summary'],
+            'amphoeSummary' => $nearby['amphoeSummary'],
+            'items'         => $nearby['items'],
         ]);
     }
 
     // Per-case Zero-PII Public Timeline endpoint (loaded on-demand, never exposes raw_timeline)
     if (preg_match('#^/api/public/traffy/cases/([^/]+)/timeline$#', $path, $tm)) {
+        header('Cache-Control: private, no-store');
         $ticketId = rawurldecode($tm[1]);
-        $bundle = public_build_case_timeline($pdo, $ticketId);
+        $bundle = public_build_case_timeline($pdo, $ticketId, $canViewAllTraffy);
         if ($bundle === null) {
             send_json(['success' => false, 'error' => 'ไม่พบเรื่องร้องเรียนที่ระบุ'], 404);
+        }
+        if (!empty($bundle['forbidden'])) {
+            send_json([
+                'success' => false,
+                'code'    => 'STAFF_LOGIN_REQUIRED',
+                'error'   => $bundle['error'] ?? 'สงวนสิทธิ์เฉพาะเจ้าหน้าที่และผู้บริหาร อบจ.ลำปาง กรุณาเข้าสู่ระบบ',
+            ], 403);
         }
         send_json([
             'success'           => true,
@@ -795,6 +1312,7 @@ function handle_public_api_routes(string $method, string $path, ?PDO $pdo, array
                 'generatedAt'        => date('c'),
                 'dataSource'         => $pdo !== null ? 'live_mysql' : 'cloud_fallback',
                 'piiProtected'       => true,
+                'traffyAccessMode'   => $canViewAllTraffy ? 'staff_full' : 'public_completed_only',
                 'rateLimitRemaining' => $rl['remaining'],
             ],
             'case'              => $bundle['case'],
@@ -805,8 +1323,23 @@ function handle_public_api_routes(string $method, string $path, ?PDO $pdo, array
     }
 
     $data = public_load_data_sources($pdo);
-    $traffy = public_build_traffy_stats($data['complaints']);
+    $traffy = public_build_traffy_stats($data['complaints'], null, $canViewAllTraffy);
     $execSummary = public_build_executive_summary($data, $traffy['summary']);
+
+    $maxRecAt = function (array $rows): ?string {
+        $best = null;
+        $bestTs = 0;
+        foreach ($rows as $r) {
+            $t = trim((string)($r['recorded_at'] ?? ''));
+            if ($t === '') continue;
+            $ts = strtotime($t);
+            if ($ts !== false && $ts >= $bestTs) {
+                $bestTs = $ts;
+                $best = $t;
+            }
+        }
+        return $best;
+    };
 
     $envMeta = [
         'waterCount'        => count($data['water']),
@@ -826,21 +1359,29 @@ function handle_public_api_routes(string $method, string $path, ?PDO $pdo, array
         'maxPm25'           => $execSummary['pm25']['maxPm25'],
         'maxPm25Station'    => $execSummary['pm25']['maxStation'],
         'maxPm25Status'     => $execSummary['pm25']['maxStatus'],
-        'latestWaterAt'     => $data['water'][0]['recorded_at'] ?? null,
-        'latestRainfallAt'  => $data['rainfall'][0]['recorded_at'] ?? null,
-        'latestDroughtAt'   => $data['drought'][0]['recorded_at'] ?? null,
-        'latestPm25At'      => $data['pm25'][0]['recorded_at'] ?? null,
+        'latestWaterAt'     => $maxRecAt($data['water']),
+        'latestRainfallAt'  => $maxRecAt($data['rainfall']),
+        'latestDroughtAt'   => $maxRecAt($data['drought']),
+        'latestPm25At'      => $maxRecAt($data['pm25']),
     ];
 
     $metaHeader = [
         'generatedAt'        => date('c'),
         'dataSource'         => $data['source'],
         'piiProtected'       => true,
+        'traffyAccessMode'   => $canViewAllTraffy ? 'staff_full' : 'public_completed_only',
         'authenticatedAgency'=> is_array($agencyInfo) ? $agencyInfo['agencyName'] : null,
         'rateLimitRemaining' => $rl['remaining'],
     ];
 
-    header('Cache-Control: public, max-age=30');
+    $traffyAuthMeta = [
+        'authenticated'    => !empty($traffySess['authenticated']),
+        'canViewAllTraffy' => $canViewAllTraffy,
+        'user'             => $traffySess['user'] ?? null,
+    ];
+
+    // Prevent shared/proxy caching of session-scoped Traffy responses
+    header($path === '/api/public/environment' ? 'Cache-Control: public, max-age=30' : 'Cache-Control: private, no-store');
 
     if ($path === '/api/public/overview') {
         send_json([
@@ -855,6 +1396,7 @@ function handle_public_api_routes(string $method, string $path, ?PDO $pdo, array
                 ['title' => 'Open Data API ปลอดภัยระดับหน่วยงาน', 'desc' => 'คัดกรองข้อมูลส่วนบุคคล (Zero-PII), จำกัด Rate Limit และใช้ SHA-256 X-API-Key'],
             ],
             'environment'      => $envMeta,
+            'traffyAuth'       => $traffyAuthMeta,
             'traffySummary'    => $traffy['summary'],
             'traffyBreakdown'  => $traffy['breakdown'],
         ]);
@@ -875,13 +1417,25 @@ function handle_public_api_routes(string $method, string $path, ?PDO $pdo, array
     }
 
     if ($path === '/api/public/traffy') {
-        $limit = min(max((int)($_GET['limit'] ?? 60), 1), 100);
+        $page = max((int)($_GET['page'] ?? 1), 1);
+        $limit = min(max((int)($_GET['limit'] ?? ($_GET['page_size'] ?? 20)), 1), 100);
+        $totalItems = count($traffy['items']);
+        $offset = ($page - 1) * $limit;
+        $pagedItems = array_slice($traffy['items'], $offset, $limit);
         send_json([
-            'success'   => true,
-            'meta'      => $metaHeader,
-            'summary'   => $traffy['summary'],
-            'breakdown' => $traffy['breakdown'],
-            'items'     => array_slice($traffy['items'], 0, $limit),
+            'success'    => true,
+            'meta'       => $metaHeader,
+            'traffyAuth' => $traffyAuthMeta,
+            'summary'    => $traffy['summary'],
+            'breakdown'  => $traffy['breakdown'],
+            'pagination' => [
+                'page'       => $page,
+                'pageSize'   => $limit,
+                'totalItems' => $totalItems,
+                'totalPages' => max(1, (int)ceil($totalItems / $limit)),
+                'hasMore'    => ($offset + $limit) < $totalItems,
+            ],
+            'items'      => $pagedItems,
         ]);
     }
 

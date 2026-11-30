@@ -210,6 +210,98 @@ const socket = typeof io !== 'undefined' ? io() : null;
       }
     }
 
+    const ADMIN_LAMPANG_13 = [
+      { name: 'เมืองลำปาง', lat: 18.2888, lng: 99.4920 },
+      { name: 'เกาะคา', lat: 18.1880, lng: 99.3880 },
+      { name: 'แม่เมาะ', lat: 18.3050, lng: 99.7180 },
+      { name: 'ห้างฉัตร', lat: 18.3220, lng: 99.3420 },
+      { name: 'แจ้ห่ม', lat: 18.7120, lng: 99.5560 },
+      { name: 'งาว', lat: 18.7580, lng: 99.9750 },
+      { name: 'วังเหนือ', lat: 19.1460, lng: 99.6180 },
+      { name: 'เถิน', lat: 17.6120, lng: 99.2180 },
+      { name: 'สบปราบ', lat: 17.8780, lng: 99.3450 },
+      { name: 'แม่พริก', lat: 17.4480, lng: 99.1320 },
+      { name: 'แม่ทะ', lat: 18.1320, lng: 99.6150 },
+      { name: 'เมืองปาน', lat: 18.7950, lng: 99.3750 },
+      { name: 'เสริมงาม', lat: 18.0680, lng: 99.2350 }
+    ];
+    window._adminGeoPos = null;
+
+    function adminHaversineKm(lat1, lng1, lat2, lng2) {
+      const r = d => (Number(d) * Math.PI) / 180;
+      const a = Math.sin(r(lat2 - lat1) / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(r(lng2 - lng1) / 2) ** 2;
+      return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    window.detectAdminFieldAmphoe = function () {
+      const noteEl = document.getElementById('adminGeoFieldNote');
+      if (!('geolocation' in navigator)) {
+        if (noteEl) { noteEl.classList.remove('hidden'); noteEl.textContent = 'อุปกรณ์นี้ไม่รองรับ GPS กรุณาเลือกอำเภอจากเมนู 13 อำเภอ'; }
+        return;
+      }
+      if (noteEl) { noteEl.classList.remove('hidden'); noteEl.textContent = 'กำลังอ่านพิกัด GPS ภาคสนาม...'; }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude, accuracy } = pos.coords;
+          window._adminGeoPos = { lat: latitude, lng: longitude, accuracy: Math.round(accuracy || 0) };
+          const inLampang = (latitude >= 17.10 && latitude <= 19.50 && longitude >= 98.80 && longitude <= 100.25);
+          if (inLampang) {
+            let best = ADMIN_LAMPANG_13[0].name, minKm = Infinity;
+            ADMIN_LAMPANG_13.forEach(d => {
+              const km = adminHaversineKm(latitude, longitude, d.lat, d.lng);
+              if (km < minKm) { minKm = km; best = d.name; }
+            });
+            const sel = document.getElementById('filterAmphoe');
+            if (sel) sel.value = best;
+            if (noteEl) noteEl.textContent = `📍 พิกัดปัจจุบัน: อ.${best} (±${Math.round(accuracy || 0)} ม.) — กำลังเทียบคลังผลงานในฐานข้อมูล...`;
+            applyComplaintsFilters();
+            fetchAdminDbNearbySummary(latitude, longitude, best, Math.round(accuracy || 0));
+          } else {
+            if (noteEl) noteEl.textContent = '📍 พิกัดปัจจุบันอยู่นอกเขต จ.ลำปาง — สามารถเลือกอำเภอที่ต้องการตรวจสอบจากรายการทั้ง 13 อำเภอได้';
+            applyComplaintsFilters();
+          }
+        },
+        () => {
+          if (noteEl) noteEl.textContent = 'ไม่สามารถอ่านพิกัด GPS ได้ (ต้องอนุญาต Location หรือใช้งานผ่าน HTTPS) — กรุณาเลือกอำเภอจากเมนู 13 อำเภอ';
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    };
+
+    async function fetchAdminDbNearbySummary(lat, lng, amphoe, accM) {
+      const noteEl = document.getElementById('adminGeoFieldNote');
+      if (!noteEl) return;
+      try {
+        const qs = new URLSearchParams({ lat: String(lat), lng: String(lng), amphoe: String(amphoe || ''), radius_km: '5', status: 'all', limit: '5' });
+        const r = await fetch(`/api/public/traffy/nearby?${qs.toString()}`, { credentials: 'same-origin' });
+        const d = await r.json();
+        if (d && d.success && d.summary) {
+          const done5 = Number(d.summary.completedCount || 0).toLocaleString();
+          const act5 = Number(d.summary.inProgressCount || 0).toLocaleString();
+          const ampDone = d.amphoeSummary ? Number(d.amphoeSummary.completedCount || 0).toLocaleString() : done5;
+          const topCats = (d.summary.topCategoriesDone || []).slice(0, 3).map(c => `${c.label} ${c.count}`).join(' · ');
+          noteEl.classList.remove('hidden');
+          noteEl.innerHTML = `📍 <b>พิกัดปัจจุบัน: อ.${amphoe}</b> (±${accM} ม.) · <b>ฐานข้อมูลรัศมี 5 กม.:</b> ทำเสร็จแล้ว <b class="text-emerald-700">${done5} เรื่อง</b> · กำลังดำเนินการ <b class="text-amber-700">${act5} เรื่อง</b> (ทั้งอำเภอเสร็จแล้ว ${ampDone} เรื่อง)${topCats ? ` · ผลงานเด่น: ${topCats}` : ''}`;
+        }
+      } catch (e) { }
+    }
+
+    window.openAdminMultiStopRoute = function () {
+      const list = window._lastFilteredComplaints || window.complaintsList || [];
+      const withCoords = list.filter(c => c.latitude != null && c.longitude != null);
+      if (!withCoords.length) {
+        if (window.wsToast) window.wsToast('ไม่พบพิกัดเคสสำหรับจัดเส้นทางในพื้นที่ที่เลือก');
+        return;
+      }
+      const pts = withCoords.slice(0, 8).map(c => `${c.latitude},${c.longitude}`);
+      const dest = pts[pts.length - 1];
+      const waypoints = pts.length > 1 ? pts.slice(0, -1).join('|') : '';
+      let url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=driving`;
+      if (window._adminGeoPos) url += `&origin=${encodeURIComponent(window._adminGeoPos.lat + ',' + window._adminGeoPos.lng)}`;
+      if (waypoints) url += `&waypoints=${encodeURIComponent(waypoints)}`;
+      window.open(url, '_blank', 'noopener');
+    };
+
     window.applyComplaintsFilters = function () {
       if (!window.complaintsList) return;
       let data = [...window.complaintsList];
@@ -218,6 +310,15 @@ const socket = typeof io !== 'undefined' ? io() : null;
       const endDateStr = document.getElementById('filterEndDate')?.value;
       const statusGroup = document.getElementById('filterStatusGroup')?.value;
       const agencyFilter = document.getElementById('filterAgency')?.value;
+      const amphoeFilter = document.getElementById('filterAmphoe')?.value || 'all';
+
+      // 0. Amphoe (13 districts) filter
+      if (amphoeFilter && amphoeFilter !== 'all') {
+        data = data.filter(c => {
+          const hay = `${c.amphoe || ''} ${c.location || ''} ${c.description || ''}`;
+          return hay.includes(amphoeFilter);
+        });
+      }
 
       // 1. Date filter
       if (startDateStr || endDateStr) {
@@ -268,13 +369,22 @@ const socket = typeof io !== 'undefined' ? io() : null;
         });
       }
 
-      // เรียงจากวันที่มากไปน้อย
-      data.sort((a, b) => {
-        const dA = parseThaiTicketDate(a.ticket_datetime) || new Date(0);
-        const dB = parseThaiTicketDate(b.ticket_datetime) || new Date(0);
-        return dB - dA;
-      });
+      // เรียงจากระยะใกล้ที่สุดหากเปิด GPS ภาคสนาม มิฉะนั้นเรียงจากวันที่มากไปน้อย
+      if (window._adminGeoPos) {
+        data.sort((a, b) => {
+          const da = (a.latitude != null && a.longitude != null) ? adminHaversineKm(window._adminGeoPos.lat, window._adminGeoPos.lng, a.latitude, a.longitude) : Infinity;
+          const db = (b.latitude != null && b.longitude != null) ? adminHaversineKm(window._adminGeoPos.lat, window._adminGeoPos.lng, b.latitude, b.longitude) : Infinity;
+          return da - db;
+        });
+      } else {
+        data.sort((a, b) => {
+          const dA = parseThaiTicketDate(a.ticket_datetime) || new Date(0);
+          const dB = parseThaiTicketDate(b.ticket_datetime) || new Date(0);
+          return dB - dA;
+        });
+      }
 
+      window._lastFilteredComplaints = data;
       updateComplaintsStats(data);
       renderComplaints(data);
     };
@@ -360,11 +470,28 @@ const socket = typeof io !== 'undefined' ? io() : null;
                 </div>
               </div>
               
-              <div class="px-5 pb-5 shrink-0">
+              <div class="px-5 pb-5 shrink-0 space-y-2">
+                ${(window._adminGeoPos && complaint.latitude != null && complaint.longitude != null) ? `
+                  <div class="text-[11px] font-bold text-sky-700 dark:text-sky-300">📍 ห่างจากจุดที่ยืนอยู่ ${adminHaversineKm(window._adminGeoPos.lat, window._adminGeoPos.lng, complaint.latitude, complaint.longitude).toFixed(1)} กม.</div>
+                ` : ''}
+                ${complaint.latest_event_title ? `
+                  <div class="text-[11px] text-slate-600 dark:text-slate-300 truncate">ความคืบหน้าล่าสุด: <b>${complaint.latest_event_title}</b>${complaint.latest_event_thai_dt ? ' · ' + complaint.latest_event_thai_dt : ''}</div>
+                ` : ''}
                 <button onclick="showTimelineModal('${complaint.ticket_id}')" class="w-full bg-violet-50 hover:bg-violet-100 text-violet-700 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 border border-violet-100 hover:border-violet-200">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                   ดูประวัติการดำเนินการ
                 </button>
+                <div class="grid grid-cols-2 gap-2">
+                  ${(complaint.latitude != null && complaint.longitude != null) ? `
+                    <a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(complaint.latitude + ',' + complaint.longitude)}" target="_blank" rel="noopener"
+                      class="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold text-center transition">
+                      🗺️ นำทางจุดเกิดเหตุ
+                    </a>` : '<span></span>'}
+                  <a href="https://fondue.traffy.in.th/detail?ticket_id=${encodeURIComponent(complaint.ticket_id)}" target="_blank" rel="noopener"
+                    class="py-2 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold text-center transition">
+                    🔗 เปิดใน Traffy
+                  </a>
+                </div>
               </div>
             </div>
           `;
@@ -3654,8 +3781,10 @@ const socket = typeof io !== 'undefined' ? io() : null;
           const compStateCounts = compState.map(d => d.count);
           const stateColors = {
             'รอรับเรื่อง': '#ef4444',
+            'รับเรื่อง': '#eab308',
             'กำลังดำเนินการ': '#f59e0b',
             'ส่งต่อ': '#3b82f6',
+            'ส่งต่อประสานงาน': '#3b82f6',
             'เสร็จสิ้น': '#10b981',
             'ถูกติดตาม': '#8b5cf6'
           };
@@ -3827,43 +3956,33 @@ const socket = typeof io !== 'undefined' ? io() : null;
             }
           }));
 
-          // Perspective 4: PAO Performance compared to other agencies
+          // Perspective 4: Lampang PAO Verified Timeline Performance (เฉพาะเรื่องที่รับเรื่องโดย อบจ.ลำปาง)
           let paoResolved = 0, paoPending = 0;
-          let otherResolved = 0, otherPending = 0;
 
           compAgency.forEach(a => {
             const count = parseInt(a.count) || 0;
-            const status = a.agency_status;
-
-            if (status.includes('เสร็จ')) {
-              if (status.includes('อบจ.')) paoResolved += count;
-              else otherResolved += count;
-            } else {
-              if (status.includes('อบจ.')) paoPending += count;
-              else otherPending += count;
-            }
+            const status = String(a.agency_status || '');
+            if (status.includes('เสร็จ')) paoResolved += count;
+            else if (status.includes('อบจ.')) paoPending += count;
           });
-
-          if (paoResolved === 0 && paoPending === 0) { paoResolved = 0; paoPending = 0; }
-          if (otherResolved === 0 && otherPending === 0) { otherResolved = 0; otherPending = 0; }
 
           const ctxComp4 = document.getElementById('chartComplaintsAgency').getContext('2d');
           dashboardCharts.push(new Chart(ctxComp4, {
             type: 'bar',
             data: {
-              labels: ['อบจ.ลำปาง (PAO)', 'หน่วยงานอื่น ๆ ในจังหวัด'],
+              labels: ['อบจ.ลำปาง (รับเรื่องจาก Timeline)'],
               datasets: [
                 {
-                  label: 'แก้ไขเสร็จสิ้นแล้ว',
-                  data: [paoResolved, otherResolved],
+                  label: 'ดำเนินการเสร็จสิ้นแล้ว',
+                  data: [paoResolved],
                   backgroundColor: '#10b981',
-                  borderRadius: 4
+                  borderRadius: 6
                 },
                 {
-                  label: 'กำลังอยู่ระหว่างดำเนินการ',
-                  data: [paoPending, otherPending],
-                  backgroundColor: '#f59e0b',
-                  borderRadius: 4
+                  label: 'รับเรื่อง / อยู่ระหว่างดำเนินการ',
+                  data: [paoPending],
+                  backgroundColor: '#eab308',
+                  borderRadius: 6
                 }
               ]
             },
@@ -4643,10 +4762,20 @@ const socket = typeof io !== 'undefined' ? io() : null;
       const items = Object.keys(modNames).map(k => {
         const info = freshness[k];
         if (!info) return `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">${modNames[k]}: รอตรวจสอบ</span>`;
-        if (info.isStale) {
-          return `<span class="px-2 py-0.5 rounded bg-amber-950/80 border border-amber-500/40 text-amber-300" title="อัปเดตล่าสุด ${waterEscape(info.latestObsAt || '')}">⚠️ ${modNames[k]}: ค้าง ${info.maxLagHours} ชม. (>${info.thresholdHours}ชม.)</span>`;
+        const total = info.totalStations || 0;
+        const staleCnt = info.staleCount || 0;
+        const sev = info.severity || (info.isStale ? (staleCnt > 0 && total > 0 && (staleCnt / total) < 0.25 ? 'partial' : 'stale') : 'fresh');
+        const newestLag = info.newestLagHours ?? info.maxLagHours ?? 0;
+        const staleNames = (Array.isArray(info.staleStations) ? info.staleStations : [])
+          .slice(0, 5).map(s => `${s.station} (${s.ageHours} ชม.)`).join(', ');
+
+        if (sev === 'stale') {
+          return `<span class="px-2 py-0.5 rounded bg-rose-950/80 border border-rose-500/50 text-rose-300" title="ต้นทางค้าง ${staleCnt}/${total} จุด · ${waterEscape(staleNames || info.latestObsAt || '')}">🚨 ${modNames[k]}: ค้างทั้งระบบ ${info.maxLagHours} ชม. (${staleCnt}/${total} จุด)</span>`;
         }
-        return `<span class="px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-500/30 text-emerald-300">✅ ${modNames[k]}: ปกติ (${info.maxLagHours} ชม.)</span>`;
+        if (sev === 'partial' && staleCnt > 0) {
+          return `<span class="px-2 py-0.5 rounded bg-emerald-950/60 border border-amber-500/40 text-emerald-300" title="ต้นทางภาพรวมปกติ (ล่าสุด ${waterEscape(info.newestUpstream || info.latestObsAt || '')}) · สถานีต้นทางส่งช้า: ${waterEscape(staleNames)}">✅ ${modNames[k]}: ปกติ (${newestLag} ชม.) · <span class="text-amber-300">ช้ารายจุด ${staleCnt}/${total}</span></span>`;
+        }
+        return `<span class="px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-500/30 text-emerald-300" title="อัปเดตล่าสุด ${waterEscape(info.newestUpstream || info.latestObsAt || '')}">✅ ${modNames[k]}: ปกติ (${newestLag} ชม.)</span>`;
       });
 
       const retryKeys = retryQueue ? Object.keys(retryQueue) : [];

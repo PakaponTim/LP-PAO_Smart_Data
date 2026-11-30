@@ -816,10 +816,11 @@ function php_check_and_notify(bool $forceSend = false, ?string $triggerSource = 
     $recListStr = implode(', ', $sentRecipients);
     $statusStr = $emailSentOk ? 'sent' : 'failed';
 
+    $nowThai = date('Y-m-d H:i:s');
     $insStmt = $pdo->prepare(
         "INSERT INTO tbl_alert_notifications
-         (alert_type, alert_level, alert_title, alert_message, trigger_value, threshold_value, station_name, recipients_sent, email_status, email_error)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+         (alert_type, alert_level, alert_title, alert_message, trigger_value, threshold_value, station_name, recipients_sent, email_status, email_error, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     );
 
     foreach ($validAlerts as $a) {
@@ -834,7 +835,8 @@ function php_check_and_notify(bool $forceSend = false, ?string $triggerSource = 
                 $a['stationName'] ?? null,
                 $recListStr,
                 $statusStr,
-                $emailSentOk ? null : ($lastError ?: 'ส่งไม่สำเร็จ')
+                $emailSentOk ? null : ($lastError ?: 'ส่งไม่สำเร็จ'),
+                $nowThai
             ]);
         } catch (Throwable $e) {
             // Keep logging remaining alerts

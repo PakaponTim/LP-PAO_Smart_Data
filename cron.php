@@ -15,23 +15,28 @@ require_once $phpServerDir . '/backup_manager.php';
 @ignore_user_abort(true);
 @set_time_limit(180);
 
-security_apply_http_headers(true);
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
+$isCli = (PHP_SAPI === 'cli');
+if (!$isCli) {
+    security_apply_http_headers(true);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+}
 
-$forceRun = !empty($_GET['force']);
+$forceRun = !empty($_GET['force']) || ($isCli && in_array('--force', $argv ?? [], true));
 $cronSecret = env_val('CRON_SECRET', '');
-if ($cronSecret !== '') {
-    if (!security_verify_cron_or_admin(false)) {
+if (!$isCli) {
+    if ($cronSecret !== '') {
+        if (!security_verify_cron_or_admin(false)) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'error' => 'Forbidden: invalid CRON_SECRET or HMAC signature'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+    } elseif ($forceRun && !security_verify_cron_or_admin(true)) {
+        // Even if CRON_SECRET is unset, external callers cannot bypass 90s cooldown via ?force=1 without admin session
         http_response_code(403);
-        echo json_encode(['success' => false, 'error' => 'Forbidden: invalid CRON_SECRET or HMAC signature'], JSON_UNESCAPED_UNICODE);
+        echo json_encode(['success' => false, 'error' => 'Forbidden: external force-cron requires admin session or CRON_SECRET'], JSON_UNESCAPED_UNICODE);
         exit;
     }
-} elseif ($forceRun && !security_verify_cron_or_admin(true)) {
-    // Even if CRON_SECRET is unset, external callers cannot bypass 90s cooldown via ?force=1 without admin session
-    http_response_code(403);
-    echo json_encode(['success' => false, 'error' => 'Forbidden: external force-cron requires admin session or CRON_SECRET'], JSON_UNESCAPED_UNICODE);
-    exit;
 }
 $stateFile = LP_PAO_RUNTIME_DIR . DIRECTORY_SEPARATOR . 'runtime_state.json';
 $now = time();

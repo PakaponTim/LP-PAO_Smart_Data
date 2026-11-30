@@ -1,484 +1,484 @@
 {
     "completedTasks": [
         {
-            "id": "T-1794797623994-597",
+            "id": "T-1796049392196-797",
             "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
             "taskType": "เก็บข้อมูลลง Database (Direct API)",
-            "status": "success",
-            "timestamp": "2026-11-16 09:53:43",
-            "count": 60,
-            "details": "DB: committed (60 เรื่องร้องเรียน); Direct API; batch: complaints:php7000-20261116095343-51962f7d"
+            "status": "failed",
+            "timestamp": "2026-11-30 21:36:32",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
         },
         {
-            "id": "T-1794797623958-887",
+            "id": "T-1796049141327-670",
+            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 21:32:21",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
+        },
+        {
+            "id": "T-1796049002167-974",
+            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 21:30:02",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (401): https:\/\/api.traffy.in.th\/postgrest\/view_private_post_info?limit=120&offset=0&org_id=eq.19022&order=last_activity.desc.nullslast,timestamp.desc"
+        },
+        {
+            "id": "T-1796049002145-712",
             "projectName": "ดึงข้อมูล PM 2.5",
             "taskType": "เก็บข้อมูลลง Database (Direct API)",
             "status": "success",
-            "timestamp": "2026-11-16 09:53:43",
-            "count": 32,
-            "details": "DB: committed (32 สถานี PM 2.5); Direct API; batch: pm25:php7000-20261116095343-dad8afcf"
+            "timestamp": "2026-11-30 21:30:02",
+            "count": 33,
+            "details": "DB: committed (33 สถานี PM 2.5); Direct API; batch: pm25:php7000-20261130213002-68c6e3db"
         },
         {
-            "id": "T-1794797623943-311",
+            "id": "T-1796049002111-237",
             "projectName": "ดึงข้อมูลภัยแล้ง",
             "taskType": "เก็บข้อมูลลง Database (Direct API)",
             "status": "success",
-            "timestamp": "2026-11-16 09:53:43",
+            "timestamp": "2026-11-30 21:30:02",
             "count": 36,
-            "details": "DB: committed (36 อ่างเก็บน้ำ); Direct API; batch: drought:php7000-20261116095343-58a3bc59"
+            "details": "DB: committed (36 อ่างเก็บน้ำ); Direct API; batch: drought:php7000-20261130213002-39b98a1c"
         },
         {
-            "id": "T-1794797623929-696",
+            "id": "T-1796049002078-288",
             "projectName": "ดึงข้อมูลระดับน้ำ",
             "taskType": "เก็บข้อมูลลง Database (Direct API)",
             "status": "success",
-            "timestamp": "2026-11-16 09:53:43",
+            "timestamp": "2026-11-30 21:30:02",
             "count": 25,
-            "details": "DB: committed (25 สถานีน้ำ + 194 สถานีฝน); Direct API; batch: water:php7000-20261116095343-86d52910"
+            "details": "DB: committed (25 สถานีน้ำ + 199 สถานีฝน24ชม. + 151 สถานีฝน3วัน); Direct API; batch: water:php7000-20261130213002-3404d51d"
         },
         {
-            "id": "T-1794795889968-672",
+            "id": "T-1796047975908-140",
             "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
             "taskType": "เก็บข้อมูลลง Database (Direct API)",
-            "status": "success",
-            "timestamp": "2026-11-16 09:24:49",
-            "count": 60,
-            "details": "DB: committed (60 เรื่องร้องเรียน); Direct API; batch: complaints:php7000-20261116092449-ed0fbde6"
+            "status": "failed",
+            "timestamp": "2026-11-30 21:12:55",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
         },
         {
-            "id": "T-1794795886985-772",
+            "id": "T-1796047599712-812",
+            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 21:06:39",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
+        },
+        {
+            "id": "T-1796047348859-431",
+            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 21:02:28",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
+        },
+        {
+            "id": "T-1796047207733-157",
+            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 21:00:07",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (401): https:\/\/api.traffy.in.th\/postgrest\/view_private_post_info?limit=120&offset=0&org_id=eq.19022&order=last_activity.desc.nullslast,timestamp.desc"
+        },
+        {
+            "id": "T-1796047207707-494",
             "projectName": "ดึงข้อมูล PM 2.5",
             "taskType": "เก็บข้อมูลลง Database (Direct API)",
             "status": "success",
-            "timestamp": "2026-11-16 09:24:46",
-            "count": 32,
-            "details": "DB: committed (32 สถานี PM 2.5); Direct API; batch: pm25:php7000-20261116092446-bdfdff60"
+            "timestamp": "2026-11-30 21:00:07",
+            "count": 33,
+            "details": "DB: committed (33 สถานี PM 2.5); Direct API; batch: pm25:php7000-20261130210007-509afc4c"
         },
         {
-            "id": "T-1794795886044-279",
+            "id": "T-1796047207674-650",
             "projectName": "ดึงข้อมูลภัยแล้ง",
             "taskType": "เก็บข้อมูลลง Database (Direct API)",
             "status": "success",
-            "timestamp": "2026-11-16 09:24:46",
+            "timestamp": "2026-11-30 21:00:07",
             "count": 36,
-            "details": "DB: committed (36 อ่างเก็บน้ำ); Direct API; batch: drought:php7000-20261116092446-9095109e"
+            "details": "DB: committed (36 อ่างเก็บน้ำ); Direct API; batch: drought:php7000-20261130210007-5dddde68"
         },
         {
-            "id": "T-1794795885123-662",
+            "id": "T-1796047207640-240",
             "projectName": "ดึงข้อมูลระดับน้ำ",
             "taskType": "เก็บข้อมูลลง Database (Direct API)",
             "status": "success",
-            "timestamp": "2026-11-16 09:24:45",
+            "timestamp": "2026-11-30 21:00:07",
             "count": 25,
-            "details": "DB: committed (25 สถานีน้ำ + 194 สถานีฝน); Direct API; batch: water:php7000-20261116092445-f2962014"
+            "details": "DB: committed (25 สถานีน้ำ + 199 สถานีฝน24ชม. + 151 สถานีฝน3วัน); Direct API; batch: water:php7000-20261130210007-c6a5151a"
         },
         {
-            "id": "T-1794552908653-501",
+            "id": "T-1796046170380-476",
+            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 20:42:50",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
+        },
+        {
+            "id": "T-1796045794195-764",
+            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 20:36:34",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
+        },
+        {
+            "id": "T-1796045543304-996",
+            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 20:32:23",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
+        },
+        {
+            "id": "T-1796045403138-874",
+            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 20:30:03",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (401): https:\/\/api.traffy.in.th\/postgrest\/view_private_post_info?limit=120&offset=0&org_id=eq.19022&order=last_activity.desc.nullslast,timestamp.desc"
+        },
+        {
+            "id": "T-1796045403117-401",
+            "projectName": "ดึงข้อมูล PM 2.5",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "success",
+            "timestamp": "2026-11-30 20:30:03",
+            "count": 33,
+            "details": "DB: committed (33 สถานี PM 2.5); Direct API; batch: pm25:php7000-20261130203003-88a52666"
+        },
+        {
+            "id": "T-1796045403085-161",
+            "projectName": "ดึงข้อมูลภัยแล้ง",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "success",
+            "timestamp": "2026-11-30 20:30:03",
+            "count": 36,
+            "details": "DB: committed (36 อ่างเก็บน้ำ); Direct API; batch: drought:php7000-20261130203003-b18b3d6b"
+        },
+        {
+            "id": "T-1796045403052-237",
+            "projectName": "ดึงข้อมูลระดับน้ำ",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "success",
+            "timestamp": "2026-11-30 20:30:03",
+            "count": 25,
+            "details": "DB: committed (25 สถานีน้ำ + 199 สถานีฝน24ชม. + 151 สถานีฝน3วัน); Direct API; batch: water:php7000-20261130203003-f6c462f6"
+        },
+        {
+            "id": "T-1796044372640-390",
+            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 20:12:52",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
+        },
+        {
+            "id": "T-1796043996255-237",
+            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 20:06:36",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
+        },
+        {
+            "id": "T-1796043745173-660",
+            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 20:02:25",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
+        },
+        {
+            "id": "T-1796043605116-595",
+            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 20:00:05",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (401): https:\/\/api.traffy.in.th\/postgrest\/view_private_post_info?limit=120&offset=0&org_id=eq.19022&order=last_activity.desc.nullslast,timestamp.desc"
+        },
+        {
+            "id": "T-1796043605088-112",
+            "projectName": "ดึงข้อมูล PM 2.5",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "success",
+            "timestamp": "2026-11-30 20:00:05",
+            "count": 33,
+            "details": "DB: committed (33 สถานี PM 2.5); Direct API; batch: pm25:php7000-20261130200005-b9ec7e33"
+        },
+        {
+            "id": "T-1796043605049-600",
+            "projectName": "ดึงข้อมูลภัยแล้ง",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "success",
+            "timestamp": "2026-11-30 20:00:05",
+            "count": 36,
+            "details": "DB: committed (36 อ่างเก็บน้ำ); Direct API; batch: drought:php7000-20261130200005-4c9f93e1"
+        },
+        {
+            "id": "T-1796043605006-746",
+            "projectName": "ดึงข้อมูลระดับน้ำ",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "success",
+            "timestamp": "2026-11-30 20:00:05",
+            "count": 25,
+            "details": "DB: committed (25 สถานีน้ำ + 199 สถานีฝน24ชม. + 151 สถานีฝน3วัน); Direct API; batch: water:php7000-20261130200004-7f1a34a6"
+        },
+        {
+            "id": "T-1796042570732-961",
+            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 19:42:50",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
+        },
+        {
+            "id": "T-1796042194458-321",
+            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 19:36:34",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
+        },
+        {
+            "id": "T-1796041943546-206",
+            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 19:32:23",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
+        },
+        {
+            "id": "T-1796041805146-806",
+            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 19:30:05",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (401): https:\/\/api.traffy.in.th\/postgrest\/view_private_post_info?limit=120&offset=0&org_id=eq.19022&order=last_activity.desc.nullslast,timestamp.desc"
+        },
+        {
+            "id": "T-1796041805123-736",
+            "projectName": "ดึงข้อมูล PM 2.5",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "success",
+            "timestamp": "2026-11-30 19:30:05",
+            "count": 33,
+            "details": "DB: committed (33 สถานี PM 2.5); Direct API; batch: pm25:php7000-20261130193005-bda8bf4d"
+        },
+        {
+            "id": "T-1796041805090-632",
+            "projectName": "ดึงข้อมูลภัยแล้ง",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "success",
+            "timestamp": "2026-11-30 19:30:05",
+            "count": 36,
+            "details": "DB: committed (36 อ่างเก็บน้ำ); Direct API; batch: drought:php7000-20261130193005-acfaf840"
+        },
+        {
+            "id": "T-1796041805056-207",
+            "projectName": "ดึงข้อมูลระดับน้ำ",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "success",
+            "timestamp": "2026-11-30 19:30:05",
+            "count": 25,
+            "details": "DB: committed (25 สถานีน้ำ + 199 สถานีฝน24ชม. + 151 สถานีฝน3วัน); Direct API; batch: water:php7000-20261130193005-65d7871f"
+        },
+        {
+            "id": "T-1796040801429-543",
             "projectName": "ซิงค์ข้อมูลจาก GitHub Actions (ขณะปิดเครื่อง)",
             "taskType": "เก็บข้อมูลลง Database (Direct API)",
             "status": "success",
-            "timestamp": "2026-11-13 13:55:08",
+            "timestamp": "2026-11-30 19:13:21",
             "count": 1,
-            "details": "นำเข้าข้อมูลย้อนหลัง 1 รอบเวลา เข้าสู่ฐานข้อมูล water_system2 สำเร็จ"
+            "details": "นำเข้าข้อมูลย้อนหลัง 1 รอบเวลา เข้าสู่ฐานข้อมูล lp_pao_smart_data สำเร็จ"
         },
         {
-            "id": "T-1794544184853-403",
+            "id": "T-1796040776364-154",
             "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
             "taskType": "เก็บข้อมูลลง Database (Direct API)",
-            "status": "success",
-            "timestamp": "2026-11-13 11:29:44",
-            "count": 60,
-            "details": "DB: committed (60 เรื่องร้องเรียน); Direct API; batch: complaints:php7000-20261113112944-a00a3807"
+            "status": "failed",
+            "timestamp": "2026-11-30 19:12:56",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
         },
         {
-            "id": "T-1794544179620-438",
+            "id": "T-1796040398847-107",
+            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 19:06:38",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
+        },
+        {
+            "id": "T-1796040147598-266",
+            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 19:02:27",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
+        },
+        {
+            "id": "T-1796040021635-539",
+            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 19:00:21",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (401): https:\/\/api.traffy.in.th\/postgrest\/view_private_post_info?limit=120&offset=0&org_id=eq.19022&order=last_activity.desc.nullslast,timestamp.desc"
+        },
+        {
+            "id": "T-1796040021608-826",
             "projectName": "ดึงข้อมูล PM 2.5",
             "taskType": "เก็บข้อมูลลง Database (Direct API)",
             "status": "success",
-            "timestamp": "2026-11-13 11:29:39",
+            "timestamp": "2026-11-30 19:00:21",
             "count": 33,
-            "details": "DB: committed (33 สถานี PM 2.5); Direct API; batch: pm25:php7000-20261113112939-0653a4fb"
+            "details": "DB: committed (33 สถานี PM 2.5); Direct API; batch: pm25:php7000-20261130190021-71fb56ef"
         },
         {
-            "id": "T-1794544176735-207",
+            "id": "T-1796040021574-156",
             "projectName": "ดึงข้อมูลภัยแล้ง",
             "taskType": "เก็บข้อมูลลง Database (Direct API)",
             "status": "success",
-            "timestamp": "2026-11-13 11:29:36",
+            "timestamp": "2026-11-30 19:00:21",
             "count": 36,
-            "details": "DB: committed (36 อ่างเก็บน้ำ); Direct API; batch: drought:php7000-20261113112936-57cc5d54"
+            "details": "DB: committed (36 อ่างเก็บน้ำ); Direct API; batch: drought:php7000-20261130190021-2a38045a"
         },
         {
-            "id": "T-1794544176242-100",
+            "id": "T-1796040021538-996",
             "projectName": "ดึงข้อมูลระดับน้ำ",
             "taskType": "เก็บข้อมูลลง Database (Direct API)",
             "status": "success",
-            "timestamp": "2026-11-13 11:29:36",
+            "timestamp": "2026-11-30 19:00:21",
             "count": 25,
-            "details": "DB: committed (25 สถานีน้ำ + 197 สถานีฝน); Direct API; batch: water:php7000-20261113112936-ee8d77a3"
+            "details": "DB: committed (25 สถานีน้ำ + 199 สถานีฝน24ชม. + 151 สถานีฝน3วัน); Direct API; batch: water:php7000-20261130190021-d401241a"
         },
         {
-            "id": "T-1794043495895-244",
+            "id": "T-1796038981436-793",
             "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-07 16:24:55",
-            "count": 20,
-            "details": "DB: saved; Excel: queued; batch: complaints:a680d6f4-8835-4240-bbeb-9468535905ca"
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 18:43:01",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
         },
         {
-            "id": "T-1794043217074-250",
+            "id": "T-1796038605099-753",
             "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-07 16:20:17",
-            "count": 19,
-            "details": "DB: saved; Excel: queued; batch: complaints:9992b104-217a-4f3b-bdb0-2dce81f0e675"
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 18:36:45",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
         },
         {
-            "id": "T-1793963594515-42",
+            "id": "T-1796038352206-513",
             "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 18:13:14",
-            "count": 19,
-            "details": "DB: saved; Excel: queued; batch: complaints:422f4095-e5f7-4372-8f06-7c94e9c8e57e"
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 18:32:32",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
         },
         {
-            "id": "T-1793955720593-322",
+            "id": "T-1796038206981-199",
             "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 16:02:00",
-            "count": 19,
-            "details": "DB: saved; Excel: queued; batch: complaints:0c0fc332-4f7e-41f7-8c1e-3372b36e7bd5"
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 18:30:06",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (401): https:\/\/api.traffy.in.th\/postgrest\/view_private_post_info?limit=120&offset=0&org_id=eq.19022&order=last_activity.desc.nullslast,timestamp.desc"
         },
         {
-            "id": "T-1793955714295-705",
+            "id": "T-1796038206956-143",
             "projectName": "ดึงข้อมูล PM 2.5",
-            "taskType": "เก็บข้อมูลลง Database",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
             "status": "success",
-            "timestamp": "2026-11-06 16:01:54",
-            "count": 31,
-            "details": "DB: saved; Excel: queued; batch: pm25:e6728a1b-f650-40b3-9b38-125c7df38d13"
+            "timestamp": "2026-11-30 18:30:06",
+            "count": 33,
+            "details": "DB: committed (33 สถานี PM 2.5); Direct API; batch: pm25:php7000-20261130183006-fac14d88"
         },
         {
-            "id": "T-1793955699139-747",
+            "id": "T-1796038206922-352",
             "projectName": "ดึงข้อมูลภัยแล้ง",
-            "taskType": "เก็บข้อมูลลง Database",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
             "status": "success",
-            "timestamp": "2026-11-06 16:01:39",
+            "timestamp": "2026-11-30 18:30:06",
             "count": 36,
-            "details": "DB: saved; Excel: queued; batch: drought:f2e88318-b8ad-4427-adbf-0203121efdbd"
+            "details": "DB: committed (36 อ่างเก็บน้ำ); Direct API; batch: drought:php7000-20261130183006-9544631e"
         },
         {
-            "id": "T-1793955667729-350",
+            "id": "T-1796038206866-250",
             "projectName": "ดึงข้อมูลระดับน้ำ",
-            "taskType": "เก็บข้อมูลลง Database",
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
             "status": "success",
-            "timestamp": "2026-11-06 16:01:07",
-            "count": 24,
-            "details": "DB: saved; Excel: queued; batch: water:db4b7ecb-2b3b-4d14-9602-6cc2ebef177f"
+            "timestamp": "2026-11-30 18:30:06",
+            "count": 25,
+            "details": "DB: committed (25 สถานีน้ำ + 199 สถานีฝน24ชม. + 151 สถานีฝน3วัน); Direct API; batch: water:php7000-20261130183006-0d463b98"
         },
         {
-            "id": "T-1793955662588-226",
-            "projectName": "ดึงข้อมูลน้ำฝน",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 16:01:02",
-            "count": 196,
-            "details": "DB: saved; Excel: queued; batch: rainfall:98324068-b4d2-42cc-991b-cea3e99be8cb"
-        },
-        {
-            "id": "T-1793953920127-892",
+            "id": "T-1796037169837-564",
             "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 15:32:00",
-            "count": 19,
-            "details": "DB: saved; Excel: queued; batch: complaints:ca2c8f17-4320-4c42-b2f2-773bb9b60acd"
-        },
-        {
-            "id": "T-1793953913359-40",
-            "projectName": "ดึงข้อมูล PM 2.5",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 15:31:53",
-            "count": 31,
-            "details": "DB: saved; Excel: queued; batch: pm25:0dc7c586-b502-4613-97f9-6e1c7fc4cfb9"
-        },
-        {
-            "id": "T-1793953897510-752",
-            "projectName": "ดึงข้อมูลภัยแล้ง",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 15:31:37",
-            "count": 36,
-            "details": "DB: saved; Excel: queued; batch: drought:077df67e-80f3-4eef-b15e-6ae71ab128a5"
-        },
-        {
-            "id": "T-1793953865435-674",
-            "projectName": "ดึงข้อมูลระดับน้ำ",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 15:31:05",
-            "count": 24,
-            "details": "DB: saved; Excel: queued; batch: water:576c6d2a-2cd7-41b2-a0c5-4ed28ebebbda"
-        },
-        {
-            "id": "T-1793953860561-973",
-            "projectName": "ดึงข้อมูลน้ำฝน",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 15:31:00",
-            "count": 196,
-            "details": "DB: saved; Excel: queued; batch: rainfall:e00e3de2-a30b-41f8-b3d9-b5f71da2c387"
-        },
-        {
-            "id": "T-1793952119457-953",
-            "projectName": "ดึงข้อมูลน้ำฝน",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 15:01:59",
-            "count": 196,
-            "details": "DB: saved; Excel: queued; batch: rainfall:eff99bab-7cca-4003-9f88-a3b9ada9eaed"
-        },
-        {
-            "id": "T-1793952119423-62",
-            "projectName": "ดึงข้อมูลระดับน้ำ",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 15:01:59",
-            "count": 24,
-            "details": "DB: saved; Excel: queued; batch: water:e695fe4d-9bf7-4557-ad36-921d8693086a"
-        },
-        {
-            "id": "T-1793952117404-110",
-            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 15:01:57",
-            "count": 19,
-            "details": "DB: saved; Excel: queued; batch: complaints:c89e7c0e-ed03-420c-8e58-e272ad3ff7a2"
-        },
-        {
-            "id": "T-1793952111172-790",
-            "projectName": "ดึงข้อมูล PM 2.5",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 15:01:51",
-            "count": 32,
-            "details": "DB: saved; Excel: queued; batch: pm25:9537b3de-7759-4a8d-abe7-f80e50678afe"
-        },
-        {
-            "id": "T-1793952095479-461",
-            "projectName": "ดึงข้อมูลภัยแล้ง",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 15:01:35",
-            "count": 36,
-            "details": "DB: saved; Excel: queued; batch: drought:43eaac5a-41d0-4622-bf32-94559f8ea032"
-        },
-        {
-            "id": "T-1793952064121-548",
-            "projectName": "ดึงข้อมูลระดับน้ำ",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 15:01:04",
-            "count": 24,
-            "details": "DB: saved; Excel: queued; batch: water:96b72f45-6e31-4c8b-8d5b-5cee9f4d42af"
-        },
-        {
-            "id": "T-1793952056122-3",
-            "projectName": "ดึงข้อมูลน้ำฝน",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 15:00:56",
-            "count": 196,
-            "details": "DB: saved; Excel: queued; batch: rainfall:50735870-6c58-45df-bcfb-b11d5e9e3687"
-        },
-        {
-            "id": "T-1793950319189-561",
-            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 14:31:59",
-            "count": 19,
-            "details": "DB: saved; Excel: queued; batch: complaints:b9d6ec3b-c004-4dbc-8bec-f42b077a6bf2"
-        },
-        {
-            "id": "T-1793950312367-819",
-            "projectName": "ดึงข้อมูล PM 2.5",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 14:31:52",
-            "count": 32,
-            "details": "DB: saved; Excel: queued; batch: pm25:69085284-3103-4951-880e-28d80508ff56"
-        },
-        {
-            "id": "T-1793950297541-459",
-            "projectName": "ดึงข้อมูลภัยแล้ง",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 14:31:37",
-            "count": 36,
-            "details": "DB: saved; Excel: queued; batch: drought:cb10b0d4-4385-4e27-9651-5bbc61e6ab34"
-        },
-        {
-            "id": "T-1793950267425-432",
-            "projectName": "ดึงข้อมูลระดับน้ำ",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 14:31:07",
-            "count": 24,
-            "details": "DB: saved; Excel: queued; batch: water:f2fc650c-bfb0-4ca5-a69c-ad09d1057a22"
-        },
-        {
-            "id": "T-1793950262463-916",
-            "projectName": "ดึงข้อมูลน้ำฝน",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 14:31:02",
-            "count": 196,
-            "details": "DB: saved; Excel: queued; batch: rainfall:f1c4ffb1-5f69-4b42-9973-8aaeaa29e271"
-        },
-        {
-            "id": "T-1793948518632-758",
-            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 14:01:58",
-            "count": 19,
-            "details": "DB: saved; Excel: queued; batch: complaints:8449a0cf-e033-4c72-82ac-f6674d0a288e"
-        },
-        {
-            "id": "T-1793948512120-489",
-            "projectName": "ดึงข้อมูล PM 2.5",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 14:01:52",
-            "count": 32,
-            "details": "DB: saved; Excel: queued; batch: pm25:c59b4bbf-ff11-495b-a970-df8eb855e88c"
-        },
-        {
-            "id": "T-1793948496246-447",
-            "projectName": "ดึงข้อมูลภัยแล้ง",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 14:01:36",
-            "count": 36,
-            "details": "DB: saved; Excel: queued; batch: drought:1e7afd04-6eb7-402b-8ca7-18c194c2e5aa"
-        },
-        {
-            "id": "T-1793948465654-95",
-            "projectName": "ดึงข้อมูลระดับน้ำ",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 14:01:05",
-            "count": 24,
-            "details": "DB: saved; Excel: queued; batch: water:7e8cf0f6-69de-4c6f-b932-4b9407dac0fb"
-        },
-        {
-            "id": "T-1793948460713-344",
-            "projectName": "ดึงข้อมูลน้ำฝน",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 14:01:00",
-            "count": 196,
-            "details": "DB: saved; Excel: queued; batch: rainfall:58fdc0c6-4788-4247-a050-4a2a8e96fb55"
-        },
-        {
-            "id": "T-1793946816171-277",
-            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 13:33:36",
-            "count": 19,
-            "details": "DB: saved; Excel: queued; batch: complaints:be2da02f-3f3e-441a-b32e-651ece90e2f1"
-        },
-        {
-            "id": "T-1793946810447-557",
-            "projectName": "ดึงข้อมูล PM 2.5",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 13:33:30",
-            "count": 32,
-            "details": "DB: saved; Excel: queued; batch: pm25:cc3f4006-0b50-4eb7-8255-8ed44ff6f6b5"
-        },
-        {
-            "id": "T-1793946695653-65",
-            "projectName": "ดึงข้อมูลภัยแล้ง",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 13:31:35",
-            "count": 36,
-            "details": "DB: saved; Excel: queued; batch: drought:53e79a8f-a73e-4bf9-871f-9efdfabc0453"
-        },
-        {
-            "id": "T-1793946664233-328",
-            "projectName": "ดึงข้อมูลระดับน้ำ",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 13:31:04",
-            "count": 24,
-            "details": "DB: saved; Excel: queued; batch: water:a7a9cb84-3a6f-4f78-8333-40e81d76eb45"
-        },
-        {
-            "id": "T-1793946659344-968",
-            "projectName": "ดึงข้อมูลน้ำฝน",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 13:30:59",
-            "count": 196,
-            "details": "DB: saved; Excel: queued; batch: rainfall:e08a95ca-a46b-4af8-b3d8-dfca083dfe18"
-        },
-        {
-            "id": "T-1793944917660-436",
-            "projectName": "ดึงข้อมูลเรื่องร้องเรียน",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 13:01:57",
-            "count": 19,
-            "details": "DB: saved; Excel: queued; batch: complaints:dc0200b6-f95d-4be9-9d71-897a759f19e8"
-        },
-        {
-            "id": "T-1793944911085-258",
-            "projectName": "ดึงข้อมูล PM 2.5",
-            "taskType": "เก็บข้อมูลลง Database",
-            "status": "success",
-            "timestamp": "2026-11-06 13:01:51",
-            "count": 32,
-            "details": "DB: saved; Excel: queued; batch: pm25:77d07fd2-70b0-45c8-a7a9-aea3d339c9b7"
+            "taskType": "เก็บข้อมูลลง Database (Direct API)",
+            "status": "failed",
+            "timestamp": "2026-11-30 18:12:49",
+            "count": 0,
+            "details": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
         }
     ],
     "projectStats": {
         "waterLevel": {
-            "lastFetchSuccess": "2026-11-16 09:53:43",
+            "lastFetchSuccess": "2026-11-30 21:30:02",
             "lastFetchStatus": "Success",
-            "lastFetchMessage": "DB: committed (25 สถานีน้ำ + 194 สถานีฝน); Direct API; batch: water:php7000-20261116095343-86d52910",
+            "lastFetchMessage": "DB: committed (25 สถานีน้ำ + 199 สถานีฝน24ชม. + 151 สถานีฝน3วัน); Direct API; batch: water:php7000-20261130213002-3404d51d",
             "lastFetchMode": "Database",
-            "rowCountSaved": 83446
+            "rowCountSaved": 88241
         },
         "drought": {
-            "lastFetchSuccess": "2026-11-16 09:53:43",
+            "lastFetchSuccess": "2026-11-30 21:30:02",
             "lastFetchStatus": "Success",
-            "lastFetchMessage": "DB: committed (36 อ่างเก็บน้ำ); Direct API; batch: drought:php7000-20261116095343-58a3bc59",
+            "lastFetchMessage": "DB: committed (36 อ่างเก็บน้ำ); Direct API; batch: drought:php7000-20261130213002-39b98a1c",
             "lastFetchMode": "Database",
-            "rowCountSaved": 69784
+            "rowCountSaved": 75940
         },
         "pm25": {
-            "lastFetchSuccess": "2026-11-16 09:53:43",
+            "lastFetchSuccess": "2026-11-30 21:30:02",
             "lastFetchStatus": "Success",
-            "lastFetchMessage": "DB: committed (32 สถานี PM 2.5); Direct API; batch: pm25:php7000-20261116095343-dad8afcf",
+            "lastFetchMessage": "DB: committed (33 สถานี PM 2.5); Direct API; batch: pm25:php7000-20261130213002-68c6e3db",
             "lastFetchMode": "Database",
-            "rowCountSaved": 119647
+            "rowCountSaved": 124981
         },
         "complaints": {
-            "lastFetchSuccess": "2026-11-16 09:53:43",
-            "lastFetchStatus": "Success",
-            "lastFetchMessage": "DB: committed (60 เรื่องร้องเรียน); Direct API; batch: complaints:php7000-20261116095343-51962f7d",
+            "lastFetchSuccess": "2026-11-30 08:32:13",
+            "lastFetchStatus": "Failed",
+            "lastFetchMessage": "ล้มเหลว: HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87",
             "lastFetchMode": "Database",
-            "rowCountSaved": 29647
+            "rowCountSaved": 30187
         }
     }
 }

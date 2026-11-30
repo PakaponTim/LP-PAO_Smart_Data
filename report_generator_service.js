@@ -22,13 +22,26 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Database connection pool
+// Database connection pool (reads runtime/db_config.json if present, else .env)
+function loadRuntimeDbCfg() {
+  for (const rel of ['runtime/php_7000/db_config.json', 'runtime/db_config.json']) {
+    try {
+      const p = path.join(__dirname, rel);
+      if (fs.existsSync(p)) {
+        const parsed = JSON.parse(fs.readFileSync(p, 'utf8'));
+        if (parsed && parsed.database) return parsed;
+      }
+    } catch (_) {}
+  }
+  return {};
+}
+const rtDb = loadRuntimeDbCfg();
 const pool = mysql.createPool({
-  host: process.env.DB_HOST || 'localhost',
-  port: parseInt(process.env.DB_PORT) || 3306,
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASS || 'root',
-  database: process.env.DB_NAME || 'water_system2',
+  host: process.env.DB_HOST || rtDb.host || '127.0.0.1',
+  port: parseInt(process.env.DB_PORT || rtDb.port || 3306, 10),
+  user: process.env.DB_USER || rtDb.user || 'root',
+  password: process.env.DB_PASS ?? rtDb.password ?? '',
+  database: process.env.DB_NAME || rtDb.database || 'lp_pao_smart_data',
   waitForConnections: true,
   connectionLimit: 5
 });
@@ -136,6 +149,15 @@ export async function generateExecutiveReport({
     endDateStr = endDate.includes(' ') ? endDate : endDate + ' 23:59:59';
     reportTitle = 'รายงานสรุปสถานการณ์น้ำและภัยพิบัติ (กำหนดช่วงเวลาพิเศษ)';
     periodSubtitle = `ข้อมูลระหว่างวันที่ ${formatThaiDate(sD)} ถึง ${formatThaiDate(eD)}`;
+  } else if (period === 'daily') {
+    const dStr = targetDate && /^\d{4}-\d{2}-\d{2}/.test(targetDate)
+      ? targetDate.slice(0, 10)
+      : refDate.toISOString().split('T')[0];
+    const dObj = new Date(dStr + 'T12:00:00');
+    startDateStr = dStr + ' 00:00:00';
+    endDateStr = dStr + ' 23:59:59';
+    reportTitle = 'รายงานสรุปสถานการณ์น้ำและสิ่งแวดล้อมประจำวัน';
+    periodSubtitle = `ประจำวันที่ ${formatThaiDate(dObj)} (เวลา 00:00 – 23:59 น.)`;
   } else if (period === 'weekly') {
     const endD = new Date(refDate);
     const startD = new Date(refDate);
@@ -227,7 +249,8 @@ export async function generateExecutiveReport({
         SUM(CASE WHEN state_name LIKE '%เสร็จสิ้น%' THEN 1 ELSE 0 END) as resolved_complaints,
         SUM(CASE WHEN state_name LIKE '%รอรับเรื่อง%' THEN 1 ELSE 0 END) as pending_complaints
       FROM tbl_complaints_monitoring
-      WHERE created_at BETWEEN ? AND ?
+      WHERE COALESCE(recorded_at, created_at) BETWEEN ? AND ?
+        AND (is_in_scope = 1 OR is_in_scope IS NULL)
     `, [startDateStr, endDateStr]);
   }
 

@@ -25,9 +25,9 @@
         <p class="text-xs text-amber-200 mt-0.5">เปิดดูได้ทันทีแม้ Server หลักหรือฐานข้อมูล MySQL ขัดข้อง (โหลดจาก GitHub Actions / แคชในเครื่องโดยตรง)</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 text-xs">
-        <select id="snapshotSelect" onchange="loadSelectedSnapshot()" class="bg-slate-900 border border-amber-500/50 text-white rounded-lg px-2.5 py-1.5"></select>
-        <button onclick="bootCloudViewer()" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold transition">🔄 รีเฟรชจากคลาวด์</button>
-        <button onclick="exportSnapshotCsv()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition">📥 Export CSV</button>
+        <select id="snapshotSelect" aria-label="เลือกชุดข้อมูลสำรองจากคลาวด์" onchange="loadSelectedSnapshot()" class="bg-slate-900 border border-amber-500/50 text-white rounded-lg px-2.5 py-1.5"></select>
+        <button type="button" onclick="bootCloudViewer()" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold transition">🔄 รีเฟรชจากคลาวด์</button>
+        <button type="button" onclick="exportSnapshotCsv()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition">📥 Export CSV</button>
         <a href="./index.html" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition">← Dashboard หลัก</a>
       </div>
     </div>
@@ -77,11 +77,11 @@
       <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div class="flex flex-wrap gap-1.5 text-xs" id="tabButtons">
-            <button onclick="switchTab('water')" data-tab="water" class="tab-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold">🌊 ระดับน้ำ</button>
-            <button onclick="switchTab('rainfall')" data-tab="rainfall" class="tab-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold">🌧️ น้ำฝน</button>
-            <button onclick="switchTab('drought')" data-tab="drought" class="tab-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold">🏜️ อ่างเก็บน้ำ</button>
-            <button onclick="switchTab('pm25')" data-tab="pm25" class="tab-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold">💨 PM 2.5</button>
-            <button onclick="switchTab('complaints')" data-tab="complaints" class="tab-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold">📢 Traffy</button>
+            <button type="button" onclick="switchTab('water')" data-tab="water" class="tab-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold">🌊 ระดับน้ำ</button>
+            <button type="button" onclick="switchTab('rainfall')" data-tab="rainfall" class="tab-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold">🌧️ น้ำฝน</button>
+            <button type="button" onclick="switchTab('drought')" data-tab="drought" class="tab-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold">🏜️ อ่างเก็บน้ำ</button>
+            <button type="button" onclick="switchTab('pm25')" data-tab="pm25" class="tab-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold">💨 PM 2.5</button>
+            <button type="button" onclick="switchTab('complaints')" data-tab="complaints" class="tab-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold">📢 Traffy</button>
           </div>
           <input id="searchInput" oninput="renderActiveTable()" type="text" placeholder="ค้นหาสถานี / อำเภอ..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs w-44">
         </div>

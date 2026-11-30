@@ -163,8 +163,9 @@ function record_ingest_batch(PDO $pdo, string $kind, array $payload, ?string $cu
         throw new RuntimeException("Duplicate batch_id conflict ({$batchId})");
     }
 
-    $stmt = $pdo->prepare("INSERT INTO app_ingest_batches (batch_id, kind, fingerprint, row_count) VALUES (?, ?, ?, ?)");
-    $stmt->execute([$batchId, $kind, $fingerprint, count($payload)]);
+    $committedAt = date('Y-m-d H:i:s');
+    $stmt = $pdo->prepare("INSERT INTO app_ingest_batches (batch_id, kind, fingerprint, row_count, committed_at) VALUES (?, ?, ?, ?, ?)");
+    $stmt->execute([$batchId, $kind, $fingerprint, count($payload), $committedAt]);
     return $batchId;
 }
 
@@ -179,12 +180,13 @@ function save_rainfall_from_json(array $json, bool $standaloneLog = true, array 
         throw new RuntimeException('ไม่พบข้อมูลสถานีน้ำฝนจาก ThaiWater30 API');
     }
 
+    $nowThai = date('Y-m-d H:i:s');
     $pdo->beginTransaction();
     try {
         $batchId = record_ingest_batch($pdo, 'rainfall', $rowsToInsert);
         $stmt = $pdo->prepare("INSERT INTO tbl_rainfall_monitoring
-            (station_name, location, river_basin, rain_mm, rain_status, measured_time, record_date, recorded_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, NOW())");
+            (station_name, location, river_basin, rain_mm, rain_status, measured_time, record_date, recorded_at, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
         foreach ($rowsToInsert as $r) {
             $stmt->execute([
                 $r['station_name'],
@@ -193,7 +195,9 @@ function save_rainfall_from_json(array $json, bool $standaloneLog = true, array 
                 $r['rain_mm'],
                 $r['rain_status'],
                 $r['measured_time'],
-                $r['record_date']
+                $r['record_date'],
+                $nowThai,
+                $nowThai
             ]);
         }
         $pdo->commit();
@@ -278,12 +282,13 @@ function save_water_level_from_json(array $json, array $rainResult, string $mode
         throw new RuntimeException('ไม่พบข้อมูลระดับน้ำจาก ThaiWater30 API');
     }
 
+    $nowThai = date('Y-m-d H:i:s');
     $pdo->beginTransaction();
     try {
         $batchId = record_ingest_batch($pdo, 'water', $rowsToInsert);
         $stmt = $pdo->prepare("INSERT INTO tbl_water_disaster_monitoring
             (station_name, river, amphoe, province, current_water_level_m, left_bank_level_m, bank_difference_m, trend, status, current_rain_mm, forecast_rain_24h_mm, risk_level, recorded_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
         foreach ($rowsToInsert as $r) {
             $stmt->execute([
                 $r['station_name'],
@@ -297,7 +302,8 @@ function save_water_level_from_json(array $json, array $rainResult, string $mode
                 $r['status'],
                 $r['current_rain_mm'],
                 $r['forecast_rain_24h_mm'],
-                $r['risk_level']
+                $r['risk_level'],
+                $nowThai
             ]);
         }
         $pdo->commit();
@@ -412,12 +418,13 @@ function save_drought_from_json(array $json, string $mode = 'db', array $logCtx 
         throw new RuntimeException('ไม่พบรายการอ่างเก็บน้ำในจังหวัดลำปางที่มีข้อมูล');
     }
 
+    $nowThai = date('Y-m-d H:i:s');
     $pdo->beginTransaction();
     try {
         $batchId = record_ingest_batch($pdo, 'drought', $rowsToInsert);
         $stmt = $pdo->prepare("INSERT INTO tbl_drought_monitoring
-            (record_date, dam_type, dam_name, capacity_m_cum, inflow_m_cum, water_volume_m_cum, water_percent, usable_water_m_cum, discharge_m_cum, recorded_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
+            (record_date, dam_type, dam_name, capacity_m_cum, inflow_m_cum, water_volume_m_cum, water_percent, usable_water_m_cum, discharge_m_cum, recorded_at, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
         foreach ($rowsToInsert as $r) {
             $stmt->execute([
                 $r['record_date'],
@@ -428,7 +435,9 @@ function save_drought_from_json(array $json, string $mode = 'db', array $logCtx 
                 $r['water_volume_m_cum'],
                 $r['water_percent'],
                 $r['usable_water_m_cum'],
-                $r['discharge_m_cum']
+                $r['discharge_m_cum'],
+                $nowThai,
+                $nowThai
             ]);
         }
         $pdo->commit();
@@ -509,12 +518,13 @@ function save_pm25_from_json(array $json, string $mode = 'db', array $logCtx = [
         throw new RuntimeException('ไม่พบสถานีตรวจวัด PM 2.5 ในจังหวัดลำปาง');
     }
 
+    $nowThai = date('Y-m-d H:i:s');
     $pdo->beginTransaction();
     try {
         $batchId = record_ingest_batch($pdo, 'pm25', $rowsToInsert);
         $stmt = $pdo->prepare("INSERT INTO tbl_pm25_monitoring
-            (record_date, station_name, tambon, amphoe, province, time_label, pm25_value, pm25_avg_24h, air_quality_status, recorded_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
+            (record_date, station_name, tambon, amphoe, province, time_label, pm25_value, pm25_avg_24h, air_quality_status, recorded_at, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
         foreach ($rowsToInsert as $r) {
             $stmt->execute([
                 $r['record_date'],
@@ -525,7 +535,9 @@ function save_pm25_from_json(array $json, string $mode = 'db', array $logCtx = [
                 $r['time_label'],
                 $r['pm25_value'],
                 $r['pm25_avg_24h'],
-                $r['air_quality_status']
+                $r['air_quality_status'],
+                $nowThai,
+                $nowThai
             ]);
         }
         $pdo->commit();
@@ -639,17 +651,150 @@ function build_traffy_headers(): array {
     return $headers;
 }
 
-function fetch_traffy_timeline_direct(string $ticketId): ?array {
+function fetch_traffy_timeline_direct(string $ticketId, ?string $messageId = null): ?array {
+    $headers = build_traffy_headers();
+    $cfg = get_app_config();
+    $ta = $cfg['traffyAuth'] ?? [];
+    $hasAuth = (!empty($ta['token']) || !empty($ta['cookie']));
+
+    // 1. Prefer fast & complete PostgREST RPC `fondue_api_fondue_message_timeline_v2` (includes notes, group_id, org_status)
+    if ($hasAuth) {
+        $mid = trim((string)$messageId);
+        if ($mid === '') {
+            try {
+                $lookup = http_get_json(
+                    'https://api.traffy.in.th/postgrest/view_private_post_info?select=ticket_id,message_id&ticket_id=eq.' . rawurlencode($ticketId),
+                    $headers,
+                    8
+                );
+                if (!empty($lookup[0]['message_id'])) {
+                    $mid = trim((string)$lookup[0]['message_id']);
+                }
+            } catch (Throwable $e) {
+                // fallback below
+            }
+        }
+        if ($mid !== '' && ctype_digit($mid)) {
+            try {
+                $rpc = http_get_json(
+                    'https://api.traffy.in.th/postgrest/rpc/fondue_api_fondue_message_timeline_v2?message_id=' . rawurlencode($mid),
+                    $headers,
+                    10
+                );
+                if (is_array($rpc) && isset($rpc['results']) && is_array($rpc['results'])) {
+                    return $rpc;
+                }
+            } catch (Throwable $e) {
+                // fallback below
+            }
+        }
+    }
+
+    // 2. Fallback to open stat detail-timeline/v1
     $url = 'https://publicapi.traffy.in.th/teamchadchart-stat-api/detail-timeline/v1?ticket_id=' . rawurlencode($ticketId);
     try {
-        return http_get_json($url, build_traffy_headers(), 10);
+        return http_get_json($url, $headers, 10);
     } catch (Throwable $e) {
         return null;
     }
 }
 
 /**
+ * Resolve message_ids and fetch timelines in parallel batches for an array of ticket_ids.
+ *
+ * @param array<string, string> $ticketToMidMap Optional pre-known [ticket_id => message_id]
+ * @return array<string, string> [ticket_id => json_encoded_raw_timeline]
+ */
+function fetch_traffy_timelines_batch(array $ticketIds, array $ticketToMidMap = []): array {
+    $ticketIds = array_values(array_unique(array_filter(array_map('trim', $ticketIds))));
+    if (empty($ticketIds)) return [];
+
+    $headers = build_traffy_headers();
+    $cfg = get_app_config();
+    $ta = $cfg['traffyAuth'] ?? [];
+    $hasAuth = (!empty($ta['token']) || !empty($ta['cookie']));
+    $out = [];
+
+    if ($hasAuth) {
+        // Resolve missing message_ids via PostgREST `in.(...)` in chunks of 40
+        $missing = [];
+        foreach ($ticketIds as $tid) {
+            if (empty($ticketToMidMap[$tid])) $missing[] = $tid;
+        }
+        foreach (array_chunk($missing, 40) as $chunk) {
+            $inList = implode(',', array_map(function ($t) {
+                return '"' . str_replace('"', '', $t) . '"';
+            }, $chunk));
+            $url = 'https://api.traffy.in.th/postgrest/view_private_post_info?select=ticket_id,message_id&ticket_id=in.(' . rawurlencode($inList) . ')';
+            try {
+                $rows = http_get_json($url, $headers, 10);
+                if (is_array($rows)) {
+                    foreach ($rows as $r) {
+                        if (!empty($r['ticket_id']) && !empty($r['message_id'])) {
+                            $ticketToMidMap[(string)$r['ticket_id']] = trim((string)$r['message_id']);
+                        }
+                    }
+                }
+            } catch (Throwable $e) {
+                // ignore chunk lookup error
+            }
+        }
+
+        // Fetch `fondue_api_fondue_message_timeline_v2` in parallel batches of 20
+        $rpcTargets = [];
+        foreach ($ticketIds as $tid) {
+            $mid = $ticketToMidMap[$tid] ?? '';
+            if ($mid !== '' && ctype_digit($mid)) {
+                $rpcTargets[$tid] = $mid;
+            }
+        }
+        foreach (array_chunk($rpcTargets, 20, true) as $batch) {
+            $reqs = [];
+            foreach ($batch as $tid => $mid) {
+                $reqs[$tid] = [
+                    'url'     => 'https://api.traffy.in.th/postgrest/rpc/fondue_api_fondue_message_timeline_v2?message_id=' . rawurlencode($mid),
+                    'headers' => $headers,
+                    'timeout' => 8,
+                ];
+            }
+            $resps = http_get_json_multi($reqs, 8);
+            foreach ($resps as $tid => $res) {
+                if (!empty($res['ok']) && isset($res['data']['results']) && is_array($res['data']['results'])) {
+                    $out[$tid] = json_encode($res['data'], JSON_UNESCAPED_UNICODE);
+                }
+            }
+        }
+    }
+
+    // Public fallback for any remaining tickets without timeline (up to 15 per cycle so Kong 502 never stalls)
+    $rem = array_values(array_filter($ticketIds, function ($tid) use ($out) {
+        return !isset($out[$tid]);
+    }));
+    foreach (array_chunk(array_slice($rem, 0, 15), 10) as $pubBatch) {
+        $reqs = [];
+        foreach ($pubBatch as $tid) {
+            $reqs[$tid] = [
+                'url'     => 'https://publicapi.traffy.in.th/teamchadchart-stat-api/detail-timeline/v1?ticket_id=' . rawurlencode($tid),
+                'headers' => $headers,
+                'timeout' => 6,
+            ];
+        }
+        $resps = http_get_json_multi($reqs, 6);
+        foreach ($resps as $tid => $res) {
+            if (!empty($res['ok']) && is_array($res['data'])) {
+                $out[$tid] = json_encode($res['data'], JSON_UNESCAPED_UNICODE);
+            }
+        }
+    }
+
+    return $out;
+}
+
+/**
  * Persist normalized complaint rows (shared by Direct Public API and Extension 04ext_TraffyLP).
+ * Incremental Timeline Policy:
+ * - Tickets whose timeline has NOT moved (no new activity/count change) are SKIPPED (zero API re-checks, zero redundant DB writes).
+ * - Only NEW tickets and tickets with NEW timeline activity are fetched, analyzed, and upserted.
  */
 function save_complaints_rows_to_db(array $prepared, string $mode = 'db', array $logCtx = []): array {
     if (empty($prepared)) {
@@ -657,81 +802,186 @@ function save_complaints_rows_to_db(array $prepared, string $mode = 'db', array 
     }
 
     $pdo = get_db();
-    // Fetch timeline for up to 5 new/changed tickets in PARALLEL (5s cap so slow upstream never stalls web requests)
-    $tlRequests = [];
-    $tlHeaders = build_traffy_headers();
-    $checkStmt = $pdo->prepare("SELECT state_name, raw_timeline FROM tbl_complaints_monitoring WHERE ticket_id = ? LIMIT 1");
-    foreach ($prepared as &$row) {
-        $checkStmt->execute([$row['ticket_id']]);
-        $existing = $checkStmt->fetch();
-        $row['raw_timeline'] = $existing['raw_timeline'] ?? null;
-        if ((!$existing || ($existing['state_name'] !== $row['state_name'] && $row['state_name'] !== 'เสร็จสิ้น')) && count($tlRequests) < 5) {
-            $tid = $row['ticket_id'];
-            $tlRequests[$tid] = [
-                'url'     => 'https://publicapi.traffy.in.th/teamchadchart-stat-api/detail-timeline/v1?ticket_id=' . urlencode($tid),
-                'headers' => $tlHeaders,
-                'timeout' => 5,
-            ];
-        }
-    }
-    unset($row);
+    $needTlIds = [];
+    $midMap = [];
+    $rowsToProcess = [];
+    $newTicketsCount = 0;
+    $movedTicketsCount = 0;
+    $skippedUnchangedCount = 0;
 
-    if (!empty($tlRequests)) {
-        $tlResponses = http_get_json_multi($tlRequests, 5);
-        foreach ($prepared as &$row) {
-            $tid = $row['ticket_id'];
-            if (!empty($tlResponses[$tid]['ok']) && is_array($tlResponses[$tid]['data'])) {
-                $row['raw_timeline'] = json_encode($tlResponses[$tid]['data'], JSON_UNESCAPED_UNICODE);
+    $checkStmt = $pdo->prepare("SELECT state_name, org_name, raw_timeline, latitude, longitude FROM tbl_complaints_monitoring WHERE ticket_id = ? LIMIT 1");
+    $geoPatchStmt = $pdo->prepare("UPDATE tbl_complaints_monitoring SET latitude = COALESCE(latitude, ?), longitude = COALESCE(longitude, ?), amphoe = COALESCE(NULLIF(amphoe, ''), ?), tambon = COALESCE(NULLIF(tambon, ''), ?) WHERE ticket_id = ?");
+    foreach ($prepared as $row) {
+        $tid = (string)$row['ticket_id'];
+        if (!empty($row['message_id'])) {
+            $midMap[$tid] = (string)$row['message_id'];
+        }
+        $checkStmt->execute([$tid]);
+        $existing = $checkStmt->fetch() ?: null;
+
+        $decision = should_fetch_traffy_timeline($existing, $row);
+        if (!$decision['fetch']) {
+            // Backfill missing coordinates/amphoe silently even when timeline hasn't moved
+            if ($existing && ($existing['latitude'] === null || $existing['longitude'] === null) && ($row['latitude'] ?? null) !== null && ($row['longitude'] ?? null) !== null) {
+                try {
+                    $geoPatchStmt->execute([$row['latitude'], $row['longitude'], $row['amphoe'] ?? null, $row['tambon'] ?? null, $tid]);
+                } catch (Throwable $e) {
+                    // non-fatal
+                }
+            }
+            $skippedUnchangedCount++;
+            continue;
+        }
+
+        if ($decision['reason'] === 'new_ticket') {
+            $newTicketsCount++;
+        } else {
+            $movedTicketsCount++;
+        }
+
+        $row['raw_timeline'] = $existing['raw_timeline'] ?? null;
+        $row['_fetch_reason'] = $decision['reason'];
+        $needTlIds[] = $tid;
+        $rowsToProcess[] = $row;
+    }
+
+    $checkedTotal = count($prepared);
+    $timelinesFetchedCount = 0;
+
+    // Fast exit: all tickets are unchanged -> skip Timeline API & redundant DB writes completely!
+    if (empty($rowsToProcess)) {
+        $sourceLabel = $logCtx['trigger_source'] ?? 'direct_api';
+        $msg = "Incremental Skip: ตรวจ {$checkedTotal} เรื่อง ไม่พบเคสใหม่หรือความเคลื่อนไหวเพิ่มเติม (ข้าม {$skippedUnchangedCount} เรื่อง ไม่เรียก Timeline API ซ้ำ); {$sourceLabel}";
+        log_task_run('ดึงข้อมูลเรื่องร้องเรียน', $mode, 'success', 0, $msg);
+        retry_queue_clear('complaints');
+        sys_log_record([
+            'run_group_id'   => $logCtx['run_group_id'] ?? null,
+            'module'         => 'complaints',
+            'action'         => 'ตรวจความเคลื่อนไหวเรื่องร้องเรียน Traffy Fondue (Incremental)',
+            'status'         => 'success',
+            'trigger_source' => $logCtx['trigger_source'] ?? 'manual',
+            'scheduled_slot' => $logCtx['scheduled_slot'] ?? null,
+            'started_at'     => $logCtx['started_at'] ?? date('Y-m-d H:i:s'),
+            'finished_at'    => date('Y-m-d H:i:s'),
+            'duration_ms'    => (int)($logCtx['duration_ms'] ?? 0),
+            'row_count'      => 0,
+            'summary'        => "ไม่พบเรื่องใหม่หรือ Timeline ที่เคลื่อนไหว (ข้ามเคสเดิม {$skippedUnchangedCount} เรื่อง ประหยัดการเรียก API 100%)",
+            'meta'           => [
+                'checkedTotal'          => $checkedTotal,
+                'newTickets'            => 0,
+                'movedTickets'          => 0,
+                'skippedUnchanged'      => $skippedUnchangedCount,
+                'timelinesFetchedCount' => 0,
+            ]
+        ]);
+        return [
+            'success'               => true,
+            'count'                 => 0,
+            'checkedTotal'          => $checkedTotal,
+            'newTickets'            => 0,
+            'movedTickets'          => 0,
+            'skippedUnchanged'      => $skippedUnchangedCount,
+            'timelinesFetchedCount' => 0,
+            'batchId'               => null,
+        ];
+    }
+
+    if (!empty($needTlIds)) {
+        $fetchedTimelines = fetch_traffy_timelines_batch(array_slice($needTlIds, 0, 80), $midMap);
+        $timelinesFetchedCount = count($fetchedTimelines);
+        foreach ($rowsToProcess as &$row) {
+            $tid = (string)$row['ticket_id'];
+            if (!empty($fetchedTimelines[$tid])) {
+                $tlJson = $fetchedTimelines[$tid];
+                $decTl = json_decode($tlJson, true);
+                if (is_array($decTl) && !isset($decTl[0])) {
+                    $decTl['_sync_meta'] = [
+                        'last_activity'        => (string)($row['last_activity'] ?? ''),
+                        'inprogress_timestamp' => (string)($row['inprogress_timestamp'] ?? ''),
+                        'finished_timestamp'   => (string)($row['finished_timestamp'] ?? ''),
+                        'count_follow'         => isset($row['count_follow']) ? (int)$row['count_follow'] : 0,
+                        'timeline_count'       => count(extract_traffy_raw_timeline_list($decTl)),
+                        'synced_at'            => date('Y-m-d H:i:s'),
+                    ];
+                    $tlJson = json_encode($decTl, JSON_UNESCAPED_UNICODE);
+                }
+                $row['raw_timeline'] = $tlJson;
             }
         }
         unset($row);
     }
 
+    $startTs = strtotime(TRAFFY_SCOPE_START);
+    $endTs   = strtotime(TRAFFY_SCOPE_END);
+
+    $nowThai = date('Y-m-d H:i:s');
     $pdo->beginTransaction();
     try {
-        $batchId = record_ingest_batch($pdo, 'complaints', $prepared, $logCtx['custom_batch_key'] ?? null);
+        $batchId = record_ingest_batch($pdo, 'complaints', $rowsToProcess, $logCtx['custom_batch_key'] ?? null);
         $selectExisting = $pdo->prepare("SELECT state_name, org_name FROM tbl_complaints_monitoring WHERE ticket_id = ? LIMIT 1");
         $upsertStmt = $pdo->prepare("INSERT INTO tbl_complaints_monitoring
-            (ticket_id, state_name, problem_type, description, photo_url, location, org_name, ticket_datetime, satisfaction_stars, raw_timeline, is_in_scope, agency_status, recorded_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
+            (ticket_id, state_name, problem_type, description, photo_url, location, latitude, longitude, amphoe, tambon, org_name, ticket_datetime, satisfaction_stars, raw_timeline, is_in_scope, agency_status, recorded_at, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON DUPLICATE KEY UPDATE
                 state_name = VALUES(state_name),
                 problem_type = VALUES(problem_type),
                 description = VALUES(description),
                 photo_url = VALUES(photo_url),
                 location = VALUES(location),
+                latitude = COALESCE(VALUES(latitude), latitude),
+                longitude = COALESCE(VALUES(longitude), longitude),
+                amphoe = COALESCE(VALUES(amphoe), amphoe),
+                tambon = COALESCE(VALUES(tambon), tambon),
                 org_name = VALUES(org_name),
                 ticket_datetime = VALUES(ticket_datetime),
                 satisfaction_stars = VALUES(satisfaction_stars),
                 raw_timeline = COALESCE(VALUES(raw_timeline), raw_timeline),
                 is_in_scope = VALUES(is_in_scope),
                 agency_status = VALUES(agency_status),
-                recorded_at = NOW()");
-        $eventStmt = $pdo->prepare("INSERT INTO app_complaint_events (ticket_id, state_name, org_name, batch_id) VALUES (?, ?, ?, ?)");
+                recorded_at = VALUES(recorded_at)");
+        $eventStmt = $pdo->prepare("INSERT INTO app_complaint_events (ticket_id, state_name, org_name, observed_at, batch_id) VALUES (?, ?, ?, ?, ?)");
 
-        foreach ($prepared as $r) {
+        foreach ($rowsToProcess as $r) {
             $selectExisting->execute([$r['ticket_id']]);
             $old = $selectExisting->fetch();
 
-            $agency = compute_traffy_agency_status((string)$r['org_name'], (string)$r['state_name']);
+            $effectiveState = (string)$r['state_name'];
+            $inScope = (int)$r['is_in_scope'];
+            if (!empty($r['raw_timeline'])) {
+                $tlInfo = analyze_pao_traffy_timeline($r['raw_timeline'], (string)$r['ticket_datetime'], $startTs, $endTs);
+                if ($tlInfo['isPaoAccepted']) {
+                    $effectiveState = $tlInfo['effectiveState'];
+                    if ($tlInfo['inDateWindow']) {
+                        $inScope = 1;
+                    }
+                }
+            }
+
+            $agency = compute_traffy_agency_status((string)$r['org_name'], $effectiveState, $r['raw_timeline'] ?? null, (string)$r['ticket_datetime']);
 
             $upsertStmt->execute([
                 $r['ticket_id'],
-                $r['state_name'],
+                $effectiveState,
                 $r['problem_type'],
                 $r['description'],
                 $r['photo_url'],
                 $r['location'],
+                $r['latitude'] ?? null,
+                $r['longitude'] ?? null,
+                $r['amphoe'] ?? null,
+                $r['tambon'] ?? null,
                 $r['org_name'],
                 $r['ticket_datetime'],
                 $r['satisfaction_stars'],
                 $r['raw_timeline'],
-                $r['is_in_scope'],
-                $agency
+                $inScope,
+                $agency,
+                $nowThai,
+                $nowThai
             ]);
 
-            if (!$old || $old['state_name'] !== $r['state_name'] || $old['org_name'] !== $r['org_name']) {
-                $eventStmt->execute([$r['ticket_id'], $r['state_name'], $r['org_name'], $batchId]);
+            if (!$old || $old['state_name'] !== $effectiveState || $old['org_name'] !== $r['org_name']) {
+                $eventStmt->execute([$r['ticket_id'], $effectiveState, $r['org_name'], $nowThai, $batchId]);
             }
         }
         $pdo->commit();
@@ -740,9 +990,9 @@ function save_complaints_rows_to_db(array $prepared, string $mode = 'db', array 
         throw $e;
     }
 
-    $count = count($prepared);
+    $count = count($rowsToProcess);
     $sourceLabel = $logCtx['trigger_source'] ?? 'direct_api';
-    $msg = "DB: committed ({$count} เรื่องร้องเรียน); {$sourceLabel}; batch: {$batchId}";
+    $msg = "DB: committed ({$count} เคสใหม่/เคลื่อนไหว | ข้ามเคสเดิม {$skippedUnchangedCount} เรื่อง); {$sourceLabel}; batch: {$batchId}";
     log_task_run('ดึงข้อมูลเรื่องร้องเรียน', $mode, 'success', $count, $msg);
 
     retry_queue_clear('complaints');
@@ -750,7 +1000,7 @@ function save_complaints_rows_to_db(array $prepared, string $mode = 'db', array 
     sys_log_record([
         'run_group_id'   => $logCtx['run_group_id'] ?? null,
         'module'         => 'complaints',
-        'action'         => 'ดึงข้อมูลเรื่องร้องเรียน Traffy Fondue',
+        'action'         => 'ดึงข้อมูลเรื่องร้องเรียน Traffy Fondue (Incremental)',
         'status'         => 'success',
         'trigger_source' => $logCtx['trigger_source'] ?? 'manual',
         'scheduled_slot' => $logCtx['scheduled_slot'] ?? null,
@@ -758,21 +1008,33 @@ function save_complaints_rows_to_db(array $prepared, string $mode = 'db', array 
         'finished_at'    => date('Y-m-d H:i:s'),
         'duration_ms'    => (int)($logCtx['duration_ms'] ?? 0),
         'row_count'      => $count,
-        'summary'        => "บันทึกเรื่องร้องเรียน จ.ลำปาง {$count} รายการ ลง MySQL สำเร็จ",
-        'meta'           => ['batchId' => $batchId]
+        'summary'        => "อัปเดตเรื่องร้องเรียนใหม่/เคลื่อนไหว {$count} รายการ (ใหม่ {$newTicketsCount}, เคลื่อนไหว {$movedTicketsCount}, ข้ามเคสไม่เคลื่อนไหว {$skippedUnchangedCount} เรื่อง)",
+        'meta'           => [
+            'batchId'               => $batchId,
+            'checkedTotal'          => $checkedTotal,
+            'newTickets'            => $newTicketsCount,
+            'movedTickets'          => $movedTicketsCount,
+            'skippedUnchanged'      => $skippedUnchangedCount,
+            'timelinesFetchedCount' => $timelinesFetchedCount,
+        ]
     ]);
 
     return [
-        'success' => true,
-        'count'   => $count,
-        'batchId' => $batchId
+        'success'               => true,
+        'count'                 => $count,
+        'checkedTotal'          => $checkedTotal,
+        'newTickets'            => $newTicketsCount,
+        'movedTickets'          => $movedTicketsCount,
+        'skippedUnchanged'      => $skippedUnchangedCount,
+        'timelinesFetchedCount' => $timelinesFetchedCount,
+        'batchId'               => $batchId
     ];
 }
 
 function save_complaints_from_json(array $json, string $mode = 'db', array $logCtx = []): array {
-    $prepared = transform_traffy_complaints($json, 60, true);
+    $prepared = transform_traffy_complaints($json, 120, false);
     if (empty($prepared)) {
-        throw new RuntimeException('ไม่พบเรื่องร้องเรียนในเขตจังหวัดลำปาง (ช่วง 1 ก.ย. 2569 – 30 ก.ย. 2570) จาก Traffy API');
+        throw new RuntimeException('ไม่พบเรื่องร้องเรียนในเขตจังหวัดลำปาง จาก Traffy API');
     }
     return save_complaints_rows_to_db($prepared, $mode, $logCtx);
 }
@@ -784,20 +1046,18 @@ function get_traffy_request_plan(): array {
     $cfg = get_app_config();
     $ta = $cfg['traffyAuth'] ?? [];
     $hasAuth = (!empty($ta['token']) || !empty($ta['cookie']));
-    $orgId = trim((string)($ta['orgId'] ?? ''));
+    $orgId = trim((string)($ta['orgId'] ?? LAMPANG_PAO_GROUP_ID));
     $headers = build_traffy_headers();
     $plan = [];
 
     if ($hasAuth) {
-        // When org_id is explicitly configured (e.g. 19022 for อบจ.ลำปาง), prioritize filtered view_private_post_info first
+        // When org_id is configured (19022 for อบจ.ลำปาง), pull latest active & historical Lampang PAO cases ordered by last_activity
         if ($orgId !== '' && ctype_digit($orgId)) {
-            $startIso = rawurlencode(str_replace(' ', 'T', TRAFFY_SCOPE_START));
-            $endIso   = rawurlencode(str_replace(' ', 'T', TRAFFY_SCOPE_END));
             $plan[] = [
                 'label'   => 'Authenticated Org Feed (view_private_post_info)',
-                'url'     => 'https://api.traffy.in.th/postgrest/view_private_post_info?limit=60&offset=0&org_id=eq.' . rawurlencode($orgId) . '&timestamp=gte.' . $startIso . '&timestamp=lte.' . $endIso . '&order=timestamp.desc',
+                'url'     => 'https://api.traffy.in.th/postgrest/view_private_post_info?limit=120&offset=0&org_id=eq.' . rawurlencode($orgId) . '&order=last_activity.desc.nullslast,timestamp.desc',
                 'headers' => $headers,
-                'timeout' => 12,
+                'timeout' => 14,
             ];
         }
         // Primary authenticated feed matching citydata.traffy.in.th/recent-post after LINE login
@@ -831,6 +1091,175 @@ function get_traffy_request_plan(): array {
     return $plan;
 }
 
+/**
+ * Sync ALL Lampang PAO (org_id=19022) Traffy Fondue cases with exact GPS coordinates into
+ * MySQL `tbl_traffy_geo_archive` so executives and citizens can match GPS purely against the DB.
+ * - First run (or $fullSync=true): paginates all pages (~3,100+ cases across all 13 Amphoes in ~7s).
+ * - Subsequent runs: fast incremental sync stopping once latest `last_activity` matches DB.
+ */
+function sync_traffy_geo_archive(bool $fullSync = false): array {
+    $cfg = get_app_config();
+    $ta = $cfg['traffyAuth'] ?? [];
+    if (empty($ta['token']) && empty($ta['cookie'])) {
+        return ['success' => false, 'skipped' => true, 'reason' => 'no_traffy_auth'];
+    }
+    $orgId = trim((string)($ta['orgId'] ?? LAMPANG_PAO_GROUP_ID));
+    if ($orgId === '' || !ctype_digit($orgId)) {
+        return ['success' => false, 'skipped' => true, 'reason' => 'invalid_org_id'];
+    }
+
+    $pdo = get_db();
+    $existingCount = (int)$pdo->query("SELECT COUNT(*) FROM tbl_traffy_geo_archive")->fetchColumn();
+    $maxStoredActivity = (string)($pdo->query("SELECT MAX(last_activity) FROM tbl_traffy_geo_archive")->fetchColumn() ?: '');
+    $doFull = $fullSync || ($existingCount < 100);
+
+    $headers = build_traffy_headers();
+    $selectCols = 'ticket_id,district,subdistrict,address,coords,local_status_name_th,issue_status_name_th,state_type,local_category_name_th,issue_category_name_th,comment,org_response,photo,reported_at,finished_timestamp,last_activity,star';
+
+    $upsert = $pdo->prepare("INSERT INTO tbl_traffy_geo_archive
+        (ticket_id, state_name, is_completed, problem_type, description, photo_url, location, latitude, longitude, amphoe, tambon, org_name, reported_at, finished_at, last_activity, satisfaction_stars, synced_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE
+            state_name = VALUES(state_name),
+            is_completed = VALUES(is_completed),
+            problem_type = VALUES(problem_type),
+            description = VALUES(description),
+            photo_url = VALUES(photo_url),
+            location = VALUES(location),
+            latitude = VALUES(latitude),
+            longitude = VALUES(longitude),
+            amphoe = VALUES(amphoe),
+            tambon = VALUES(tambon),
+            org_name = VALUES(org_name),
+            reported_at = COALESCE(VALUES(reported_at), reported_at),
+            finished_at = COALESCE(VALUES(finished_at), finished_at),
+            last_activity = VALUES(last_activity),
+            satisfaction_stars = VALUES(satisfaction_stars),
+            synced_at = VALUES(synced_at)");
+
+    $pageSize = 200;
+    $maxPages = $doFull ? 25 : 2;
+    $fetchedTotal = 0;
+    $upsertedTotal = 0;
+    $skippedOutside = 0;
+
+    for ($page = 0; $page < $maxPages; $page++) {
+        $offset = $page * $pageSize;
+        $url = 'https://api.traffy.in.th/postgrest/view_private_post_info?select=' . rawurlencode($selectCols)
+            . '&limit=' . $pageSize . '&offset=' . $offset
+            . '&org_id=eq.' . rawurlencode($orgId)
+            . '&order=last_activity.desc.nullslast,reported_at.desc';
+        $rows = http_get_json($url, $headers, 18);
+        if (!is_array($rows) || empty($rows)) {
+            break;
+        }
+        $fetchedTotal += count($rows);
+        $hitOlderWatermark = false;
+
+        $pdo->beginTransaction();
+        try {
+            foreach ($rows as $r) {
+                if (!is_array($r)) continue;
+                $tid = trim((string)($r['ticket_id'] ?? ''));
+                if ($tid === '') continue;
+
+                $lastActRaw = trim((string)($r['last_activity'] ?? ($r['reported_at'] ?? '')));
+                $lastActTs = parse_traffy_ticket_datetime($lastActRaw);
+                $lastActDb = $lastActTs !== null ? date('Y-m-d H:i:s', $lastActTs) : mb_substr($lastActRaw, 0, 50);
+
+                if (!$doFull && $maxStoredActivity !== '' && $lastActDb !== '' && $lastActDb < $maxStoredActivity) {
+                    $hitOlderWatermark = true;
+                }
+
+                $coords = extract_traffy_coords($r, $r);
+                if ($coords['lat'] === null || $coords['lng'] === null) {
+                    $skippedOutside++;
+                    continue;
+                }
+                // Strictly keep Lampang Province coordinates (17.10..19.50, 98.80..100.25)
+                $geoAmp = resolve_lampang_amphoe_from_coords($coords['lat'], $coords['lng']);
+                if ($geoAmp === null) {
+                    $skippedOutside++;
+                    continue;
+                }
+
+                $distRaw = trim((string)($r['district'] ?? ''));
+                $addrRaw = trim((string)($r['address'] ?? ''));
+                $amphoe = extract_lampang_amphoe_from_text($distRaw);
+                if ($amphoe === '') {
+                    $amphoe = extract_lampang_amphoe_from_text($addrRaw);
+                }
+                if ($amphoe === '') {
+                    $amphoe = $geoAmp['amphoe'];
+                }
+
+                $tambon = trim((string)($r['subdistrict'] ?? ''));
+                if ($tambon === '') {
+                    $tambon = extract_lampang_tambon_from_text($addrRaw);
+                }
+
+                $stateName = trim((string)($r['local_status_name_th'] ?? ($r['issue_status_name_th'] ?? '')));
+                if ($stateName === '') {
+                    $stType = strtolower(trim((string)($r['state_type'] ?? '')));
+                    $stateName = $stType === 'finish' ? 'เสร็จสิ้น' : ($stType === 'inprogress' ? 'กำลังดำเนินการ' : 'รอรับเรื่อง');
+                }
+                $isCompleted = (mb_strpos($stateName, 'เสร็จสิ้น') !== false && mb_strpos($stateName, 'ยกเลิก') === false) ? 1 : 0;
+
+                $probType = trim((string)($r['local_category_name_th'] ?? ($r['issue_category_name_th'] ?? 'ทั่วไป'))) ?: 'ทั่วไป';
+                $desc = trim((string)($r['comment'] ?? ''));
+                $orgResp = trim((string)($r['org_response'] ?? 'อบจ.ลำปาง')) ?: 'อบจ.ลำปาง';
+                $photoUrl = trim((string)($r['photo'] ?? ''));
+
+                $repTs = parse_traffy_ticket_datetime((string)($r['reported_at'] ?? ''));
+                $repDb = $repTs !== null ? date('Y-m-d H:i:s', $repTs) : null;
+                $finTs = parse_traffy_ticket_datetime((string)($r['finished_timestamp'] ?? ''));
+                $finDb = $finTs !== null ? date('Y-m-d H:i:s', $finTs) : null;
+
+                $starVal = (isset($r['star']) && is_numeric($r['star']) && (float)$r['star'] > 0) ? round((float)$r['star'], 2) : null;
+
+                $upsert->execute([
+                    mb_substr($tid, 0, 50),
+                    mb_substr($stateName, 0, 100),
+                    $isCompleted,
+                    mb_substr($probType, 0, 150),
+                    $desc,
+                    $photoUrl,
+                    $addrRaw !== '' ? $addrRaw : trim("ต.{$tambon} อ.{$amphoe} จ.ลำปาง"),
+                    $coords['lat'],
+                    $coords['lng'],
+                    mb_substr($amphoe, 0, 80),
+                    $tambon !== '' ? mb_substr($tambon, 0, 80) : null,
+                    mb_substr($orgResp, 0, 255),
+                    $repDb,
+                    $finDb,
+                    $lastActDb !== '' ? $lastActDb : null,
+                    $starVal,
+                    date('Y-m-d H:i:s'),
+                ]);
+                $upsertedTotal++;
+            }
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
+        }
+
+        if (count($rows) < $pageSize || $hitOlderWatermark) {
+            break;
+        }
+    }
+
+    $totalInDb = (int)$pdo->query("SELECT COUNT(*) FROM tbl_traffy_geo_archive")->fetchColumn();
+    return [
+        'success'        => true,
+        'mode'           => $doFull ? 'full_sync' : 'incremental',
+        'fetched'        => $fetchedTotal,
+        'upserted'       => $upsertedTotal,
+        'skippedOutside' => $skippedOutside,
+        'totalInDb'      => $totalInDb,
+    ];
+}
+
 function collect_complaints_direct(string $mode = 'db', string $triggerSource = 'manual', ?string $scheduledSlot = null): array {
     $startedAt = date('Y-m-d H:i:s');
     $t0 = microtime(true);
@@ -840,12 +1269,19 @@ function collect_complaints_direct(string $mode = 'db', string $triggerSource = 
     foreach ($plan as $step) {
         try {
             $json = http_get_json($step['url'], $step['headers'], (int)$step['timeout']);
-            return save_complaints_from_json($json, $mode, [
+            $res = save_complaints_from_json($json, $mode, [
                 'trigger_source' => $triggerSource,
                 'scheduled_slot' => $scheduledSlot,
                 'started_at'     => $startedAt,
                 'duration_ms'    => (int)round((microtime(true) - $t0) * 1000)
             ]);
+            // Keep DB Geo-Archive synced incrementally (non-fatal)
+            try {
+                $res['geoArchiveSync'] = sync_traffy_geo_archive(false);
+            } catch (Throwable $geoErr) {
+                $res['geoArchiveSync'] = ['success' => false, 'error' => $geoErr->getMessage()];
+            }
+            return $res;
         } catch (Throwable $e) {
             $lastErr = $e;
         }

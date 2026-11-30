@@ -6,7 +6,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="LP-PAO Smart Data" />
-  <meta name="theme-color" content="#064e3b" />
   <link rel="apple-touch-icon" href="./logo_pao.png" />
   <link rel="icon" type="image/png" href="./logo_pao.png" />
   <title>Mobile &amp; iPad Monitor — LP-PAO Smart Data อบจ.ลำปาง</title>
@@ -22,9 +21,25 @@
     }
     .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .no-scrollbar { -ms-overflow-style: none; }
   </style>
   <link rel="stylesheet" href="./css/ux-motion.css" />
+  <style>
+    /* Prevent floating #wsQuickDock ("เมนูลัด / ก+") from overlapping fixed mobile bottom tab bar */
+    @media (max-width: 767px) {
+      body {
+        padding-bottom: calc(8.25rem + env(safe-area-inset-bottom, 0px)) !important;
+      }
+      #wsQuickDock {
+        bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+        left: 12px !important;
+      }
+      #wsQuickMenu {
+        bottom: calc(120px + env(safe-area-inset-bottom, 0px)) !important;
+        left: 12px !important;
+      }
+    }
+  </style>
   <script src="./js/ux-motion.js" defer></script>
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased min-h-screen">
@@ -43,17 +58,17 @@
         <span id="healthBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/15">
           <span class="w-2 h-2 rounded-full bg-slate-300"></span> ตรวจ...
         </span>
-        <button onclick="toggleAutoRefresh()" id="btnAutoRef" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold">⏱️ Auto 60s: ON</button>
-        <button onclick="refreshAll(true)" id="btnRefresh" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold active:scale-95 transition">🔄</button>
+        <button type="button" onclick="toggleAutoRefresh()" id="btnAutoRef" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold">⏱️ Auto 60s: ON</button>
+        <button type="button" onclick="refreshAll(true)" id="btnRefresh" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold active:scale-95 transition">🔄</button>
       </div>
     </div>
 
     <!-- Tablet / iPad Horizontal Tabs (hidden on narrow phone where bottom bar is used) -->
     <div class="hidden md:flex max-w-6xl mx-auto px-5 pb-2 gap-2 text-xs">
-      <button onclick="switchView('overview')" data-view="overview" class="top-tab px-3.5 py-1.5 rounded-lg bg-white text-emerald-950 font-bold">🏠 ภาพรวมสถานการณ์</button>
-      <button onclick="switchView('ops')" data-view="ops" class="top-tab px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 font-semibold">🛠️ สุขภาพระบบ &amp; Log</button>
-      <button onclick="switchView('map')" data-view="map" class="top-tab px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 font-semibold">🗺️ แผนที่ GIS ลำปาง</button>
-      <button onclick="switchView('data')" data-view="data" class="top-tab px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 font-semibold">📋 ข้อมูล 5 ด้านล่าสุด</button>
+      <button type="button" onclick="switchView('overview')" data-view="overview" class="top-tab px-3.5 py-1.5 rounded-lg bg-white text-emerald-950 font-bold">🏠 ภาพรวมสถานการณ์</button>
+      <button type="button" onclick="switchView('ops')" data-view="ops" class="top-tab px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 font-semibold">🛠️ สุขภาพระบบ &amp; Log</button>
+      <button type="button" onclick="switchView('map')" data-view="map" class="top-tab px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 font-semibold">🗺️ แผนที่ GIS ลำปาง</button>
+      <button type="button" onclick="switchView('data')" data-view="data" class="top-tab px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 font-semibold">📋 ข้อมูล 5 ด้านล่าสุด</button>
       <div class="ml-auto flex items-center gap-2">
         <a href="./index.html" class="px-3 py-1.5 rounded-lg bg-pink-600 hover:bg-pink-500 font-semibold">🖥️ Desktop</a>
       </div>
@@ -99,7 +114,7 @@
           <div>
             <div class="text-xs font-bold text-slate-800 mb-2">⚡ สั่งงานด่วนจากมือถือ / iPad</div>
             <div class="grid grid-cols-2 gap-2 text-xs">
-              <button onclick="triggerForceFetchAll()" id="btnFetchNow" class="col-span-2 py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow-sm active:scale-95 transition">⚡ ดึงข้อมูล 5 ด้านทันที</button>
+              <button type="button" onclick="triggerForceFetchAll()" id="btnFetchNow" class="col-span-2 py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow-sm active:scale-95 transition">⚡ ดึงข้อมูล 5 ด้านทันที</button>
               <a href="./db_compare.html" class="py-2 px-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 font-semibold text-center">⚖️ เทียบ DB</a>
               <a href="./emergency_cloud.html" class="py-2 px-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-semibold text-center">☁️ โหมดฉุกเฉิน</a>
               <a href="./server_setup.php" class="py-2 px-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 font-semibold text-center">⚙️ Server/Backup</a>
@@ -116,27 +131,27 @@
 
       <!-- 5 Domain Quick KPI Grid -->
       <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
-        <button onclick="openDataDomain('water')" class="text-left bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm active:scale-95 transition">
+        <button type="button" onclick="openDataDomain('water')" class="text-left bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm active:scale-95 transition">
           <div class="text-xs text-slate-500">🌊 ระดับน้ำ</div>
           <div id="ovWaterCnt" class="text-xl font-extrabold text-sky-700 mt-0.5">-</div>
           <div id="ovWaterSub" class="text-[11px] text-slate-500 truncate">-</div>
         </button>
-        <button onclick="openDataDomain('rainfall')" class="text-left bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm active:scale-95 transition">
+        <button type="button" onclick="openDataDomain('rainfall')" class="text-left bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm active:scale-95 transition">
           <div class="text-xs text-slate-500">🌧️ น้ำฝน 24 ชม.</div>
           <div id="ovRainCnt" class="text-xl font-extrabold text-blue-700 mt-0.5">-</div>
           <div id="ovRainSub" class="text-[11px] text-slate-500 truncate">-</div>
         </button>
-        <button onclick="openDataDomain('drought')" class="text-left bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm active:scale-95 transition">
+        <button type="button" onclick="openDataDomain('drought')" class="text-left bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm active:scale-95 transition">
           <div class="text-xs text-slate-500">🏜️ อ่างเก็บน้ำ</div>
           <div id="ovDamCnt" class="text-xl font-extrabold text-amber-700 mt-0.5">-</div>
           <div id="ovDamSub" class="text-[11px] text-slate-500 truncate">-</div>
         </button>
-        <button onclick="openDataDomain('pm25')" class="text-left bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm active:scale-95 transition">
+        <button type="button" onclick="openDataDomain('pm25')" class="text-left bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm active:scale-95 transition">
           <div class="text-xs text-slate-500">💨 ฝุ่น PM 2.5</div>
           <div id="ovPmCnt" class="text-xl font-extrabold text-purple-700 mt-0.5">-</div>
           <div id="ovPmSub" class="text-[11px] text-slate-500 truncate">-</div>
         </button>
-        <button onclick="openDataDomain('complaints')" class="text-left bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm col-span-2 sm:col-span-1 active:scale-95 transition">
+        <button type="button" onclick="openDataDomain('complaints')" class="text-left bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm col-span-2 sm:col-span-1 active:scale-95 transition">
           <div class="text-xs text-slate-500">📢 Traffy</div>
           <div id="ovCompCnt" class="text-xl font-extrabold text-emerald-700 mt-0.5">-</div>
           <div id="ovCompSub" class="text-[11px] text-slate-500 truncate">-</div>
@@ -147,7 +162,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="font-bold text-sm text-slate-900">🚨 จุดเฝ้าระวัง / เสี่ยงสูงล่าสุด</h2>
-          <button onclick="switchView('map')" class="text-xs font-semibold text-emerald-700">ดูบนแผนที่ →</button>
+          <button type="button" onclick="switchView('map')" class="text-xs font-semibold text-emerald-700">ดูบนแผนที่ →</button>
         </div>
         <div id="hotspotsList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></div>
       </div>
@@ -210,11 +225,11 @@
     <section id="view-data" class="view-pane hidden space-y-3">
       <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-3">
         <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 text-xs">
-          <button onclick="switchDataTab('water')" data-dtab="water" class="dtab shrink-0 px-3 py-2 rounded-xl bg-slate-900 text-white font-bold">🌊 ระดับน้ำ</button>
-          <button onclick="switchDataTab('rainfall')" data-dtab="rainfall" class="dtab shrink-0 px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">🌧️ น้ำฝน</button>
-          <button onclick="switchDataTab('drought')" data-dtab="drought" class="dtab shrink-0 px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">🏜️ อ่างเก็บน้ำ</button>
-          <button onclick="switchDataTab('pm25')" data-dtab="pm25" class="dtab shrink-0 px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">💨 PM 2.5</button>
-          <button onclick="switchDataTab('complaints')" data-dtab="complaints" class="dtab shrink-0 px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">📢 Traffy</button>
+          <button type="button" onclick="switchDataTab('water')" data-dtab="water" class="dtab shrink-0 px-3 py-2 rounded-xl bg-slate-900 text-white font-bold">🌊 ระดับน้ำ</button>
+          <button type="button" onclick="switchDataTab('rainfall')" data-dtab="rainfall" class="dtab shrink-0 px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">🌧️ น้ำฝน</button>
+          <button type="button" onclick="switchDataTab('drought')" data-dtab="drought" class="dtab shrink-0 px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">🏜️ อ่างเก็บน้ำ</button>
+          <button type="button" onclick="switchDataTab('pm25')" data-dtab="pm25" class="dtab shrink-0 px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">💨 PM 2.5</button>
+          <button type="button" onclick="switchDataTab('complaints')" data-dtab="complaints" class="dtab shrink-0 px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">📢 Traffy</button>
         </div>
         <input id="dataSearch" oninput="renderDataCards()" type="text" placeholder="🔍 ค้นหาชื่อสถานี / อำเภอ / รหัส..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50" />
       </div>
@@ -225,16 +240,16 @@
   <!-- Fixed Bottom Navigation Bar for Phone / Narrow Tablet -->
   <nav class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg safe-bottom">
     <div class="grid grid-cols-4 text-[11px]">
-      <button onclick="switchView('overview')" data-view="overview" class="bot-tab py-2.5 flex flex-col items-center justify-center gap-0.5 text-emerald-700 font-bold">
+      <button type="button" onclick="switchView('overview')" data-view="overview" class="bot-tab py-2.5 flex flex-col items-center justify-center gap-0.5 text-emerald-700 font-bold">
         <span class="text-lg leading-none">🏠</span><span>ภาพรวม</span>
       </button>
-      <button onclick="switchView('ops')" data-view="ops" class="bot-tab py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium">
+      <button type="button" onclick="switchView('ops')" data-view="ops" class="bot-tab py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium">
         <span class="text-lg leading-none">🛠️</span><span>ระบบ/Log</span>
       </button>
-      <button onclick="switchView('map')" data-view="map" class="bot-tab py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium">
+      <button type="button" onclick="switchView('map')" data-view="map" class="bot-tab py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium">
         <span class="text-lg leading-none">🗺️</span><span>แผนที่</span>
       </button>
-      <button onclick="switchView('data')" data-view="data" class="bot-tab py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium">
+      <button type="button" onclick="switchView('data')" data-view="data" class="bot-tab py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium">
         <span class="text-lg leading-none">📋</span><span>ข้อมูล</span>
       </button>
     </div>
@@ -486,14 +501,43 @@
         `💾 <b>Backup (.sql.gz):</b> ${bk.count ?? 0} ไฟล์ (ล่าสุด: <code>${esc(bk.latestFile || '-')}</code>, ${bk.latestSizeKb ?? 0} KB) | <b>Spool:</b> ${sto.dbSpoolCount ?? 0}<br/>`
         + `🌐 <b>Domain:</b> หลัก <code>${esc(domPrimary)}</code> | สำรอง <code>${esc(domBackup)}</code>`;
 
-      // Freshness
+      // Freshness (3-tier: Fresh / Partial individual-station lag / Full upstream outage)
       const fr = st.freshness || {};
       const fList = Object.values(fr);
       document.getElementById('opsFreshnessList').innerHTML = fList.length
-        ? fList.map(m => `<div class="flex items-center justify-between p-2 rounded-xl border ${m.isStale ? 'bg-amber-50 border-amber-200' : 'bg-emerald-50/50 border-emerald-200'}">
-            <span><b>${esc(m.moduleLabel || m.module)}</b> (${m.totalStations ?? 0} จุด)</span>
-            <span class="${m.isStale ? 'text-amber-800 font-bold' : 'text-emerald-700 font-semibold'}">${m.isStale ? `⚠️ ค้าง ${m.maxLagHours}h (>${m.thresholdHours}h)` : `✅ สด (${m.maxLagHours}h)`}</span>
-          </div>`).join('')
+        ? fList.map(m => {
+            const total = m.totalStations ?? 0;
+            const staleCnt = m.staleCount ?? 0;
+            const freshCnt = m.freshCount ?? Math.max(0, total - staleCnt);
+            const sev = m.severity || (m.isStale ? (staleCnt > 0 && total > 0 && (staleCnt / total) < 0.25 ? 'partial' : 'stale') : 'fresh');
+            const newestLag = m.newestLagHours ?? m.maxLagHours ?? 0;
+            const staleList = Array.isArray(m.staleStations) ? m.staleStations : [];
+            const staleNames = staleList.slice(0, 3).map(s => `${s.station} (${s.ageHours}h)`).join(', ')
+              + (staleCnt > 3 ? ` +${staleCnt - 3}` : '');
+
+            if (sev === 'stale') {
+              return `<div class="p-2.5 rounded-xl border bg-rose-50 border-rose-200 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span><b>${esc(m.moduleLabel || m.module)}</b> (${total} จุด)</span>
+                  <span class="text-rose-700 font-bold whitespace-nowrap">🚨 ค้างทั้งระบบ ${m.maxLagHours}h (&gt;${m.thresholdHours}h)</span>
+                </div>
+                <div class="text-[11px] text-rose-700/90">ต้นทางไม่อัปเดต ${staleCnt}/${total} จุด${staleNames ? ` · ${esc(staleNames)}` : ''}</div>
+              </div>`;
+            }
+            if (sev === 'partial' && staleCnt > 0) {
+              return `<div class="p-2.5 rounded-xl border bg-emerald-50/40 border-amber-200/90 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span><b>${esc(m.moduleLabel || m.module)}</b> (${freshCnt}/${total} จุดสด)</span>
+                  <span class="text-emerald-700 font-semibold whitespace-nowrap">✅ สด (${newestLag}h) · <span class="text-amber-700 font-bold">ช้ารายจุด ${staleCnt}</span></span>
+                </div>
+                ${staleNames ? `<div class="text-[11px] text-amber-800/90 truncate" title="${esc(staleList.map(s => `${s.station} (${s.ageHours}h)`).join(', '))}">สถานีต้นทางส่งช้า: ${esc(staleNames)}</div>` : ''}
+              </div>`;
+            }
+            return `<div class="flex items-center justify-between p-2 rounded-xl border bg-emerald-50/50 border-emerald-200">
+              <span><b>${esc(m.moduleLabel || m.module)}</b> (${total} จุด)</span>
+              <span class="text-emerald-700 font-semibold whitespace-nowrap">✅ สด (${newestLag}h)</span>
+            </div>`;
+          }).join('')
         : '<div class="text-slate-400">ยังไม่มีข้อมูลสรุปความสด</div>';
 
       // Retry Queue
@@ -551,6 +595,14 @@
           .bindPopup(`<b>🏜️ ${esc(d.name)}</b><br/>ความจุ: ${d.capacity} ล้าน ม³<br/>กักเก็บ: ${d.volume} (${d.percent}%)`)
           .addTo(mapLayer);
       });
+      (store.complaints || []).forEach(c => {
+        if (c.latitude != null && c.longitude != null) {
+          const isDone = String(c.state_name || '').includes('เสร็จสิ้น');
+          L.circleMarker([Number(c.latitude), Number(c.longitude)], { radius: 8, color: '#fff', weight: 2, fillColor: isDone ? '#16a34a' : '#ec4899', fillOpacity: 0.92 })
+            .bindPopup(`<b>📢 #${esc(c.ticket_id)} (${esc(c.state_name)})</b><br/>${esc(c.problem_type || 'ทั่วไป')}<br/>${esc(c.amphoe ? 'อ.' + c.amphoe : (c.location || ''))}<br/><a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.latitude + ',' + c.longitude)}" target="_blank" rel="noopener" style="color:#047857;font-weight:bold;">🗺️ นำทาง Google Maps</a>`)
+            .addTo(mapLayer);
+        }
+      });
     }
 
     function renderDataCards() {
@@ -598,10 +650,14 @@
             <div class="text-[11px] text-slate-400">เฉลี่ย 24 ชม.: ${r.pm25_avg_24h ?? 'ไม่มีข้อมูล'}</div>
           </div>`;
         }
-        return `<div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm text-xs space-y-1">
-          <div class="flex justify-between gap-2"><b class="font-mono text-slate-900">${esc(r.ticket_id)}</b><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">${esc(r.state_name)}</span></div>
-          <div class="text-slate-700 font-medium">${esc(r.problem_type || '-')} — ${esc(r.org_name || '-')}</div>
-          <div class="text-[11px] text-slate-400">${esc(r.agency_status || '-')} · ${esc(r.ticket_datetime || '-')}</div>
+        return `<div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm text-xs space-y-1.5">
+          <div class="flex justify-between gap-2"><b class="font-mono text-slate-900">#${esc(r.ticket_id)}</b><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${String(r.state_name || '').includes('เสร็จสิ้น') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">${esc(r.state_name)}</span></div>
+          <div class="text-slate-700 font-semibold">${esc(r.problem_type || '-')} · ${esc(r.amphoe ? 'อ.' + r.amphoe + (r.tambon ? ' ต.' + r.tambon : '') : (r.location || 'จ.ลำปาง'))}</div>
+          <div class="text-[11px] text-slate-500">${esc(r.latest_event_title ? 'ล่าสุด: ' + r.latest_event_title : (r.agency_status || '-'))} · ${esc(r.pao_accepted_thai_dt || r.ticket_datetime || '-')}</div>
+          <div class="pt-1 flex flex-wrap gap-1.5">
+            ${(r.latitude != null && r.longitude != null) ? `<a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(r.latitude + ',' + r.longitude)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-[11px]">🗺️ นำทาง</a>` : ''}
+            <a href="https://fondue.traffy.in.th/detail?ticket_id=${encodeURIComponent(r.ticket_id)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-bold text-[11px]">🔗 เปิดใน Traffy</a>
+          </div>
         </div>`;
       }).join('');
     }

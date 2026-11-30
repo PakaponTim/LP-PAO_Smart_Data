@@ -96,6 +96,7 @@ tbody tr {
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
 .ws-dock-btn:hover {
@@ -226,5 +227,137 @@ main footer, body > footer {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+}
+
+/* ==================== SAFARI (iOS / iPadOS / macOS) & ALL-ASPECT-RATIO ADAPTIVE LAYER ==================== */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Dynamic viewport height fix for iOS Safari address bar (prevents top/bottom clipping) */
+@supports (height: 100dvh) {
+  body.h-screen,
+  .h-screen {
+    height: 100dvh !important;
+  }
+  #systemLauncherOverlay {
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+}
+
+/* Prevent iOS Safari auto-zoom when focusing search/login inputs */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 767px) {
+    input[type="text"],
+    input[type="search"],
+    input[type="password"],
+    input[type="email"],
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+/* System Launcher Hub ("เลือกระบบ") — Safari Safe-Area & Adaptive All-Aspect-Ratio Layout */
+#systemLauncherOverlay {
+  height: 100vh;
+  max-height: 100vh;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  padding:
+    max(8px, env(safe-area-inset-top))
+    max(8px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left)) !important;
+  overflow: hidden !important;
+  overscroll-behavior: contain;
+}
+
+#systemLauncherCard {
+  width: 100%;
+  max-width: min(1240px, 100%);
+  height: auto;
+  max-height: 100% !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+}
+
+#launcherHeader,
+#launcherFooter {
+  flex: 0 0 auto;
+}
+
+#launcherScrollArea {
+  flex: 1 1 auto;
+  min-height: 0; /* Critical for Safari Flexbox scrolling */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#launcherGrid .launcher-card {
+  -webkit-appearance: none;
+  appearance: none;
+  flex-shrink: 0;
+}
+
+/* Smartphone Portrait (< 640px): maximize visible card area & keep header/footer crisp */
+@media (max-width: 639px) {
+  #systemLauncherCard {
+    border-radius: 22px;
+  }
+  #launcherHeader {
+    padding: 12px 14px !important;
+    gap: 10px !important;
+  }
+  #launcherHeader h2 {
+    font-size: 1.3rem !important;
+  }
+  #launcherHeader img {
+    width: 40px !important;
+    height: 40px !important;
+  }
+  #launcherScrollArea {
+    padding: 12px !important;
+  }
+  #launcherFooter {
+    padding: 10px 12px !important;
+    gap: 8px !important;
+  }
+}
+
+/* Short Viewports: iPhone Landscape (e.g. 844x390), iPad Split-View, & Compact Laptops (1366x768) */
+@media (max-height: 700px) {
+  #launcherHeader {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    gap: 8px !important;
+  }
+  #launcherHeader p {
+    display: none;
+  }
+  #launcherScrollArea {
+    padding: 12px 14px !important;
+  }
+  #launcherGrid .launcher-card {
+    padding: 12px !important;
+  }
+  #launcherFooter {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+}
+
+/* Ultrawide & Large PC Monitors (>= 1600px) */
+@media (min-width: 1600px) {
+  #systemLauncherCard {
+    max-width: 1360px;
   }
 }

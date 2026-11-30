@@ -574,6 +574,7 @@ function check_upstream_freshness(string $module, array $observations, ?int $now
         if ($ageSec > $thresholdSec) {
             $staleStations[] = [
                 'station'  => $obs['station'],
+                'agency'   => $obs['agency'] ?? '',
                 'datetime' => $obs['datetime'],
                 'ageHours' => round($ageSec / 3600, 1),
             ];
@@ -586,23 +587,39 @@ function check_upstream_freshness(string $module, array $observations, ?int $now
         return $b['ageHours'] <=> $a['ageHours'];
     });
 
+    $totalObs = count($observations);
+    $staleCount = count($staleStations);
+    $staleRatio = $totalObs > 0 ? ($staleCount / $totalObs) : 0.0;
+    $newestLagHours = $newestTs > 0 ? round(max(0, $nowTs - $newestTs) / 3600, 1) : 0.0;
+    $isUpstreamOutage = ($totalObs > 0 && $newestTs > 0 && ($nowTs - $newestTs) > $thresholdSec);
+    $severity = 'fresh';
+    if ($isUpstreamOutage || $staleRatio >= 0.25) {
+        $severity = 'stale';
+    } elseif ($staleCount > 0) {
+        $severity = 'partial';
+    }
+
     $maxLagHours = !empty($staleStations)
         ? (float)$staleStations[0]['ageHours']
-        : ($newestTs > 0 ? round(($nowTs - $newestTs) / 3600, 1) : 0.0);
-    $latestObsAt = !empty($staleStations)
-        ? (string)$staleStations[0]['datetime']
-        : ($newestTs > 0 ? date('Y-m-d H:i:s', $newestTs) : null);
+        : $newestLagHours;
+    $latestObsAt = $newestTs > 0
+        ? date('Y-m-d H:i:s', $newestTs)
+        : (!empty($staleStations) ? (string)$staleStations[0]['datetime'] : null);
 
     $report = [
         'module'         => $module,
         'moduleLabel'    => SYSTEM_LOG_MODULE_LABELS[$module] ?? $module,
         'checkedAt'      => date('Y-m-d H:i:s', $nowTs),
         'thresholdHours' => $thresholdHours,
-        'totalStations'  => count($observations),
+        'totalStations'  => $totalObs,
         'freshCount'     => $freshCount,
-        'staleCount'     => count($staleStations),
+        'staleCount'     => $staleCount,
+        'stalePercent'   => round($staleRatio * 100, 1),
         'unknownCount'   => $unknownCount,
-        'isStale'        => !empty($staleStations),
+        'severity'       => $severity,
+        'isStale'        => ($severity === 'stale'),
+        'isPartialStale' => ($severity === 'partial'),
+        'newestLagHours' => $newestLagHours,
         'maxLagHours'    => $maxLagHours,
         'latestObsAt'    => $latestObsAt,
         'newestUpstream' => $newestTs > 0 ? date('Y-m-d H:i:s', $newestTs) : null,
@@ -628,23 +645,16 @@ function check_upstream_freshness(string $module, array $observations, ?int $now
 
         if ($shouldWarn) {
             $topNames = array_map(function ($s) {
-                return "{$s['station']} (ค้าง {$s['ageHours']} ชม., ล่าสุด {$s['datetime']})";
+                $ag = !empty($s['agency']) && strpos($s['station'], '(' . $s['agency'] . ')') === false ? " [{$s['agency']}]" : '';
+                return "{$s['station']}{$ag} (ค้าง {$s['ageHours']} ชม., ล่าสุด {$s['datetime']})";
             }, array_slice($staleStations, 0, 5));
             $moreCount = max(0, count($staleStations) - 5);
             $extra = $moreCount > 0 ? " และอีก {$moreCount} สถานี" : '';
+            $scopeLabel = $severity === 'stale'
+                ? "ต้นทางหยุดอัปเดตภาพรวมเกิน {$thresholdHours} ชม."
+                : "ต้นทางภาพรวมสดปกติ (ล่าสุด {$newestLagHours} ชม.) แต่พบสถานีส่งช้าเฉพาะจุด";
 
-            // 6. Auto daily full MySQL dump (.sql.gz) + retention pruning
-        if (file_exists(__DIR__ . '/backup_manager.php')) {
-            require_once __DIR__ . '/backup_manager.php';
-            try {
-                $bk = run_daily_db_backup_if_due();
-                $stats['dailyBackup'] = $bk['filename'] ?? ($bk['reason'] ?? 'ok');
-            } catch (Throwable $e) {
-                $stats['dailyBackup'] = 'error: ' . $e->getMessage();
-            }
-        }
-
-        sys_log_record([
+            sys_log_record([
                 'module'         => 'freshness',
                 'action'         => 'ตรวจความสดข้อมูลต้นทาง: ' . ($report['moduleLabel']),
                 'status'         => 'warning',
@@ -652,8 +662,8 @@ function check_upstream_freshness(string $module, array $observations, ?int $now
                 'started_at'     => date('Y-m-d H:i:s', $nowTs),
                 'finished_at'    => date('Y-m-d H:i:s', $nowTs),
                 'duration_ms'    => 1,
-                'row_count'      => count($staleStations),
-                'summary'        => "พบ {$report['moduleLabel']} ต้นทางไม่อัปเดตเกิน {$thresholdHours} ชม. จำนวน " . count($staleStations) . "/" . count($observations) . " สถานี: " . implode(', ', $topNames) . $extra,
+                'row_count'      => $staleCount,
+                'summary'        => "{$report['moduleLabel']}: {$scopeLabel} {$staleCount}/{$totalObs} สถานี: " . implode(', ', $topNames) . $extra,
                 'meta'           => $report,
             ]);
         }

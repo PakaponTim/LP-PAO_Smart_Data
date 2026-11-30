@@ -1,8 +1,10 @@
 {
-    "primary_domain": "https://water.your-domain.com/LP-PAO_Smart_Data",
-    "backup_domain": "https://backup-water.your-domain.com/LP-PAO_Smart_Data",
+    "primary_domain": "https://service.lp-pao.go.th/service1",
+    "backup_domain": "",
     "local_dev_url": "http://127.0.0.1:7000",
-    "extra_allowed_origins": [],
+    "extra_allowed_origins": [
+        "https://service.lp-pao.go.th"
+    ],
     "failover_auto_ping_backup": true,
-    "notes": "เปลี่ยน primary_domain เมื่อย้ายโดเมนหลัก และใส่ backup_domain เพื่อใช้เป็นโดเมนสำรองตัวที่ 2 (แก้ไขไฟล์นี้โดยตรง หรือตั้งผ่านหน้า server_setup.php ก็ได้)"
+    "notes": "ชี้ primary_domain ไปยัง Production จริง (https://service.lp-pao.go.th/service1) เพื่อให้ GitHub Actions Ping และ Failover ทำงานตรงกัน"
 }

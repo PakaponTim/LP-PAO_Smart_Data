@@ -22,6 +22,7 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 1
 
       - name: Setup PHP
@@ -99,15 +100,29 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BRANCH="${GITHUB_REF_NAME:-main}"
           git add cloud_snapshots/
           if git diff --staged --quiet; then
             echo "No new snapshot files to commit."
-          else
-            TIMESTAMP=$(TZ='Asia/Bangkok' date +'%Y-%m-%d %H:%M:%S')
-            git commit -m "chore(snapshot): auto-collect Lampang data at ${TIMESTAMP} ICT"
-            git pull --rebase origin "${GITHUB_REF_NAME}"
-            git push origin "${GITHUB_REF_NAME}"
+            exit 0
           fi
+          TIMESTAMP=$(TZ='Asia/Bangkok' date +'%Y-%m-%d %H:%M:%S')
+          git commit -m "chore(snapshot): auto-collect Lampang data at ${TIMESTAMP} ICT"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${BRANCH}"; then
+              echo "Pushed snapshot cleanly on attempt ${attempt}."
+              exit 0
+            fi
+            echo "Remote advanced (attempt ${attempt}); syncing onto origin/${BRANCH} cleanly..."
+            git fetch origin "${BRANCH}"
+            if ! git rebase -X theirs "origin/${BRANCH}"; then
+              git rebase --abort || true
+              git reset --soft "origin/${BRANCH}"
+              git add cloud_snapshots/
+              git commit -m "chore(snapshot): auto-collect Lampang data at ${TIMESTAMP} ICT"
+            fi
+          done
+          git push origin "HEAD:${BRANCH}"
 
       - name: Cleanup Old Workflow Runs (Keep Latest 1 Only)
         if: always()

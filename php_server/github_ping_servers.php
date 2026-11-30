@@ -35,14 +35,28 @@ if (empty($targets)) {
     $results = [];
 } else {
     $cronSecret = trim((string)(getenv('WATER_CRON_SECRET') ?: env_val('CRON_SECRET', '')));
+    $healthByRole = [
+        'primary' => !empty($dCfg['resolved']['primary']['active']) ? ($dCfg['resolved']['primary']['health'] ?? '') : '',
+        'backup'  => !empty($dCfg['resolved']['backup']['active'])  ? ($dCfg['resolved']['backup']['health'] ?? '')  : '',
+    ];
     $results = [];
     foreach ($targets as $role => $url) {
         $t0 = microtime(true);
         $httpCode = 0;
         $err = '';
-        $signedHeaders = ($cronSecret !== '') ? security_sign_cron_headers($url, $cronSecret) : [];
+        $probeUrl = $url;
+        $usedHealthFallback = false;
+
+        // If Production locks cron.php with CRON_SECRET and GitHub has no WATER_CRON_SECRET set,
+        // probe the public /api/health endpoint directly (Production's own Linux crontab handles 30-min collection).
+        if ($cronSecret === '' && !empty($healthByRole[$role])) {
+            $probeUrl = $healthByRole[$role];
+            $usedHealthFallback = true;
+        }
+
+        $signedHeaders = ($cronSecret !== '' && !$usedHealthFallback) ? security_sign_cron_headers($probeUrl, $cronSecret) : [];
         for ($attempt = 1; $attempt <= 2; $attempt++) {
-            $ch = curl_init($url);
+            $ch = curl_init($probeUrl);
             $opts = [
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_TIMEOUT        => 22,
@@ -60,11 +74,18 @@ if (empty($targets)) {
             $err = curl_error($ch);
             curl_close($ch);
             if ($httpCode >= 200 && $httpCode < 400) break;
+            // Fallback to health endpoint if cron.php returned 403 (CRON_SECRET protected)
+            if ($httpCode === 403 && !$usedHealthFallback && !empty($healthByRole[$role])) {
+                $probeUrl = $healthByRole[$role];
+                $signedHeaders = [];
+                $usedHealthFallback = true;
+            }
         }
         $durMs = (int)round((microtime(true) - $t0) * 1000);
         $ok = ($httpCode >= 200 && $httpCode < 400);
-        $results[$role] = ['url' => $url, 'ok' => $ok, 'httpCode' => $httpCode, 'durationMs' => $durMs, 'error' => $err];
-        echo sprintf("[Ping-Servers] %-7s => %s | HTTP %d (%dms) %s\n", strtoupper($role), $url, $httpCode, $durMs, $ok ? 'OK' : "DOWN ({$err})");
+        $results[$role] = ['url' => $probeUrl, 'ok' => $ok, 'httpCode' => $httpCode, 'durationMs' => $durMs, 'error' => $err];
+        $modeNote = $usedHealthFallback ? ' [health-probe]' : ' [cron-signed]';
+        echo sprintf("[Ping-Servers] %-7s => %s | HTTP %d (%dms) %s%s\n", strtoupper($role), $probeUrl, $httpCode, $durMs, $ok ? 'OK' : "DOWN ({$err})", $modeNote);
     }
 
     $pOk = isset($results['primary']) ? $results['primary']['ok'] : null;

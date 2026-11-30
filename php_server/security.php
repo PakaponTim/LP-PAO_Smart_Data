@@ -337,6 +337,60 @@ function security_is_allowed_origin(string $origin): bool {
     return false;
 }
 
+/**
+ * Return strict White Link URL prefixes allowed to call our APIs without an external Agency X-API-Key.
+ * Protects against both external domains AND sibling apps hosted on the same domain (e.g. /service2/).
+ */
+function security_get_white_link_prefixes(): array {
+    $dCfg = function_exists('get_domain_config') ? get_domain_config() : [];
+    $prefixes = [
+        'http://127.0.0.1:7000/',
+        'http://localhost:7000/',
+    ];
+    foreach (($dCfg['allowed_white_links'] ?? []) as $wl) {
+        $u = trim((string)$wl);
+        if ($u !== '' && preg_match('#^https?://#i', $u)) {
+            $prefixes[] = $u;
+        }
+    }
+    foreach ([$dCfg['primary_domain'] ?? '', $dCfg['backup_domain'] ?? ''] as $base) {
+        $b = rtrim(trim((string)$base), '/');
+        if ($b !== '' && strpos($b, 'your-domain.com') === false && preg_match('#^https?://#i', $b)) {
+            $prefixes[] = $b . '/';
+        }
+    }
+    return array_values(array_unique($prefixes));
+}
+
+/**
+ * Verify incoming browser/API request matches our strict White Link URL prefix allowlist.
+ */
+function security_is_allowed_white_link(string $referer, string $origin = '', string $secFetchSite = ''): bool {
+    if (PHP_SAPI === 'cli' || is_local_loopback_request()) {
+        return true;
+    }
+    $sfs = strtolower(trim($secFetchSite));
+    if ($sfs === 'cross-site') {
+        return false;
+    }
+    if ($origin !== '' && !security_is_allowed_origin($origin)) {
+        return false;
+    }
+    $ref = trim($referer);
+    if ($ref !== '') {
+        $refLower = strtolower($ref);
+        foreach (security_get_white_link_prefixes() as $prefix) {
+            $pLower = strtolower($prefix);
+            if ($refLower === rtrim($pLower, '/') || strpos($refLower, $pLower) === 0) {
+                return true;
+            }
+        }
+        // Referer was provided, and it did NOT match any whitelisted URL prefix (e.g. /service2/ or foreign site)
+        return false;
+    }
+    return true;
+}
+
 function security_get_or_issue_setup_csrf(): string {
     $cookieName = 'ws2_setup_csrf';
     $tok = (string)($_COOKIE[$cookieName] ?? '');

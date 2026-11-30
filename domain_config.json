@@ -5,6 +5,13 @@
     "extra_allowed_origins": [
         "https://service.lp-pao.go.th"
     ],
+    "allowed_white_links": [
+        "https://service.lp-pao.go.th/service1/",
+        "https://service.lp-pao.go.th/service1/public.html",
+        "https://service.lp-pao.go.th/service1/mobile.html",
+        "https://service.lp-pao.go.th/service1/index.html",
+        "https://service.lp-pao.go.th/service1/login.html"
+    ],
     "failover_auto_ping_backup": true,
-    "notes": "ชี้ primary_domain ไปยัง Production จริง (https://service.lp-pao.go.th/service1) เพื่อให้ GitHub Actions Ping และ Failover ทำงานตรงกัน"
+    "notes": "ล็อก White Link เฉพาะ https://service.lp-pao.go.th/service1/ เพื่อป้องกันโดเมนอื่นหรือระบบอื่นบนโฮสต์เดียวกันมาเรียกใช้ API โดยไม่ได้รับอนุญาต"
 }

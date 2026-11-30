@@ -36,34 +36,40 @@ if (is_strict_auth_required() && $reqHost !== '' && !security_is_allowed_host($r
     exit;
 }
 
-// Strict Domain-Locked CORS (NO wildcard '*' — prevents unauthorized websites from hijacking/hogging our API!)
+// Strict Domain & White-Link Locked CORS (NO wildcard '*' — prevents external domains AND sibling paths like /service2/ from hijacking our API!)
 // External third-party domains MUST present a valid Admin-issued Agency X-API-Key.
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+$referer = $_SERVER['HTTP_REFERER'] ?? '';
+$secFetchSite = $_SERVER['HTTP_SEC_FETCH_SITE'] ?? '';
 $isPublicOpenApi = (strpos($uri, '/api/public/') === 0 && strpos($uri, '/api/public/admin/') !== 0);
 if ($isPublicOpenApi) {
+    $hasValidAgencyKey = function_exists('public_authenticate_api_key') && (public_authenticate_api_key() !== null);
+    $isAdminAuthed = function_exists('auth_is_admin_session') && auth_is_admin_session();
+    $whiteLinkOk = security_is_allowed_white_link($referer, $origin, $secFetchSite);
+
     if ($origin !== '') {
-        if (security_is_allowed_origin($origin)) {
+        if ($whiteLinkOk || $hasValidAgencyKey || $isAdminAuthed) {
             header("Access-Control-Allow-Origin: {$origin}");
             header('Vary: Origin');
             header('Access-Control-Allow-Methods: GET, OPTIONS');
             header('Access-Control-Allow-Headers: Content-Type, X-API-Key, Authorization');
-        } else {
-            $hasValidAgencyKey = function_exists('public_authenticate_api_key') && (public_authenticate_api_key() !== null);
-            if ($hasValidAgencyKey) {
-                header("Access-Control-Allow-Origin: {$origin}");
-                header('Vary: Origin');
-                header('Access-Control-Allow-Methods: GET, OPTIONS');
-                header('Access-Control-Allow-Headers: Content-Type, X-API-Key, Authorization');
-            } elseif ($method !== 'OPTIONS') {
-                http_response_code(403);
-                header('Content-Type: application/json; charset=utf-8');
-                echo json_encode([
-                    'success' => false,
-                    'error'   => 'Forbidden: cross-origin domain not authorized. Please request an official Agency X-API-Key from LP-PAO.'
-                ], JSON_UNESCAPED_UNICODE);
-                exit;
-            }
+        } elseif ($method !== 'OPTIONS') {
+            http_response_code(403);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => false,
+                'error'   => 'Forbidden: domain/URL is not in LP-PAO White Link allowlist. Please request an official Agency X-API-Key.'
+            ], JSON_UNESCAPED_UNICODE);
+            exit;
         }
+    } elseif ($method !== 'OPTIONS' && !$whiteLinkOk && !$hasValidAgencyKey && !$isAdminAuthed) {
+        http_response_code(403);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'success' => false,
+            'error'   => 'Forbidden: Referrer URL is not in LP-PAO White Link allowlist (https://service.lp-pao.go.th/service1/).'
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
     }
 } elseif ($origin !== '') {
     if (security_is_allowed_origin($origin)) {

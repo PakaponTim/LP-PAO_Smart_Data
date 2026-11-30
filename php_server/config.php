@@ -12,7 +12,10 @@ define('LP_PAO_UI_DIR', LP_PAO_ROOT . DIRECTORY_SEPARATOR . 'backend_ui');
 define('LP_PAO_RUNTIME_DIR', LP_PAO_ROOT . DIRECTORY_SEPARATOR . 'runtime' . DIRECTORY_SEPARATOR . 'php_7000');
 
 function ensure_runtime_htaccess(string $dir): void {
-    if (!is_dir($dir)) @mkdir($dir, 0777, true);
+    if (!is_dir($dir)) @mkdir($dir, 0700, true);
+    if (DIRECTORY_SEPARATOR === '/') {
+        @chmod($dir, 0700);
+    }
     $ht = $dir . DIRECTORY_SEPARATOR . '.htaccess';
     if (!file_exists($ht)) {
         @file_put_contents($ht, "<Files \"*\">\n  <IfModule mod_authz_core.c>\n    Require all denied\n  </IfModule>\n  <IfModule !mod_authz_core.c>\n    Order allow,deny\n    Deny from all\n  </IfModule>\n</Files>\n");
@@ -97,8 +100,104 @@ function get_db(): PDO {
         }
     }
 
+    try {
+        $pdo->exec("SET time_zone = '+07:00'");
+    } catch (Throwable $tzErr) {
+        // Ignore if server disallows session time_zone
+    }
+
     ensure_all_tables($pdo, $db);
+    ensure_complaints_geo_columns($pdo, $db);
     return $pdo;
+}
+
+function ensure_complaints_geo_columns(PDO $pdo, string $dbName = 'lp_pao_smart_data'): void {
+    static $checked = false;
+    if ($checked) return;
+
+    $flagFile = LP_PAO_RUNTIME_DIR . DIRECTORY_SEPARATOR . 'schema_geo_v3_' . preg_replace('/[^a-zA-Z0-9_]/', '', $dbName) . '.flag';
+    if (file_exists($flagFile)) {
+        $checked = true;
+        return;
+    }
+
+    try {
+        $cols = $pdo->query("SHOW COLUMNS FROM `tbl_complaints_monitoring`")->fetchAll(PDO::FETCH_COLUMN);
+        $colSet = array_flip($cols ?: []);
+        if (!isset($colSet['agency_status'])) {
+            $pdo->exec("ALTER TABLE `tbl_complaints_monitoring` ADD COLUMN `agency_status` varchar(255) DEFAULT NULL");
+        }
+        if (!isset($colSet['is_in_scope'])) {
+            $pdo->exec("ALTER TABLE `tbl_complaints_monitoring` ADD COLUMN `is_in_scope` tinyint(1) DEFAULT 1");
+        }
+        if (!isset($colSet['latitude'])) {
+            $pdo->exec("ALTER TABLE `tbl_complaints_monitoring` ADD COLUMN `latitude` decimal(10,7) DEFAULT NULL");
+        }
+        if (!isset($colSet['longitude'])) {
+            $pdo->exec("ALTER TABLE `tbl_complaints_monitoring` ADD COLUMN `longitude` decimal(10,7) DEFAULT NULL");
+        }
+        if (!isset($colSet['amphoe'])) {
+            $pdo->exec("ALTER TABLE `tbl_complaints_monitoring` ADD COLUMN `amphoe` varchar(80) DEFAULT NULL");
+        }
+        if (!isset($colSet['tambon'])) {
+            $pdo->exec("ALTER TABLE `tbl_complaints_monitoring` ADD COLUMN `tambon` varchar(80) DEFAULT NULL");
+        }
+
+        // Dedicated Database Geo-Archive for all Lampang Traffy Fondue cases (used for fast DB-only GPS matching)
+        $pdo->exec("CREATE TABLE IF NOT EXISTS `tbl_traffy_geo_archive` (
+          `id` bigint(20) NOT NULL AUTO_INCREMENT,
+          `ticket_id` varchar(50) NOT NULL,
+          `state_name` varchar(100) NOT NULL DEFAULT 'รอรับเรื่อง',
+          `is_completed` tinyint(1) NOT NULL DEFAULT 0,
+          `problem_type` varchar(150) DEFAULT 'ทั่วไป',
+          `description` text,
+          `photo_url` text,
+          `location` text,
+          `latitude` decimal(10,7) NOT NULL,
+          `longitude` decimal(10,7) NOT NULL,
+          `amphoe` varchar(80) NOT NULL,
+          `tambon` varchar(80) DEFAULT NULL,
+          `org_name` varchar(255) DEFAULT 'อบจ.ลำปาง',
+          `reported_at` varchar(50) DEFAULT NULL,
+          `finished_at` varchar(50) DEFAULT NULL,
+          `last_activity` varchar(50) DEFAULT NULL,
+          `satisfaction_stars` decimal(3,2) DEFAULT NULL,
+          `synced_at` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          PRIMARY KEY (`id`),
+          UNIQUE KEY `uk_geo_ticket_id` (`ticket_id`),
+          KEY `idx_geo_amphoe_done` (`amphoe`, `is_completed`),
+          KEY `idx_geo_lat_lng` (`latitude`, `longitude`),
+          KEY `idx_geo_last_activity` (`last_activity`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+        // Geo-tagged Field Notes / Remarks with Done/Pending Switcher for all logged-in staff roles (never public citizens)
+        $pdo->exec("CREATE TABLE IF NOT EXISTS `tbl_traffy_field_notes` (
+          `id` bigint(20) NOT NULL AUTO_INCREMENT,
+          `ticket_id` varchar(50) DEFAULT NULL,
+          `amphoe` varchar(80) NOT NULL,
+          `tambon` varchar(80) DEFAULT NULL,
+          `location_label` varchar(255) DEFAULT NULL,
+          `latitude` decimal(10,7) DEFAULT NULL,
+          `longitude` decimal(10,7) DEFAULT NULL,
+          `note_text` text NOT NULL,
+          `is_done` tinyint(1) NOT NULL DEFAULT 0,
+          `created_by` varchar(100) NOT NULL,
+          `created_role` varchar(50) DEFAULT NULL,
+          `updated_by` varchar(100) DEFAULT NULL,
+          `done_at` datetime DEFAULT NULL,
+          `created_at` datetime NULL DEFAULT CURRENT_TIMESTAMP,
+          `updated_at` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          PRIMARY KEY (`id`),
+          KEY `idx_fn_amphoe_done` (`amphoe`, `is_done`),
+          KEY `idx_fn_ticket` (`ticket_id`),
+          KEY `idx_fn_lat_lng` (`latitude`, `longitude`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+        @file_put_contents($flagFile, date('c'));
+    } catch (Throwable $e) {
+        // Ignore if table not ready yet
+    }
+    $checked = true;
 }
 
 function ensure_all_tables(PDO $pdo, string $dbName = 'lp_pao_smart_data'): void {
@@ -125,9 +224,9 @@ function ensure_all_tables(PDO $pdo, string $dbName = 'lp_pao_smart_data'): void
       `current_rain_mm` decimal(5,2) DEFAULT NULL,
       `forecast_rain_24h_mm` decimal(5,2) DEFAULT NULL,
       `risk_level` varchar(50) DEFAULT NULL,
-      `recorded_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-      `created_add` timestamp NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
-      `updated_add` timestamp NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+      `recorded_at` datetime NULL DEFAULT CURRENT_TIMESTAMP,
+      `created_add` datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+      `updated_add` datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
       PRIMARY KEY (`id`),
       KEY `idx_amphoe` (`amphoe`),
       KEY `idx_risk_level` (`risk_level`),
@@ -144,8 +243,8 @@ function ensure_all_tables(PDO $pdo, string $dbName = 'lp_pao_smart_data'): void
       `rain_status` varchar(50) DEFAULT NULL,
       `measured_time` varchar(50) DEFAULT NULL,
       `record_date` varchar(100) DEFAULT NULL,
-      `recorded_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-      `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+      `recorded_at` datetime NULL DEFAULT CURRENT_TIMESTAMP,
+      `created_at` datetime NULL DEFAULT CURRENT_TIMESTAMP,
       PRIMARY KEY (`id`),
       KEY `idx_station` (`station_name`),
       KEY `idx_station_recorded` (`station_name`,`recorded_at`),
@@ -164,7 +263,7 @@ function ensure_all_tables(PDO $pdo, string $dbName = 'lp_pao_smart_data'): void
       `water_percent` varchar(20) DEFAULT NULL,
       `usable_water_m_cum` decimal(12,4) DEFAULT NULL,
       `discharge_m_cum` decimal(12,4) DEFAULT NULL,
-      `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+      `created_at` datetime NULL DEFAULT CURRENT_TIMESTAMP,
       PRIMARY KEY (`id`),
       KEY `idx_dam_recorded` (`dam_name`,`recorded_at`),
       KEY `idx_recorded_at` (`recorded_at`)
@@ -182,7 +281,7 @@ function ensure_all_tables(PDO $pdo, string $dbName = 'lp_pao_smart_data'): void
       `pm25_value` decimal(6,2) DEFAULT NULL,
       `pm25_avg_24h` decimal(6,2) DEFAULT NULL,
       `air_quality_status` varchar(100) DEFAULT NULL,
-      `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+      `created_at` datetime NULL DEFAULT CURRENT_TIMESTAMP,
       PRIMARY KEY (`id`),
       KEY `idx_station_recorded` (`station_name`,`recorded_at`),
       KEY `idx_recorded_at` (`recorded_at`)
@@ -203,7 +302,7 @@ function ensure_all_tables(PDO $pdo, string $dbName = 'lp_pao_smart_data'): void
       `raw_timeline` longtext,
       `is_in_scope` tinyint(1) DEFAULT '1',
       `recorded_at` datetime NOT NULL,
-      `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+      `created_at` datetime NULL DEFAULT CURRENT_TIMESTAMP,
       PRIMARY KEY (`id`),
       UNIQUE KEY `ticket_id` (`ticket_id`),
       KEY `idx_state` (`state_name`),
@@ -217,15 +316,17 @@ function ensure_all_tables(PDO $pdo, string $dbName = 'lp_pao_smart_data'): void
       `alert_level` enum('info','warning','critical') NOT NULL,
       `alert_title` varchar(255) NOT NULL,
       `alert_message` text NOT NULL,
-      `trigger_value` varchar(100) DEFAULT NULL,
+      `trigger_value` varchar(1000) DEFAULT NULL,
       `threshold_value` varchar(100) DEFAULT NULL,
       `station_name` varchar(150) DEFAULT NULL,
       `recipients_sent` text,
       `email_status` enum('sent','failed','skipped') DEFAULT 'skipped',
       `email_error` text,
-      `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-      PRIMARY KEY (`id`)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+      `created_at` datetime NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (`id`),
+      KEY `idx_alert_dedup` (`alert_type`,`station_name`,`email_status`,`created_at`),
+      KEY `idx_created_at` (`created_at`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
     $pdo->exec("CREATE TABLE IF NOT EXISTS `tbl_alert_recipients` (
       `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -238,8 +339,8 @@ function ensure_all_tables(PDO $pdo, string $dbName = 'lp_pao_smart_data'): void
       `notify_drought` tinyint(1) DEFAULT '1',
       `notify_pm25` tinyint(1) DEFAULT '1',
       `notify_complaints` tinyint(1) DEFAULT '1',
-      `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-      `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      `created_at` datetime NULL DEFAULT CURRENT_TIMESTAMP,
+      `updated_at` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       PRIMARY KEY (`id`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
@@ -267,7 +368,7 @@ function ensure_system_logs_table(PDO $pdo) {
         `summary` varchar(500) NOT NULL,
         `error_detail` text,
         `meta_json` longtext,
-        `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+        `created_at` datetime NULL DEFAULT CURRENT_TIMESTAMP,
         PRIMARY KEY (`id`),
         KEY `idx_syslog_module_time` (`module`, `started_at`),
         KEY `idx_syslog_status_time` (`status`, `started_at`),
@@ -286,7 +387,7 @@ function ensure_ingest_tables(PDO $pdo) {
         kind VARCHAR(20) NOT NULL,
         fingerprint CHAR(64) NOT NULL,
         row_count INT NOT NULL,
-        committed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        committed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
         INDEX idx_ingest_kind_time (kind, committed_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
@@ -295,7 +396,7 @@ function ensure_ingest_tables(PDO $pdo) {
         ticket_id VARCHAR(50) NOT NULL,
         state_name VARCHAR(100),
         org_name TEXT,
-        observed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        observed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
         batch_id VARCHAR(128) NOT NULL,
         INDEX idx_ticket_time (ticket_id, observed_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
@@ -332,18 +433,28 @@ function read_json_file(string $path, array $default = []): array {
 
 function write_json_file(string $path, array $data): bool {
     $dir = dirname($path);
-    if (!is_dir($dir)) @mkdir($dir, 0777, true);
+    $isRuntime = (strpos(str_replace('\\', '/', $path), '/runtime/') !== false);
+    if (!is_dir($dir)) @mkdir($dir, $isRuntime ? 0700 : 0755, true);
     $tmp = $path . '.tmp.' . getmypid() . '.' . mt_rand(1000, 9999);
     $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    $ok = false;
     if (@file_put_contents($tmp, $json, LOCK_EX) !== false) {
-        if (@rename($tmp, $path)) return true;
-        if (@copy($tmp, $path)) {
+        if (@rename($tmp, $path)) {
+            $ok = true;
+        } elseif (@copy($tmp, $path)) {
             @unlink($tmp);
-            return true;
+            $ok = true;
+        } else {
+            @unlink($tmp);
         }
-        @unlink($tmp);
     }
-    return @file_put_contents($path, $json, LOCK_EX) !== false;
+    if (!$ok) {
+        $ok = (@file_put_contents($path, $json, LOCK_EX) !== false);
+    }
+    if ($ok && $isRuntime && DIRECTORY_SEPARATOR === '/') {
+        @chmod($path, 0600);
+    }
+    return $ok;
 }
 
 function with_file_lock(string $lockName, callable $callback, bool $nonBlocking = false) {
@@ -550,7 +661,13 @@ function log_task_run(string $projectName, string $mode, string $status, int $co
 }
 
 function get_app_config(): array {
-    $configPath = LP_PAO_ROOT . DIRECTORY_SEPARATOR . 'config.json';
+    // Zero-collision priority: runtime/php_7000/config.json (never overwritten by code deploys) -> root config.json -> config.default.json
+    $runtimeCfgPath = LP_PAO_RUNTIME_DIR . DIRECTORY_SEPARATOR . 'config.json';
+    $rootCfgPath    = LP_PAO_ROOT . DIRECTORY_SEPARATOR . 'config.json';
+    $defaultCfgPath = LP_PAO_ROOT . DIRECTORY_SEPARATOR . 'config.default.json';
+    $configPath = file_exists($runtimeCfgPath)
+        ? $runtimeCfgPath
+        : (file_exists($rootCfgPath) ? $rootCfgPath : $defaultCfgPath);
     $default = [
         'scheduledTasks' => ['06:00', '12:00', '18:00'],
         'isScheduleActive' => ['water' => true, 'drought' => true, 'pm25' => true, 'complaints' => true],
@@ -639,7 +756,8 @@ function save_app_config(array $cfg) {
     }
     write_json_file($secretsPath, $secrets);
 
-    $configPath = LP_PAO_ROOT . DIRECTORY_SEPARATOR . 'config.json';
+    // Save server-specific schedule/alert config inside runtime/ so future ZIP deploys never overwrite it
+    $configPath = LP_PAO_RUNTIME_DIR . DIRECTORY_SEPARATOR . 'config.json';
     $toSave = $cfg;
     if (isset($toSave['notifications']['smtp']['pass'])) {
         $toSave['notifications']['smtp']['pass'] = '';
@@ -694,12 +812,19 @@ function is_active_public_domain(string $url): bool {
 }
 
 function get_domain_config(): array {
-    $cfgPath = LP_PAO_ROOT . DIRECTORY_SEPARATOR . 'domain_config.json';
+    // Zero-collision priority: runtime/php_7000/domain_config.json (never overwritten by code deploys) -> root domain_config.json -> domain_config.default.json
+    $runtimeCfgPath = LP_PAO_RUNTIME_DIR . DIRECTORY_SEPARATOR . 'domain_config.json';
+    $rootCfgPath    = LP_PAO_ROOT . DIRECTORY_SEPARATOR . 'domain_config.json';
+    $defaultCfgPath = LP_PAO_ROOT . DIRECTORY_SEPARATOR . 'domain_config.default.json';
+    $cfgPath = file_exists($runtimeCfgPath)
+        ? $runtimeCfgPath
+        : (file_exists($rootCfgPath) ? $rootCfgPath : $defaultCfgPath);
     $default = [
-        'primary_domain'            => 'https://water.your-domain.com/Water_System2',
-        'backup_domain'             => 'https://backup-water.your-domain.com/Water_System2',
+        'primary_domain'            => 'https://water.your-domain.com/LP-PAO_Smart_Data',
+        'backup_domain'             => 'https://backup-water.your-domain.com/LP-PAO_Smart_Data',
         'local_dev_url'             => 'http://127.0.0.1:7000',
         'extra_allowed_origins'     => [],
+        'allowed_white_links'       => [],
         'allowed_extension_ids'     => [],
         'failover_auto_ping_backup' => true,
         'notes'                     => 'เปลี่ยน primary_domain เมื่อย้ายโดเมนหลัก และใส่ backup_domain เพื่อใช้เป็นโดเมนสำรองตัวที่ 2'
@@ -790,11 +915,13 @@ function save_domain_config(array $input): array {
         'backup_domain'             => $backup,
         'local_dev_url'             => $local,
         'extra_allowed_origins'     => $extras,
+        'allowed_white_links'       => array_key_exists('allowed_white_links', $input) ? (array)$input['allowed_white_links'] : ($current['allowed_white_links'] ?? []),
         'allowed_extension_ids'     => $extIds,
         'failover_auto_ping_backup' => array_key_exists('failover_auto_ping_backup', $input) ? !empty($input['failover_auto_ping_backup']) : !empty($current['failover_auto_ping_backup']),
         'notes'                     => (string)($current['notes'] ?? 'แก้ไขไฟล์นี้หรือผ่าน server_setup.php เมื่อเปลี่ยนโดเมนหรือเพิ่มโดเมนสำรอง'),
     ];
-    $cfgPath = LP_PAO_ROOT . DIRECTORY_SEPARATOR . 'domain_config.json';
+    // Save server-specific domain config inside runtime/ so future ZIP deploys never overwrite Production domains
+    $cfgPath = LP_PAO_RUNTIME_DIR . DIRECTORY_SEPARATOR . 'domain_config.json';
     write_json_file($cfgPath, $toSave);
     return get_domain_config();
 }

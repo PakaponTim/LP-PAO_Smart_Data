@@ -515,6 +515,38 @@ function save_pm25_from_json(array $json, string $mode = 'db', array $logCtx = [
     $transformed = transform_pm25_items($json);
     $rowsToInsert = $transformed['rows'];
     if (empty($rowsToInsert)) {
+        // ThaiWater30/Air4Thai resets its daily PM2.5 feed at midnight (00:00–00:15 ICT)
+        // and temporarily returns 0 stations for Lampang. Treat as an expected midnight rollover
+        // warning instead of failing and triggering futile Auto-Retry / red CRITICAL alerts.
+        $curHour = (int)date('H');
+        $curMin  = (int)date('i');
+        if ($curHour === 0 && $curMin <= 15) {
+            $skipMsg = 'ต้นทาง ThaiWater/Air4Thai กำลังรีเซ็ตเปลี่ยนวันใหม่ (00:00–00:15 น.) ยังไม่ส่งข้อมูล PM 2.5 — รอเก็บอัตโนมัติรอบ 00:30 น.';
+            log_task_run('ดึงข้อมูล PM 2.5', $mode, 'success', 0, $skipMsg);
+            retry_queue_clear('pm25');
+            sys_log_record([
+                'run_group_id'   => $logCtx['run_group_id'] ?? null,
+                'module'         => 'pm25',
+                'action'         => 'ดึงข้อมูลคุณภาพอากาศ PM 2.5',
+                'status'         => 'warning',
+                'trigger_source' => $logCtx['trigger_source'] ?? 'manual',
+                'scheduled_slot' => $logCtx['scheduled_slot'] ?? null,
+                'started_at'     => $logCtx['started_at'] ?? date('Y-m-d H:i:s'),
+                'finished_at'    => date('Y-m-d H:i:s'),
+                'duration_ms'    => (int)($logCtx['duration_ms'] ?? 0),
+                'row_count'      => 0,
+                'summary'        => $skipMsg,
+                'meta'           => ['reason' => 'midnight_rollover', 'skipped' => true],
+            ]);
+            return [
+                'success'   => true,
+                'skipped'   => true,
+                'reason'    => 'midnight_rollover',
+                'count'     => 0,
+                'batchId'   => null,
+                'freshness' => null,
+            ];
+        }
         throw new RuntimeException('ไม่พบสถานีตรวจวัด PM 2.5 ในจังหวัดลำปาง');
     }
 

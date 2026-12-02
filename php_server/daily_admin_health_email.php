@@ -234,9 +234,13 @@ try {
         $failCnt = (int)($rm['fail_cnt'] ?? 0);
         $pct = $runs > 0 ? round((($okCnt + $warnCnt) / $runs) * 100, 1) : 0;
         if ($failCnt > 0 && $mKey === 'complaints') {
-            $warnings[] = "โมดูล Traffy Fondue ดึงข้อมูลไม่สำเร็จ {$failCnt} ครั้งใน 24 ชม. (ตรวจสอบ Traffy Cookie ใน notification.html)";
+            $warnings[] = "โมดูล Traffy Fondue ดึงข้อมูลไม่สำเร็จ {$failCnt} ครั้งใน 24 ชม. (ตรวจสอบ Traffy Token/Cookie ใน index.html แท็บเรื่องร้องเรียน)";
         } elseif ($failCnt > 0 && in_array($mKey, ['water', 'rainfall', 'drought', 'pm25'], true)) {
-            $issues[] = "โมดูล {$mLabel} ล้มเหลว {$failCnt}/{$runs} รอบใน 24 ชม.";
+            if ($pct < 90) {
+                $issues[] = "โมดูล {$mLabel} ล้มเหลว {$failCnt}/{$runs} รอบใน 24 ชม. (สำเร็จ {$pct}%)";
+            } else {
+                $warnings[] = "โมดูล {$mLabel} ขัดข้องชั่วคราว {$failCnt}/{$runs} รอบใน 24 ชม. (สำเร็จ {$pct}%)";
+            }
         }
         $moduleStats[] = [
             'module'  => $mKey,
@@ -308,7 +312,7 @@ foreach ($upstreamDefs as $ud) {
     $note = $p['ok'] ? 'เชื่อมต่อปกติ' : ($p['code'] === 401 ? 'HTTP 401 (Traffy Cookie หมดอายุ)' : ("HTTP {$p['code']} " . ($p['error'] ?: 'ไม่ตอบสนอง')));
     if (!$p['ok']) {
         if ($p['code'] === 401 && stripos($ud['name'], 'Traffy') !== false) {
-            $warnings[] = 'ต้นทาง Traffy Fondue ตอบ HTTP 401 — กรุณาอัปเดต Cookie ใหม่ในหน้า notification.html';
+            $warnings[] = 'ต้นทาง Traffy Fondue ตอบ HTTP 401 — กรุณาอัปเดต Token/Cookie ใหม่ในหน้า index.html แท็บเรื่องร้องเรียน';
         } else {
             $issues[] = "ต้นทาง {$ud['name']} ขัดข้อง ({$note})";
         }

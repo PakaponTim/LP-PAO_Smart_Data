@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
+import os
 # verify_september_data.py - ตรวจสอบความถูกต้องของข้อมูลทุกระบบ กันยายน 2569
 import pymysql
 from datetime import datetime
 
 conn = pymysql.connect(
-    host='localhost', user='root', password='root',
+    host='localhost', user='root', password=os.environ.get('DB_PASS', ''),
     db='water_systems', charset='utf8mb4',
     cursorclass=pymysql.cursors.DictCursor
 )

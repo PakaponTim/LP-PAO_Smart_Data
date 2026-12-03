@@ -1,7 +1,7 @@
 import mysql from 'mysql2/promise';
 
 async function check() {
-  const pool = mysql.createPool({ host: 'localhost', user: 'root', password: 'root', database: 'water_systems', connectionLimit: 3 });
+  const pool = mysql.createPool({ host: 'localhost', user: 'root', password: process.env.DB_PASS || '', database: 'water_systems', connectionLimit: 3 });
   
   const [w] = await pool.query(`SELECT MIN(recorded_at) as minD, MAX(recorded_at) as maxD, COUNT(*) as cnt FROM tbl_water_disaster_monitoring WHERE recorded_at >= '2026-07-01' AND recorded_at < '2026-08-01'`);
   console.log('Water July:', JSON.stringify(w[0]));

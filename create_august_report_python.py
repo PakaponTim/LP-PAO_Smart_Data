@@ -48,7 +48,7 @@ C_OK      = RGBColor(0x2D, 0x6A, 0x2D)
 # ──────────────────────────────────────────
 print("Connecting to database 'water_systems'...")
 conn = pymysql.connect(
-    host='localhost', user='root', password='root',
+    host='localhost', user='root', password=os.environ.get('DB_PASS', ''),
     db='water_systems', charset='utf8mb4',
     cursorclass=pymysql.cursors.DictCursor
 )

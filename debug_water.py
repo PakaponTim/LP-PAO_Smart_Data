@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
+import os
 # debug_water.py - ตรวจสอบข้อมูลน้ำเชิงลึก
 import pymysql
 
 conn = pymysql.connect(
-    host='localhost', user='root', password='root',
+    host='localhost', user='root', password=os.environ.get('DB_PASS', ''),
     db='water_systems', charset='utf8mb4',
     cursorclass=pymysql.cursors.DictCursor
 )

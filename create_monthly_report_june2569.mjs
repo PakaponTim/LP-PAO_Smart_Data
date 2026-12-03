@@ -252,7 +252,7 @@ function riskBadge(level) {
 async function main() {
   // --- Load data from DB ---
   const pool = mysql.createPool({
-    host: 'localhost', user: 'root', password: 'root',
+    host: 'localhost', user: 'root', password: process.env.DB_PASS || '',
     database: 'water_systems', connectionLimit: 5
   });
 

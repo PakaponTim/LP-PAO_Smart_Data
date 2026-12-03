@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
+import os
 # verify3_all_correct.py - ตรวจสอบสรุปข้อมูลที่ถูกต้องสำหรับรายงาน กันยายน 2569
 import pymysql
 
 conn = pymysql.connect(
-    host='localhost', user='root', password='root',
+    host='localhost', user='root', password=os.environ.get('DB_PASS', ''),
     db='water_systems', charset='utf8mb4',
     cursorclass=pymysql.cursors.DictCursor
 )

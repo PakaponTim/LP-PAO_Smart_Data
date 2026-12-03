@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
+import os
 import pymysql
-conn = pymysql.connect(host='localhost', user='root', password='root', db='water_systems', charset='utf8mb4', cursorclass=pymysql.cursors.DictCursor)
+conn = pymysql.connect(host='localhost', user='root', password=os.environ.get('DB_PASS', ''), db='water_systems', charset='utf8mb4', cursorclass=pymysql.cursors.DictCursor)
 cursor = conn.cursor()
 
 cursor.execute("SELECT COUNT(*) as cnt FROM tbl_water_disaster_monitoring WHERE recorded_at >= '2026-09-01' AND recorded_at < '2026-10-01'")

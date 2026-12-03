@@ -254,7 +254,7 @@ function riskText(level) {
 // ============================================================
 async function main() {
   const pool = mysql.createPool({
-    host: 'localhost', user: 'root', password: 'root',
+    host: 'localhost', user: 'root', password: process.env.DB_PASS || '',
     database: 'water_systems', connectionLimit: 5
   });
 

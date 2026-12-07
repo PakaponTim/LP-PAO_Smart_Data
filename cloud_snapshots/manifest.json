@@ -1,5 +1,5 @@
 {
-    "updated_at": "2026-12-07 00:45:05",
+    "updated_at": "2026-12-07 07:02:05",
     "snapshots": {
         "gh_20261113_1354": {
             "id": "gh_20261113_1354",
@@ -2618,6 +2618,50 @@
                 "rainfall": 194,
                 "drought": 36,
                 "pm25": 21,
+                "complaints": 0
+            }
+        },
+        "gh_20261207_0702": {
+            "id": "gh_20261207_0702",
+            "recorded_at": "2026-12-07 07:02:05",
+            "path": "2026-12-07\/snapshot_20261207_0702.json",
+            "module_status": {
+                "rainfall": {
+                    "ok": true,
+                    "count": 192,
+                    "durationMs": 2643,
+                    "error": null
+                },
+                "water": {
+                    "ok": true,
+                    "count": 26,
+                    "durationMs": 2252,
+                    "error": null
+                },
+                "drought": {
+                    "ok": true,
+                    "count": 36,
+                    "durationMs": 3561,
+                    "error": null
+                },
+                "pm25": {
+                    "ok": true,
+                    "count": 27,
+                    "durationMs": 5419,
+                    "error": null
+                },
+                "complaints": {
+                    "ok": false,
+                    "count": 0,
+                    "durationMs": 1159,
+                    "error": "HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
+                }
+            },
+            "counts": {
+                "water": 26,
+                "rainfall": 192,
+                "drought": 36,
+                "pm25": 27,
                 "complaints": 0
             }
         }

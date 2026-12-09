@@ -1,8 +1,16 @@
 {
     "retention_days": 3,
-    "updated_at_ict": "2026-12-09 12:26:40",
-    "total_runs_3d": 8,
+    "updated_at_ict": "2026-12-10 02:20:22",
+    "total_runs_3d": 7,
     "runs": [
+        {
+            "run_id": "48384604620",
+            "run_number": 69,
+            "event": "schedule",
+            "timestamp_unix": 1796844022,
+            "timestamp_ict": "2026-12-10 02:20:22",
+            "server_status": "ok"
+        },
         {
             "run_id": "48236019811",
             "run_number": 68,
@@ -49,22 +57,6 @@
             "event": "schedule",
             "timestamp_unix": 1796601732,
             "timestamp_ict": "2026-12-07 07:02:12",
-            "server_status": "ok"
-        },
-        {
-            "run_id": "47680985344",
-            "run_number": 62,
-            "event": "schedule",
-            "timestamp_unix": 1796579115,
-            "timestamp_ict": "2026-12-07 00:45:15",
-            "server_status": "ok"
-        },
-        {
-            "run_id": "47629094015",
-            "run_number": 61,
-            "event": "schedule",
-            "timestamp_unix": 1796546446,
-            "timestamp_ict": "2026-12-06 15:40:46",
             "server_status": "ok"
         }
     ]

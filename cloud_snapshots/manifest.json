@@ -1,5 +1,5 @@
 {
-    "updated_at": "2026-12-18 02:54:18",
+    "updated_at": "2026-12-18 06:28:44",
     "snapshots": {
         "gh_20261113_1354": {
             "id": "gh_20261113_1354",
@@ -3578,6 +3578,50 @@
                     "ok": false,
                     "count": 0,
                     "durationMs": 1186,
+                    "error": "HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
+                }
+            },
+            "counts": {
+                "water": 26,
+                "rainfall": 174,
+                "drought": 36,
+                "pm25": 28,
+                "complaints": 0
+            }
+        },
+        "gh_20261218_0628": {
+            "id": "gh_20261218_0628",
+            "recorded_at": "2026-12-18 06:28:44",
+            "path": "2026-12-18\/snapshot_20261218_0628.json",
+            "module_status": {
+                "rainfall": {
+                    "ok": true,
+                    "count": 174,
+                    "durationMs": 2137,
+                    "error": null
+                },
+                "water": {
+                    "ok": true,
+                    "count": 26,
+                    "durationMs": 1780,
+                    "error": null
+                },
+                "drought": {
+                    "ok": true,
+                    "count": 36,
+                    "durationMs": 2874,
+                    "error": null
+                },
+                "pm25": {
+                    "ok": true,
+                    "count": 28,
+                    "durationMs": 3822,
+                    "error": null
+                },
+                "complaints": {
+                    "ok": false,
+                    "count": 0,
+                    "durationMs": 1239,
                     "error": "HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
                 }
             },

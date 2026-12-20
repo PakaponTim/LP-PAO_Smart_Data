@@ -1,5 +1,5 @@
 {
-    "updated_at": "2026-12-20 21:14:20",
+    "updated_at": "2026-12-21 01:44:20",
     "snapshots": {
         "gh_20261113_1354": {
             "id": "gh_20261113_1354",
@@ -4194,6 +4194,50 @@
                     "ok": false,
                     "count": 0,
                     "durationMs": 1093,
+                    "error": "HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
+                }
+            },
+            "counts": {
+                "water": 26,
+                "rainfall": 175,
+                "drought": 0,
+                "pm25": 0,
+                "complaints": 0
+            }
+        },
+        "gh_20261221_0144": {
+            "id": "gh_20261221_0144",
+            "recorded_at": "2026-12-21 01:44:20",
+            "path": "2026-12-21\/snapshot_20261221_0144.json",
+            "module_status": {
+                "rainfall": {
+                    "ok": true,
+                    "count": 175,
+                    "durationMs": 4408,
+                    "error": null
+                },
+                "water": {
+                    "ok": true,
+                    "count": 26,
+                    "durationMs": 3723,
+                    "error": null
+                },
+                "drought": {
+                    "ok": false,
+                    "count": 0,
+                    "durationMs": 25000,
+                    "error": "Invalid JSON response"
+                },
+                "pm25": {
+                    "ok": false,
+                    "count": 0,
+                    "durationMs": 45000,
+                    "error": "Invalid JSON response"
+                },
+                "complaints": {
+                    "ok": false,
+                    "count": 0,
+                    "durationMs": 970,
                     "error": "HTTP (404): https:\/\/publicapi.traffy.in.th\/teamchadchart-stat-api\/geojson\/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87"
                 }
             },

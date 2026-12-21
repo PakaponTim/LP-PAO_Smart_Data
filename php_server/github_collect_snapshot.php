@@ -109,8 +109,8 @@ $requests = [
     'drought'    => ['url' => 'https://api-v3.thaiwater.net/api/v1/thaiwater30/provinces/dam?province_code=52', 'timeout' => 25],
     'pm25'       => ['url' => 'https://api-v3.thaiwater.net/api/v1/thaiwater30/public/thaiwater/weather', 'timeout' => 35],
     'complaints' => [
-        'url'     => 'https://publicapi.traffy.in.th/teamchadchart-stat-api/geojson/v1?text=%E0%B8%A5%E0%B8%B3%E0%B8%9B%E0%B8%B2%E0%B8%87',
-        'headers' => ['Origin: https://citydata.traffy.in.th', 'Referer: https://citydata.traffy.in.th/'],
+        'url'     => 'https://api.traffy.in.th/public/rpc/geojson?org_id=19022',
+        'headers' => ['Origin: https://citydata.traffy.in.th', 'Referer: https://citydata.traffy.in.th/', 'Accept: application/json'],
         'timeout' => 14
     ]
 ];

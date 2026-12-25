@@ -1,5 +1,5 @@
 {
-    "updated_at": "2026-12-25 08:39:06",
+    "updated_at": "2026-12-25 15:49:23",
     "snapshots": {
         "gh_20261113_1354": {
             "id": "gh_20261113_1354",
@@ -4994,6 +4994,50 @@
                 "rainfall": 174,
                 "drought": 36,
                 "pm25": 30,
+                "complaints": 0
+            }
+        },
+        "gh_20261225_1549": {
+            "id": "gh_20261225_1549",
+            "recorded_at": "2026-12-25 15:49:23",
+            "path": "2026-12-25\/snapshot_20261225_1549.json",
+            "module_status": {
+                "rainfall": {
+                    "ok": true,
+                    "count": 174,
+                    "durationMs": 2332,
+                    "error": null
+                },
+                "water": {
+                    "ok": true,
+                    "count": 36,
+                    "durationMs": 3485,
+                    "error": null
+                },
+                "drought": {
+                    "ok": true,
+                    "count": 36,
+                    "durationMs": 2924,
+                    "error": null
+                },
+                "pm25": {
+                    "ok": true,
+                    "count": 34,
+                    "durationMs": 5411,
+                    "error": null
+                },
+                "complaints": {
+                    "ok": true,
+                    "count": 0,
+                    "durationMs": 2552,
+                    "error": null
+                }
+            },
+            "counts": {
+                "water": 36,
+                "rainfall": 174,
+                "drought": 36,
+                "pm25": 34,
                 "complaints": 0
             }
         }
